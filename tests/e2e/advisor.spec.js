@@ -3,8 +3,6 @@ const path=require('path');
 
 test.beforeEach(async({page})=>{
   await page.goto('/index.html');
-  await page.evaluate(()=>localStorage.clear());
-  await page.reload();
 });
 
 test('fresh user chooses an owned printer and runs the example',async({page})=>{
@@ -16,7 +14,7 @@ test('fresh user chooses an owned printer and runs the example',async({page})=>{
 });
 
 test('3MF apply and analyze reaches four plans with decimal slicer values',async({page})=>{
-  await page.evaluate(()=>localStorage.setItem('printwatt-language','pl'));
+  await page.addInitScript(()=>localStorage.setItem('printwatt-language','pl'));
   await page.reload();
   await page.locator('#loadExample').click();
   await page.locator('#threeMfFile').setInputFiles(path.join(__dirname,'../../samples/sample-orca-bambu.3mf'));
@@ -29,7 +27,7 @@ test('3MF apply and analyze reaches four plans with decimal slicer values',async
 });
 
 test('G-code apply and analyze reaches four plans',async({page})=>{
-  await page.evaluate(()=>localStorage.setItem('printwatt-language','pl'));
+  await page.addInitScript(()=>localStorage.setItem('printwatt-language','pl'));
   await page.reload();
   await page.locator('#loadExample').click();
   await page.locator('#gcodeFile').setInputFiles(path.join(__dirname,'../../samples/sample-orca.gcode'));
@@ -56,7 +54,7 @@ test('applied plan history records local impact',async({page})=>{
 
 test('mobile page and Arabic RTL do not overflow horizontally',async({page})=>{
   await page.setViewportSize({width:390,height:844});
-  await page.evaluate(()=>localStorage.setItem('printwatt-language','ar'));
+  await page.addInitScript(()=>localStorage.setItem('printwatt-language','ar'));
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('dir','rtl');
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);

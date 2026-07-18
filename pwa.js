@@ -5,7 +5,7 @@
   const connection=document.getElementById("connectionStatus");
   const toast=document.getElementById("appStatus");
   const updateButton=document.getElementById("updateApp");
-  let promptEvent=null;
+  let promptEvent=null,updateRequested=false;
   function announce(message){if(!toast)return;toast.textContent=message;toast.classList.add("show");clearTimeout(announce.timer);announce.timer=setTimeout(()=>toast.classList.remove("show"),2500);}
   async function updateConnection(){
     if(!connection)return;let reachable=false;
@@ -22,9 +22,9 @@
       const showUpdate=()=>{updateButton?.classList.remove("hidden");announce(tr("A new version is ready. Use Update app when convenient."));};
       if(reg.waiting)showUpdate();
       reg.addEventListener("updatefound",()=>{const worker=reg.installing;worker?.addEventListener("statechange",()=>{if(worker.state==="installed"&&navigator.serviceWorker.controller)showUpdate();});});
-      updateButton?.addEventListener("click",()=>{if(reg.waiting)reg.waiting.postMessage({type:"SKIP_WAITING"});else location.reload();});
+      updateButton?.addEventListener("click",()=>{updateRequested=true;if(reg.waiting)reg.waiting.postMessage({type:"SKIP_WAITING"});else location.reload();});
       reg.update();
     }).catch(err=>console.warn("Service worker registration failed",err)));
-    let reloading=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!reloading){reloading=true;location.reload();}});
+    let reloading=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(updateRequested&&!reloading){reloading=true;location.reload();}});
   }
 })();
