@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Complete PrintWatt guide to saving energy, material and print time in 3D printing.">
+  <title>PrintWatt Energy-Saving Guide</title>
+  <meta name="theme-color" content="#087e58">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="PrintWatt Energy-Saving Guide">
+  <meta property="og:description" content="A searchable global guide to reducing energy, filament waste and failed 3D prints.">
+  <meta property="og:image" content="icons/printwatt-512.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/printwatt.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/printwatt-180.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#mainContent">Skip to main content</a>
+<div id="appStatus" class="app-status" role="status" aria-live="polite"></div>
+<header class="topbar">
+  <a class="brand" href="index.html">⚡ <span>PrintWatt</span></a>
+  <div class="header-actions">
+  <nav>
+    <a href="index.html">Advisor</a>
+    <a class="active" href="guide.html">Energy-Saving Guide</a>
+    <a href="#contents">Contents</a>
+    <a href="methodology.html">Methodology</a><a href="validation.html">Validation</a>
+  </nav>
+  <button id="installApp" class="mini-button install-button hidden" type="button">Install app</button>
+  <span id="connectionStatus" class="connection-status" role="status">Online</span>
+  <label class="language-picker" title="Language"><span aria-hidden="true">🌐</span><select id="languageSelect" aria-label="Language"></select></label>
+  </div>
+</header>
+
+<main id="mainContent">
+  <section class="guide-hero">
+    <p class="eyebrow">GLOBAL 3D PRINTING ENERGY-SAVING GUIDE</p>
+    <h1>Every practical way to reduce energy use, wasted filament and failed prints.</h1>
+    <p class="lead">Use the table of contents, search the guide, or read it from beginning to end. Each tip has a permanent link that can be shared directly.</p>
+    <div class="actions">
+      <a class="button primary" href="#contents">Browse topics</a>
+      <a class="button" href="index.html#advisor">Analyze a print</a>
+      <a class="button" href="#before-you-press-print">Before you press Print</a>
+    </div>
+  </section>
+
+  <section class="section guide-layout">
+    <aside class="toc" id="contents">
+      <h2>Contents</h2>
+      <label>Search the guide
+        <input id="guideSearch" type="search" placeholder="Try: supports, drying, nozzle…">
+      </label>
+      <nav id="tocList"></nav>
+    </aside>
+
+    <article class="guide-content">
+      <section class="evidence-legend" aria-labelledby="evidenceLegendTitle">
+        <h2 id="evidenceLegendTitle">How to read the evidence labels</h2>
+        <p>Every tip shows its evidence type and confidence. “Test required” means the idea may save energy but must be validated on your printer, material and part.</p>
+        <div class="legend-chips">
+          <span class="source-badge source-measured">User measurement</span>
+          <span class="source-badge source-manufacturer">Manufacturer documentation required</span>
+          <span class="source-badge source-community">General FDM practice</span>
+          <span class="source-badge source-starter">Test required</span>
+        </div>
+        <p><a href="methodology.html"><strong>Read the methodology and limitations →</strong></a></p>
+      </section>
+      <p id="guideResultsStatus" class="visually-hidden" role="status" aria-live="polite"></p>
+      <div id="translationNotice" class="translation-notice hidden"></div>
+      <div id="guideSections"></div>
+      <div id="noGuideResults" class="empty hidden">No tips match this search.</div>
+    </article>
+  </section>
+</main>
+
+<footer>
+  <strong>PrintWatt</strong>
+  <span>Free, open and easy to translate.</span>
+</footer>
+
+<script src="i18n.js"></script>
+<script src="guide-data.js"></script>
+<script src="guide-i18n.js"></script>
+<script src="guide.js"></script>
+<script src="pwa.js"></script>
+</body>
+</html>

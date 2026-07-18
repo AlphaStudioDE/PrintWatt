@@ -1,0 +1,69 @@
+# Changelog
+
+## v0.7
+
+- Added a shared, testable advisor rule engine
+- Added 30 live and automated validation scenarios
+- Added “Why this suggestion?” and “What can go wrong?” details
+- Added dismiss-with-reason and automatic next-best recalculation
+- Prevented dismissal of hard safety and compatibility rules
+- Added exact chemical-compatibility and fire/electrical grade warnings
+- Added nozzle and bed starter-range checks
+- Added Validation page and CI scenario test
+
+## v0.6
+
+- Added installable PWA and offline operation
+- Added report copy, TXT download, JSON export and print/PDF view
+- Added privacy-preserving shared configuration links
+- Added evidence labels to recommendations and guide tips
+- Added methodology and privacy page
+- Added accessibility improvements and print stylesheet
+- Added current GitHub Pages Actions deployment workflow
+- Added PWA icons, manifest, offline page and service worker
+- Added share-codec automated test
+
+## v0.5
+
+- Added 15 selectable interface languages with browser-language detection and locally stored preference.
+- Added right-to-left layout support for Arabic.
+- Localized the core Advisor, result metrics, guide navigation and common status labels.
+- Added a prominent **Before you press Print** section containing 16 human preflight checks.
+- Added guidance for dimensions, scale, tolerances, slicer preview, walls, supports, layer-strength orientation, spool remaining, filament path, first-layer validation, profile verification and old G-code.
+- Expanded the searchable guide from 33 to 49 tips.
+- Added full preflight translations for PL, DE, ES, FR, PT-BR and IT, plus concise localized versions for TR, RU, AR, HI, ID, ZH-CN, JA and KO.
+- Added language-aware guide categories, search indexing and RTL styling.
+
+## v0.4
+
+- Added fully local `.3mf` project import.
+- Added a dependency-free browser ZIP reader for stored and DEFLATE package parts.
+- Added standard 3MF model geometry parsing with units, build transforms and common component references.
+- Added project-setting extraction for common PrusaSlicer, SuperSlicer, OrcaSlicer, Bambu Studio and Cura layouts.
+- Added optional analysis of embedded text G-code in sliced projects.
+- Added field-by-field review and confidence labels before applying imported values.
+- Added warnings for geometry-only, incomplete, unusually large and ZIP64 projects.
+- Added PrusaSlicer and Orca/Bambu sample projects and automated parser tests.
+
+## v0.3
+
+- Added fully local text G-code import.
+- Added chunked parsing for larger G-code files.
+- Added metadata recognition for common PrusaSlicer, OrcaSlicer, Bambu Studio and Cura output.
+- Added automatic detection of print time, filament, material, printer profile, nozzle, layer height, temperatures, walls, infill, supports, brim, raft and adaptive layers when available.
+- Added model-bound import and low-confidence extrusion-toolpath fallback.
+- Added field-by-field review before replacing Advisor inputs.
+- Added **Apply only** and **Apply and analyze** workflows.
+- Added parser confidence labels and manual-check warnings.
+- Added a sample G-code and automated Node.js parser tests.
+
+## v0.2
+
+- Added editable local printer profiles.
+- Added material-specific power measurements and source labels.
+- Added four complete plan variants.
+- Added hard-rule and Smart Suggestion separation.
+
+## v0.1
+
+- Initial Advisor and searchable Energy-Saving Guide.

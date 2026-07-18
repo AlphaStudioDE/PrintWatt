@@ -1,0 +1,58 @@
+# Testing
+
+## Required command
+
+```bash
+npm test
+```
+
+This runs:
+
+- parser tests;
+- guide/i18n tests;
+- 30 Advisor scenarios;
+- dismissal/next-best recalculation;
+- share codec tests;
+- JavaScript syntax checks;
+- static project integrity checks.
+
+## Individual commands
+
+```bash
+npm run test:unit
+npm run check:syntax
+npm run check:static
+npm run serve
+```
+
+## Manual browser smoke test
+
+Open the site through the local server, not `file://`, because service workers require HTTP/HTTPS.
+
+Verify:
+
+1. Advisor produces four plans.
+2. “Why?” and risk disclosures open.
+3. A non-safety recommendation can be dismissed and the next-best plan appears.
+4. Hard fit/material/safety warnings have no dismissal control.
+5. G-code sample imports.
+6. Both 3MF samples import.
+7. Shared link restores configuration and runs analysis.
+8. TXT, JSON, and print/PDF actions work.
+9. Language change persists.
+10. Arabic uses RTL without horizontal overflow.
+11. Guide search and anchors work.
+12. Offline cache works after first load on a supported origin.
+13. Validation page reports 30/30.
+
+## Test philosophy
+
+- Every behavioral rule change needs a scenario.
+- Every parser feature needs a fixture.
+- Do not change expected tests just to make a regression pass.
+- Add negative tests for unsafe or forbidden advice.
+- Use the shared core; never test a separate imitation of the rule engine.
+
+## Known testing gap
+
+The current repository has no committed end-to-end browser automation dependency. The original development thread performed Chromium smoke tests, but the migration package intentionally remains dependency-free. A future milestone may add Playwright after the user approves the dependency.

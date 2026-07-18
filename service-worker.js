@@ -1,0 +1,21 @@
+const CACHE="printwatt-v0.7.0";
+const CORE=[
+  "./","./index.html","./guide.html","./methodology.html","./validation.html","./offline.html","./styles.css","./i18n.js","./data.js","./advisor-core.js","./app.js",
+  "./validation-scenarios.js","./validation.js","./gcode-import.js","./3mf-import.js","./guide-data.js","./guide-i18n.js","./guide.js","./share-codec.js","./share-export.js","./pwa.js",
+  "./manifest.webmanifest","./icons/printwatt.svg","./icons/printwatt-192.png","./icons/printwatt-512.png","./icons/printwatt-180.png"
+];
+self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
+self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener("fetch",event=>{
+  if(event.request.method!=="GET")return;
+  const url=new URL(event.request.url);if(url.origin!==self.location.origin)return;
+  if(event.request.mode==="navigate"){
+    event.respondWith(fetch(event.request).then(r=>{const copy=r.clone();caches.open(CACHE).then(c=>c.put(event.request,copy));return r;})
+      .catch(async()=>await caches.match(event.request,{ignoreSearch:true})||await caches.match(url.pathname.endsWith("guide.html")?"./guide.html":url.pathname.endsWith("methodology.html")?"./methodology.html":"./offline.html")));
+    return;
+  }
+  event.respondWith(caches.match(event.request,{ignoreSearch:true}).then(cached=>{
+    const network=fetch(event.request).then(r=>{if(r&&r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(event.request,copy));}return r;}).catch(()=>cached);
+    return cached||network;
+  }));
+});

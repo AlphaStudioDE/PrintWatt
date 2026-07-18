@@ -1,0 +1,331 @@
+const $ = id => document.getElementById(id);
+const tr = (source, vars={}) => window.PrintWattI18n ? window.PrintWattI18n.t(source, vars) : source;
+const fmt = n => Number(n).toFixed(2);
+const escHtml = value => String(value).replace(/[&<>"\']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","\'":"&#039;"}[c]));
+const clamp = (n,min,max) => Math.min(max,Math.max(min,n));
+const STORAGE_KEY = "printwatt-printer-profiles-v2";
+const ADVISOR_PREF_KEY = "printwatt-advisor-preferences-v1";
+const SOURCE_LABELS = {measured:"Measured by me",community:"Community measurement",manufacturer:"Manufacturer data",starter:"Starter estimate"};
+const sourceLabel = id => tr(SOURCE_LABELS[id] || id);
+const SOURCE_CONFIDENCE = {measured:4,manufacturer:3,community:2,starter:1};
+const MATERIAL_POWER_FACTOR = {PLA:.72,PVB:.75,PETG:.84,TPU:.82,ABS:1,ASA:1.03,"ABS-GF":1.05,"ABS-FR":1.07,"PC-ABS":1.1,PA:1.08,"PA-CF":1.12,"PET-CF":1.08};
+const materialSelect = $("material");
+const printerGrid = $("printerGrid");
+const selectedPrinter = $("selectedPrinter");
+let profiles = loadProfiles();
+let lastAudit = null;
+let advisorPreferences=loadAdvisorPreferences();
+function loadAdvisorPreferences(){try{return JSON.parse(localStorage.getItem(ADVISOR_PREF_KEY))||{blocked:{}};}catch(e){return {blocked:{}};}}
+function saveAdvisorPreferences(){try{localStorage.setItem(ADVISOR_PREF_KEY,JSON.stringify(advisorPreferences));}catch(e){}}
+function isSuggestionBlocked(key){return !!(advisorPreferences.blocked&&advisorPreferences.blocked[key]);}
+function blockSuggestion(key,reason){advisorPreferences.blocked=advisorPreferences.blocked||{};advisorPreferences.blocked[key]={reason,at:new Date().toISOString()};saveAdvisorPreferences();}
+function restoreSuggestion(key){if(advisorPreferences.blocked)delete advisorPreferences.blocked[key];saveAdvisorPreferences();}
+function resetAdvisorPreferences(){advisorPreferences={blocked:{}};saveAdvisorPreferences();}
+
+function clone(v){return JSON.parse(JSON.stringify(v));}
+function sizeClass(volume){const area=volume[0]*volume[1];return area<40000?1:area<80000?2:area<130000?3:area<180000?4:5;}
+function starterMeasurements(profile){
+  const result={};
+  profile.materials.forEach(id=>{result[id]={watts:Math.round(profile.defaultPower*(MATERIAL_POWER_FACTOR[id]||1)),source:"starter"};});
+  return result;
+}
+function defaultProfiles(){
+  return DEFAULT_PRINTERS.map(p=>({...clone(p),builtIn:true,owned:true,measurements:starterMeasurements(p)}));
+}
+function normalizeProfile(p){
+  const n={...p};
+  n.volume=(p.volume||[200,200,200]).map(Number);
+  n.size=p.size||sizeClass(n.volume);
+  n.nozzles=(p.nozzles||[.4]).map(Number);
+  n.materials=p.materials||MATERIALS.map(m=>m.id);
+  n.defaultPower=Number(p.defaultPower)||150;
+  n.measurements=p.measurements||starterMeasurements(n);
+  n.owned=p.owned!==false;
+  return n;
+}
+function loadProfiles(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if(Array.isArray(saved)&&saved.length)return saved.map(normalizeProfile);
+  }catch(e){}
+  return defaultProfiles();
+}
+function saveProfiles(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(profiles));}catch(e){console.warn("Local profile storage is unavailable in this browser context.");}}
+function getProfile(id){return profiles.find(p=>p.id===id);}
+function measurementFor(profile,materialId){
+  if(profile.measurements&&profile.measurements[materialId])return profile.measurements[materialId];
+  return {watts:Math.round(profile.defaultPower*(MATERIAL_POWER_FACTOR[materialId]||1)),source:"starter"};
+}
+function supported(profile,materialId){return profile.materials.includes(materialId);}
+function ownedProfiles(){return profiles.filter(p=>p.owned);}
+
+MATERIALS.forEach(m=>{
+  const o=document.createElement("option");o.value=m.id;o.textContent=m.name;
+  if(m.id==="ABS")o.selected=true;materialSelect.appendChild(o);
+});
+
+function profileCard(profile){
+  const m=measurementFor(profile,materialSelect.value);
+  const support=supported(profile,materialSelect.value);
+  const sourceOptions=Object.entries(SOURCE_LABELS).map(([id,label])=>`<option value="${id}" ${m.source===id?"selected":""}>${label}</option>`).join("");
+  return `<article class="printer ${profile.owned?"active":""}" data-id="${profile.id}">
+    <div class="top">
+      <input class="owned" type="checkbox" ${profile.owned?"checked":""} aria-label="Own ${profile.name}">
+      <div class="printer-title"><strong>${escHtml(profile.name)}</strong><small>${profile.volume.join(" × ")} mm · ${profile.enclosure?"enclosed":"open"}</small></div>
+      <button class="mini-button edit-profile" type="button">Edit</button>
+    </div>
+    <div class="compatibility ${support?"ok":"bad"}">${support?materialSelect.value+" is listed as supported":materialSelect.value+" is not listed in this profile"}</div>
+    <div class="power-editor">
+      <label><span>Power with ${materialSelect.value} (W)</span><input class="printerPower" type="number" min="1" value="${m.watts}"></label>
+      <label><span>Source</span><select class="printerSource">${sourceOptions}</select></label>
+    </div>
+  </article>`;
+}
+function renderProfiles(){
+  const previous=selectedPrinter.value;
+  printerGrid.innerHTML=profiles.map(profileCard).join("");
+  selectedPrinter.innerHTML=ownedProfiles().map(p=>`<option value="${escHtml(p.id)}">${escHtml(p.name)}</option>`).join("");
+  if([...selectedPrinter.options].some(o=>o.value===previous))selectedPrinter.value=previous;
+  else if([...selectedPrinter.options].some(o=>o.value==="kobra-3-max"))selectedPrinter.value="kobra-3-max";
+  else if(selectedPrinter.options.length)selectedPrinter.selectedIndex=0;
+  syncPower();
+}
+function syncPower(){
+  const profile=getProfile(selectedPrinter.value);
+  if(!profile){$("selectedProfileStatus").innerHTML="<span class='status-bad'>Select at least one owned printer.</span>";return;}
+  const m=measurementFor(profile,materialSelect.value);
+  $("avgPower").value=m.watts;
+  $("powerSource").value=m.source;
+  const support=supported(profile,materialSelect.value);
+  $("measurementNote").textContent=`${profile.name} + ${materialSelect.value}: ${m.watts} W · ${sourceLabel(m.source)}.`;
+  $("selectedProfileStatus").innerHTML=`<span class="source-badge source-${m.source}">${sourceLabel(m.source)}</span><small>${support?"Material listed as supported":"Material compatibility needs checking"}</small>`;
+  const nozzleOptions=[.2,.25,.4,.6,.8];
+  const current=Number($("nozzle").value);
+  $("nozzle").innerHTML=nozzleOptions.map(n=>`<option value="${n}" ${n===current?"selected":""} ${profile.nozzles.includes(n)?"":"disabled"}>${n}${profile.nozzles.includes(n)?"":" — not in profile"}</option>`).join("");
+  if(!profile.nozzles.includes(current))$("nozzle").value=String(profile.nozzles[0]||.4);
+}
+renderProfiles();
+
+printerGrid.addEventListener("change",e=>{
+  const card=e.target.closest(".printer");if(!card)return;
+  const p=getProfile(card.dataset.id);if(!p)return;
+  if(e.target.classList.contains("owned")){p.owned=e.target.checked;saveProfiles();renderProfiles();return;}
+  if(e.target.classList.contains("printerPower")||e.target.classList.contains("printerSource")){
+    const watts=Number(card.querySelector(".printerPower").value)||p.defaultPower;
+    const source=card.querySelector(".printerSource").value;
+    p.measurements[materialSelect.value]={watts,source};saveProfiles();
+    if(p.id===selectedPrinter.value)syncPower();
+  }
+});
+printerGrid.addEventListener("click",e=>{if(e.target.classList.contains("edit-profile"))openProfileDialog(e.target.closest(".printer").dataset.id);});
+selectedPrinter.addEventListener("change",syncPower);
+materialSelect.addEventListener("change",()=>{renderProfiles();syncTemperatureDefaults();});
+
+function syncTemperatureDefaults(){
+  const m=MATERIALS.find(x=>x.id===materialSelect.value);if(!m)return;
+  $("nozzleTemp").value=Math.round((m.nozzle[0]+m.nozzle[1])/2);
+  $("bedTemp").value=Math.round((m.bed[0]+m.bed[1])/2);
+}
+
+$("saveMeasurement").addEventListener("click",()=>{
+  const p=getProfile(selectedPrinter.value);if(!p)return;
+  p.measurements[materialSelect.value]={watts:Number($("avgPower").value)||p.defaultPower,source:$("powerSource").value};
+  saveProfiles();renderProfiles();selectedPrinter.value=p.id;syncPower();
+});
+
+function setupDialogOptions(){
+  $("profileNozzles").innerHTML=[.25,.4,.6,.8].map(n=>`<label><input type="checkbox" value="${n}"> ${n} mm</label>`).join("");
+  $("profileMaterials").innerHTML=MATERIALS.map(m=>`<label><input type="checkbox" value="${m.id}"> ${m.name}</label>`).join("");
+}
+setupDialogOptions();
+function openProfileDialog(id=null){
+  const p=id?getProfile(id):null;
+  $("profileId").value=p?p.id:"";
+  $("profileDialogTitle").textContent=p?"Edit printer":"Add a printer";
+  $("profileName").value=p?p.name:"";
+  $("profileX").value=p?p.volume[0]:220;$("profileY").value=p?p.volume[1]:220;$("profileZ").value=p?p.volume[2]:250;
+  $("profilePower").value=p?p.defaultPower:150;$("profileEnclosure").checked=p?p.enclosure:false;
+  [...$("profileNozzles").querySelectorAll("input")].forEach(i=>i.checked=p?p.nozzles.includes(Number(i.value)):Number(i.value)===.4);
+  [...$("profileMaterials").querySelectorAll("input")].forEach(i=>i.checked=p?p.materials.includes(i.value):["PLA","PETG","TPU"].includes(i.value));
+  $("deleteProfile").classList.toggle("hidden",!p||p.builtIn);
+  $("printerDialog").showModal();
+}
+$("addPrinter").addEventListener("click",()=>openProfileDialog());
+document.querySelectorAll(".close-dialog").forEach(button=>button.addEventListener("click",()=>$("printerDialog").close()));
+$("printerForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const id=$("profileId").value;
+  const nozzles=[...$("profileNozzles").querySelectorAll("input:checked")].map(i=>Number(i.value));
+  const materials=[...$("profileMaterials").querySelectorAll("input:checked")].map(i=>i.value);
+  if(!nozzles.length||!materials.length){alert("Select at least one nozzle and one material.");return;}
+  const values={name:$("profileName").value.trim(),volume:[+$("profileX").value,+$("profileY").value,+$("profileZ").value],enclosure:$("profileEnclosure").checked,
+    defaultPower:+$("profilePower").value,nozzles,materials};
+  if(id){
+    const p=getProfile(id);Object.assign(p,values,{size:sizeClass(values.volume)});
+    materials.forEach(mid=>{if(!p.measurements[mid])p.measurements[mid]={watts:Math.round(values.defaultPower*(MATERIAL_POWER_FACTOR[mid]||1)),source:"starter"};});
+  }else{
+    const p={id:"custom-"+Date.now(),...values,size:sizeClass(values.volume),builtIn:false,owned:true,measurements:{}};
+    p.measurements=starterMeasurements(p);profiles.push(p);
+  }
+  saveProfiles();$("printerDialog").close();renderProfiles();
+});
+$("deleteProfile").addEventListener("click",()=>{
+  const id=$("profileId").value;const p=getProfile(id);if(!p||p.builtIn)return;
+  if(confirm(`Delete ${p.name}?`)){profiles=profiles.filter(x=>x.id!==id);saveProfiles();$("printerDialog").close();renderProfiles();}
+});
+$("resetProfiles").addEventListener("click",()=>{
+  if(confirm("Reset all local printer profiles and measurements?")){profiles=defaultProfiles();saveProfiles();renderProfiles();}
+});
+
+function getState(){
+  return {part:$("partType").value,x:+$("sizeX").value,y:+$("sizeY").value,z:+$("sizeZ").value,heat:$("heatExposure").value,
+    fine:$("fineDetail").checked,strength:$("strength").checked,uv:$("uv").checked,flex:$("flexible").checked,flame:$("flame").checked,chemical:$("chemical").checked,
+    material:MATERIALS.find(m=>m.id===materialSelect.value),dryerHours:+$("dryerHours").value,dryerPower:+$("dryerPower").value,spools:+$("spools").value,
+    chambers:+$("dryerChambers").value,storedDry:$("storedDry").checked,wet:$("actuallyWet").checked,printer:getProfile(selectedPrinter.value),printers:ownedProfiles(),
+    nozzle:+$("nozzle").value,layer:+$("layerHeight").value,walls:+$("walls").value,infill:+$("infill").value,nozzleTemp:+$("nozzleTemp").value,
+    bedTemp:+$("bedTemp").value,supports:$("supports").checked,raft:$("raft").checked,brim:$("brim").checked,adaptive:$("adaptive").checked,
+    printHours:+$("printHours").value,avgPower:+$("avgPower").value,powerSource:$("powerSource").value,grams:+$("filamentUsed").value,price:+$("energyPrice").value};
+}
+function fits(profile,s){return PrintWattAdvisorCore.fits(profile,s);}
+function materialAllowed(m,s){return PrintWattAdvisorCore.materialAllowed(m,s);}
+function printerCompatible(p,m,s){return PrintWattAdvisorCore.printerCompatible(p,m,s);}
+function bestMaterial(s){return PrintWattAdvisorCore.bestMaterial(s,MATERIALS);}
+function powerData(printer,material,s){if(printer.id===s.printer.id&&material.id===s.material.id)return {watts:s.avgPower,source:s.powerSource};return measurementFor(printer,material.id);}
+function bestPrinter(s,material){return PrintWattAdvisorCore.bestPrinter(s,material);}
+function buildPlans(s){return PrintWattAdvisorCore.buildPlans(s,{materials:MATERIALS,blocked:isSuggestionBlocked});}
+function estimatePlan(s,p){return PrintWattAdvisorCore.estimatePlan(s,p);}
+function diffList(current,p){return PrintWattAdvisorCore.diffList(current,p).map(x=>x.text);}
+function confidenceLabel(p){
+  if(p.key==="current")return sourceLabel(p.powerSource)||tr("Entered data");
+  if(p.key==="safe"||p.key==="same")return tr("High-confidence rules");
+  return tr("Experimental estimate");
+}
+function evidenceForConfidence(confidence){
+  const map={"Hard rule":"User data + explicit rule","High confidence":"Rule-based estimate","Likely":"General FDM practice","Experimental":"Cautious estimate","Check manually":"Manufacturer documentation required"};
+  return tr(map[confidence]||"Cautious estimate");
+}
+function rec(title,text,confidence,tags=[],evidence=null,meta={}){
+  return {title:tr(title),text:tr(text),confidence:tr(confidence),evidence:evidence?tr(evidence):evidenceForConfidence(confidence),tags:tags.map(tr),
+    key:meta.key||String(title).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,""),dismissible:meta.dismissible!==false,
+    why:tr(meta.why||text),risk:tr(meta.risk||PrintWattAdvisorCore.risks.default)};
+}
+function analyze(s,plans){return PrintWattAdvisorCore.analyze(s,plans,{blocked:isSuggestionBlocked,makeRec:rec});}
+function recHtml(r){
+  const reasons=["Quality is more important","The material is required or already chosen","The suggested printer is unavailable","A specific colour or finish is required","I do not want to change the nozzle","I already tested and rejected this","Other reason"];
+  const dismiss=r.dismissible?`<div class="dismiss-row"><label><span class="visually-hidden">${escHtml(tr("Select a reason"))}</span><select class="dismiss-reason">${reasons.map(x=>`<option value="${escHtml(x)}">${escHtml(tr(x))}</option>`).join("")}</select></label><button class="mini-button dismiss-suggestion" type="button" data-key="${escHtml(r.key)}">${escHtml(tr("Don't suggest this again"))}</button></div>`:`<p class="hard-rule-note">${escHtml(tr("This is a hard safety or compatibility rule and cannot be dismissed."))}</p>`;
+  return `<article class="rec" data-rec-key="${escHtml(r.key)}"><div class="rec-head"><h4>${escHtml(r.title)}</h4><span class="confidence">${escHtml(r.confidence)}</span></div><p>${escHtml(r.text)}</p>
+    <details class="rec-detail"><summary>${escHtml(tr("Why this suggestion?"))}</summary><p>${escHtml(r.why)}</p></details>
+    <details class="rec-detail risk-detail"><summary>${escHtml(tr("What can go wrong?"))}</summary><p>${escHtml(r.risk)}</p></details>
+    <div class="evidence-line"><strong>${escHtml(tr("Evidence:"))}</strong> ${escHtml(r.evidence)}</div><div class="tags">${r.tags.map(t=>`<span>${escHtml(t)}</span>`).join("")}</div>${dismiss}</article>`;
+}
+function renderPlans(plans,s){
+  const current=plans[0];
+  $("variantCards").innerHTML=plans.map(p=>{
+    const diffs=diffList(current,p);
+    const saving=p.key==="current"?tr("Baseline"):`${Math.max(0,p.savings).toFixed(2)} kWh ${tr("potential saving")}`;
+    return `<article class="variant-card variant-${p.key}"><div class="variant-top"><div><span class="variant-label">${p.label}</span><h3>${escHtml(p.material.name)} · ${escHtml(p.printer.name)}</h3></div><span class="source-badge source-${p.powerSource}">${confidenceLabel(p)}</span></div>
+      <p>${p.description}</p><div class="variant-metrics"><div><small>${tr("Energy")}</small><strong>${p.total.toFixed(2)} kWh</strong></div><div><small>${tr("Time")}</small><strong>${p.hours.toFixed(2)} h</strong></div><div><small>${tr("Material")}</small><strong>${Math.round(p.grams)} g</strong></div></div>
+      <div class="saving-line">${saving}</div><ul>${(diffs.length?diffs:[tr("No setting changed")]).map(d=>`<li>${d}</li>`).join("")}</ul></article>`;
+  }).join("");
+  const rows=[
+    [tr("Material"),...plans.map(p=>p.material.name)],
+    [tr("Printer"),...plans.map(p=>escHtml(p.printer.name))],
+    [tr("Nozzle / layer"),...plans.map(p=>`${p.nozzle} / ${p.layer.toFixed(2)} mm`)],
+    [tr("Infill"),...plans.map(p=>`${p.infill}%`)],
+    [tr("Drying"),...plans.map(p=>`${p.dryerHours} h · ${p.chambers} chamber${p.chambers===1?"":"s"}`)],
+    [tr("Average power"),...plans.map(p=>`${p.power} W (${sourceLabel(p.powerSource)||tr("derived")})`)],
+    [tr("Estimated time"),...plans.map(p=>`${p.hours.toFixed(2)} h`)],
+    [tr("Estimated material"),...plans.map(p=>`${Math.round(p.grams)} g`)],
+    [tr("Total energy"),...plans.map(p=>`${p.total.toFixed(2)} kWh`)],
+    [tr("Cost"),...plans.map(p=>p.cost.toFixed(2))]
+  ];
+  $("variantTable").innerHTML=`<thead><tr><th>${tr("Parameter")}</th>${plans.map(p=>`<th>${p.label}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>i?`<td>${v}</td>`:`<th>${v}</th>`).join("")}</tr>`).join("")}</tbody>`;
+}
+
+function renderDismissedSummary(){
+  const host=$("dismissedSummary");if(!host)return;const entries=Object.entries(advisorPreferences.blocked||{});
+  host.classList.toggle("hidden",!entries.length);
+  if(!entries.length){host.innerHTML="";return;}
+  host.innerHTML=`<div><strong>${escHtml(tr("Dismissed suggestions"))}</strong><div class="dismissed-list">${entries.map(([key,v])=>`<span>${escHtml(key)} · ${escHtml(tr(v.reason||"Other reason"))}<button type="button" class="restore-suggestion" data-key="${escHtml(key)}">${escHtml(tr("Restore"))}</button></span>`).join("")}</div></div><button class="mini-button" id="resetDismissed" type="button">${escHtml(tr("Reset all"))}</button>`;
+}
+function rerunAfterPreferenceChange(message){renderDismissedSummary();const status=$("advisorPreferenceStatus");if(status)status.textContent=message;$("auditForm").requestSubmit();}
+$("results").addEventListener("click",e=>{
+  const dismiss=e.target.closest(".dismiss-suggestion");if(dismiss){const card=dismiss.closest(".rec"),select=card.querySelector(".dismiss-reason");blockSuggestion(dismiss.dataset.key,select.value);rerunAfterPreferenceChange(tr("The analysis was recalculated after dismissing this suggestion."));return;}
+  const restore=e.target.closest(".restore-suggestion");if(restore){restoreSuggestion(restore.dataset.key);rerunAfterPreferenceChange(tr("The suggestion was restored and the analysis was recalculated."));return;}
+  if(e.target.id==="resetDismissed"){resetAdvisorPreferences();rerunAfterPreferenceChange(tr("All dismissed suggestions were restored."));}
+});
+renderDismissedSummary();
+
+$("auditForm").addEventListener("submit",e=>{
+  e.preventDefault();const s=getState();if(!s.printer){alert("Select at least one printer.");return;}
+  const plans=buildPlans(s).map(p=>estimatePlan(s,p));const result=analyze(s,plans);
+  lastAudit={version:"0.7",createdAt:new Date().toISOString(),state:s,plans,result};
+  renderPlans(plans,s);$("rules").innerHTML=result.rules.map(recHtml).join("");$("suggestions").innerHTML=result.ideas.map(recHtml).join("");
+  $("keepList").innerHTML=`<ul>${result.keep.map(x=>`<li>${x}</li>`).join("")}</ul>`;renderDismissedSummary();$("results").classList.remove("hidden");
+  window.dispatchEvent(new CustomEvent("printwatt:audit",{detail:lastAudit}));
+  $("results").scrollIntoView({behavior:"smooth",block:"start"});
+});
+
+$("loadExample").addEventListener("click",()=>{
+  $("partType").value="decorative";$("sizeX").value=70;$("sizeY").value=60;$("sizeZ").value=160;$("heatExposure").value="low";
+  $("fineDetail").checked=true;$("strength").checked=false;$("uv").checked=false;$("flexible").checked=false;$("flame").checked=false;$("chemical").checked=false;
+  materialSelect.value="ABS";renderProfiles();if([...selectedPrinter.options].some(o=>o.value==="kobra-3-max"))selectedPrinter.value="kobra-3-max";syncPower();
+  $("nozzle").value="0.4";$("layerHeight").value="0.12";$("walls").value=3;$("infill").value=25;$("nozzleTemp").value=245;$("bedTemp").value=100;
+  $("supports").checked=true;$("raft").checked=false;$("adaptive").checked=false;$("printHours").value=9.7;$("filamentUsed").value=180;
+  $("dryerHours").value=4;$("dryerChambers").value=2;$("spools").value=1;$("storedDry").checked=true;$("actuallyWet").checked=false;
+});
+
+
+function compactStateForSharing(s){
+  return {
+    part:s.part,x:s.x,y:s.y,z:s.z,heat:s.heat,fine:s.fine,strength:s.strength,uv:s.uv,flex:s.flex,flame:s.flame,chemical:s.chemical,
+    material:s.material.id,dryerHours:s.dryerHours,dryerPower:s.dryerPower,spools:s.spools,chambers:s.chambers,storedDry:s.storedDry,wet:s.wet,
+    nozzle:s.nozzle,layer:s.layer,walls:s.walls,infill:s.infill,nozzleTemp:s.nozzleTemp,bedTemp:s.bedTemp,supports:s.supports,raft:s.raft,brim:s.brim,adaptive:s.adaptive,
+    printHours:s.printHours,grams:s.grams,avgPower:s.avgPower,powerSource:s.powerSource,price:s.price,
+    printer:{id:s.printer.id,name:s.printer.name,volume:s.printer.volume,enclosure:s.printer.enclosure,nozzles:s.printer.nozzles,materials:s.printer.materials,
+      defaultPower:s.printer.defaultPower,measurement:{watts:s.avgPower,source:s.powerSource}}
+  };
+}
+function upsertSharedPrinter(snapshot,materialId){
+  if(!snapshot)return null;
+  snapshot={...snapshot,name:String(snapshot.name||"Shared printer").replace(/[<>]/g,"").slice(0,80)};
+  let profile=profiles.find(p=>p.id===snapshot.id)||profiles.find(p=>p.name===snapshot.name);
+  if(!profile){
+    const safeId="shared-"+String(snapshot.name||"printer").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"")+"-"+Date.now().toString(36);
+    profile=normalizeProfile({id:safeId,name:snapshot.name||"Shared printer",volume:snapshot.volume||[220,220,250],enclosure:!!snapshot.enclosure,
+      nozzles:snapshot.nozzles||[.4],materials:snapshot.materials||[materialId],defaultPower:snapshot.defaultPower||150,builtIn:false,owned:true,measurements:{}});
+    profiles.push(profile);
+  }
+  profile.owned=true;
+  if(snapshot.measurement){
+    profile.measurements=profile.measurements||{};
+    profile.measurements[materialId]={watts:Number(snapshot.measurement.watts)||profile.defaultPower,source:snapshot.measurement.source||"starter"};
+  }
+  saveProfiles();renderProfiles();return profile.id;
+}
+function setChecked(id,value){const el=$(id);if(el)el.checked=!!value;}
+function setValue(id,value){const el=$(id);if(el&&value!==undefined&&value!==null)el.value=String(value);}
+function applySharedConfiguration(c){
+  if(!c||typeof c!=="object")throw new Error("Invalid shared configuration.");
+  setValue("partType",c.part);setValue("sizeX",c.x);setValue("sizeY",c.y);setValue("sizeZ",c.z);setValue("heatExposure",c.heat);
+  setChecked("fineDetail",c.fine);setChecked("strength",c.strength);setChecked("uv",c.uv);setChecked("flexible",c.flex);setChecked("flame",c.flame);setChecked("chemical",c.chemical);
+  if(c.material&&MATERIALS.some(m=>m.id===c.material))materialSelect.value=c.material;
+  const sharedPrinterId=upsertSharedPrinter(c.printer,c.material);
+  renderProfiles();if(sharedPrinterId){selectedPrinter.value=sharedPrinterId;syncPower();}
+  setValue("dryerHours",c.dryerHours);setValue("dryerPower",c.dryerPower);setValue("spools",c.spools);setValue("dryerChambers",c.chambers);
+  setChecked("storedDry",c.storedDry);setChecked("actuallyWet",c.wet);
+  setValue("nozzle",c.nozzle);setValue("layerHeight",c.layer);setValue("walls",c.walls);setValue("infill",c.infill);
+  setValue("nozzleTemp",c.nozzleTemp);setValue("bedTemp",c.bedTemp);setChecked("supports",c.supports);setChecked("raft",c.raft);setChecked("brim",c.brim);setChecked("adaptive",c.adaptive);
+  setValue("printHours",c.printHours);setValue("filamentUsed",c.grams);setValue("energyPrice",c.price);
+  syncPower();setValue("avgPower",c.avgPower);setValue("powerSource",c.powerSource);
+}
+window.PrintWattApp={
+  getState,
+  getLastAudit:()=>lastAudit,
+  compactStateForSharing:()=>compactStateForSharing(getState()),
+  applySharedConfiguration,
+  requestAnalysis:()=>$("auditForm").requestSubmit(),
+  auditConfiguration:c=>{applySharedConfiguration(c);const s=getState(),plans=buildPlans(s).map(p=>estimatePlan(s,p));return {state:s,plans,result:analyze(s,plans)};},
+  clearDismissed:()=>{resetAdvisorPreferences();renderDismissedSummary();},
+  getDismissed:()=>clone(advisorPreferences.blocked||{})
+};

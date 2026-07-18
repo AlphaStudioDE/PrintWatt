@@ -1,0 +1,66 @@
+# PrintWatt v0.7
+
+PrintWatt is a static, privacy-friendly, multilingual 3D-printing energy advisor and searchable energy-saving guide. It runs on GitHub Pages without a backend, user account, tracker, or upload service.
+
+## Codex handoff
+
+Start with:
+
+1. [`AGENTS.md`](AGENTS.md)
+2. [`CODEX_START_HERE.md`](CODEX_START_HERE.md)
+3. [`docs/MIGRATION_HANDOFF.md`](docs/MIGRATION_HANDOFF.md)
+
+A ready first prompt is in [`CODEX_FIRST_PROMPT_PL.txt`](CODEX_FIRST_PROMPT_PL.txt).
+
+## Run locally
+
+Requirements: Node.js 18+.
+
+```bash
+npm test
+npm run serve
+```
+
+Open `http://127.0.0.1:8000/index.html`.
+
+No `npm install` is required because the project has no runtime or test dependencies.
+
+## Current capabilities
+
+- deterministic hard rules plus Smart Suggestions;
+- four complete plan variants;
+- non-dismissible safety, fit, and compatibility warnings;
+- dismissible optional optimisations with next-best recalculation;
+- editable local printer profiles;
+- material-specific power measurements and source labels;
+- local text G-code import;
+- local 3MF import;
+- searchable 49-tip guide;
+- 15 interface languages and Arabic RTL;
+- PWA/offline cache;
+- TXT/JSON/print report export;
+- private shareable configuration links;
+- live and automated 30-scenario validation.
+
+## Main files
+
+- `advisor-core.js` — shared rule engine;
+- `app.js` — Advisor UI/state;
+- `data.js` — starter materials and printers;
+- `gcode-import.js`, `3mf-import.js` — local parsers;
+- `guide-data.js` — canonical guide;
+- `i18n.js`, `guide-i18n.js` — translations;
+- `validation-scenarios.js` — behavioral specification;
+- `service-worker.js` — offline cache.
+
+## Accuracy
+
+Starter power profiles and alternative-plan calculations are estimates. Material, electrical, fire, chemical, heat, and structural requirements outrank energy reduction. PrintWatt is not certification or engineering approval.
+
+## Publishing status
+
+GitHub deployment configuration is present, but the project has not been published. Do not create a remote or deploy until the user explicitly asks.
+
+## Documentation
+
+See the `docs/` directory for product intent, architecture, durable decisions, testing, security boundaries, data model, and roadmap.

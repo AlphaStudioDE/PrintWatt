@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="How PrintWatt estimates energy savings, labels evidence and protects user privacy.">
+  <meta name="theme-color" content="#087e58"><meta name="color-scheme" content="light dark">
+  <title>PrintWatt Methodology and Privacy</title>
+  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/printwatt.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/printwatt-180.png"><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#mainContent">Skip to main content</a><div id="appStatus" class="app-status" role="status" aria-live="polite"></div>
+<header class="topbar"><a class="brand" href="index.html">⚡ <span>PrintWatt</span></a><div class="header-actions"><nav>
+<a href="index.html">Advisor</a><a href="guide.html">Energy-Saving Guide</a><a class="active" href="methodology.html">Methodology</a><a href="validation.html">Validation</a></nav>
+<button id="installApp" class="mini-button install-button hidden" type="button">Install app</button><span id="connectionStatus" class="connection-status" role="status">Online</span>
+<label class="language-picker" title="Language"><span aria-hidden="true">🌐</span><select id="languageSelect" aria-label="Language"></select></label></div></header>
+<main id="mainContent">
+<section class="guide-hero"><p class="eyebrow">TRANSPARENCY BEFORE PRECISION</p><h1>How PrintWatt makes recommendations.</h1>
+<p class="lead">PrintWatt is a decision aid. It separates facts entered or measured by the user from rule-based comparisons and experimental opportunities that still require testing.</p></section>
+<section class="section">
+<div class="methodology-grid">
+<article class="method-card"><h2>Evidence hierarchy</h2><ol>
+<li><strong>User measurement:</strong> a wattmeter or slicer value supplied by the user.</li>
+<li><strong>Manufacturer documentation required:</strong> safety limits, supported materials and machine-specific constraints must be checked against official documentation.</li>
+<li><strong>Rule-based estimate:</strong> a transparent comparison derived from dimensions, selected requirements and local printer profiles.</li>
+<li><strong>General FDM practice:</strong> a widely used technique whose effect varies by machine and model.</li>
+<li><strong>Test required:</strong> a potentially useful change that must be validated before a long or critical print.</li></ol></article>
+<article class="method-card"><h2>What the calculations include</h2><p>Printer energy is estimated from average power multiplied by print time. Dryer energy is estimated from chamber power, active chambers and drying time.</p>
+<p>Alternative print times use conservative scaling for layer height, nozzle size, infill, supports and rafts. They are ranges in spirit, even when the interface shows a rounded number.</p></article>
+<article class="method-card"><h2>What PrintWatt does not know</h2><ul>
+<li>The exact geometry-specific speed limits and acceleration behaviour of every printer.</li>
+<li>Whether a particular part is safe enough for a real load or regulated use.</li>
+<li>The true moisture level of filament without a measurement or print evidence.</li>
+<li>Whether a temperature reduction preserves layer bonding.</li>
+<li>The user’s local electrical installation, fire safety and supervision conditions.</li></ul></article>
+<article class="method-card"><h2>Privacy</h2><ul class="privacy-list">
+<li>3MF and G-code files are parsed locally in the browser.</li><li>No account is required.</li><li>Printer profiles are stored in local browser storage.</li>
+<li>Shared links contain only the selected configuration encoded in the URL.</li><li>No analytics, advertising trackers or remote AI service are included.</li></ul></article>
+<article class="method-card"><h2>Safety boundary</h2><p>Energy optimisation never overrides material suitability, flame behaviour, electrical safety, mechanical strength or manufacturer limits. Critical parts require engineering judgment and appropriate testing.</p></article>
+<article class="method-card"><h2>User-controlled recommendations</h2><p>Exploratory and optimisation suggestions can be dismissed with a reason. PrintWatt recalculates the plans without that change and looks for the next-best route. Fit, safety and compatibility rules remain visible and cannot be dismissed.</p></article>
+<article class="method-card"><h2>Contributing measurements</h2><p>Useful community measurements should include printer model, material, nozzle and bed temperatures, enclosure state, print duration, total kWh and the measuring device. A single measurement should not be presented as universal.</p>
+<p><a href="guide.html"><strong>Return to the complete guide →</strong></a></p></article>
+</div></section></main>
+<footer><strong>PrintWatt v0.7</strong><span>Transparent estimates. Local processing. No hidden server.</span></footer>
+<script src="i18n.js"></script><script src="pwa.js"></script>
+</body></html>

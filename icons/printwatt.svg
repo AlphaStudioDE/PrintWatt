@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#087e58"/>
+<path d="M292 56 126 286h112l-24 170 172-250H274z" fill="#fff"/>
+<text x="256" y="475" text-anchor="middle" font-family="Arial,sans-serif" font-size="54" font-weight="700" fill="#fff">PW</text>
+</svg>

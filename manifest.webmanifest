@@ -1,0 +1,63 @@
+{
+  "name": "PrintWatt — 3D Printing Energy Advisor",
+  "short_name": "PrintWatt",
+  "description": "A validated, explainable and privacy-friendly advisor for reducing 3D-printing energy, time and material waste.",
+  "lang": "en",
+  "dir": "auto",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7f9",
+  "theme_color": "#087e58",
+  "categories": [
+    "utilities",
+    "productivity",
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "icons/printwatt-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/printwatt-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Analyze a print",
+      "url": "./index.html#advisor",
+      "icons": [
+        {
+          "src": "icons/printwatt-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Energy-saving guide",
+      "url": "./guide.html",
+      "icons": [
+        {
+          "src": "icons/printwatt-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Advisor validation",
+      "url": "./validation.html",
+      "icons": [
+        {
+          "src": "icons/printwatt-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}

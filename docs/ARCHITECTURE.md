@@ -1,0 +1,109 @@
+# Architecture
+
+## Overview
+
+PrintWatt is a no-build static site. Scripts are loaded directly by HTML pages and expose browser globals; selected pure modules also export through CommonJS for Node tests.
+
+## Pages
+
+- `index.html` — Advisor, import, printer profiles, reports.
+- `guide.html` — searchable Energy-Saving Guide.
+- `validation.html` — live 30-scenario validation.
+- `methodology.html` — calculation, evidence, privacy, and limits.
+- `offline.html`, `404.html` — fallback pages.
+
+## Core modules
+
+### `advisor-core.js`
+
+Pure shared decision logic. Used by:
+
+- the real Advisor;
+- `validation.html`;
+- Node scenario tests.
+
+Key exported functions:
+
+- `measurementFor`
+- `fits`
+- `materialAllowed`
+- `printerCompatible`
+- `bestMaterial`
+- `bestPrinter`
+- `buildPlans`
+- `estimatePlan`
+- `diffList`
+- `analyze`
+
+Treat this file as the most important behavioral contract. UI-specific behavior should not be moved into it.
+
+### `app.js`
+
+DOM orchestration, local printer profiles, state collection, rendering, dismissal storage, and report integration.
+
+### `data.js`
+
+Built-in material and printer starter records. Values are not a certified database. Power values are placeholders or starter estimates unless explicitly measured.
+
+### Imports
+
+- `gcode-import.js` — chunked text G-code parser.
+- `3mf-import.js` — dependency-free ZIP/3MF parser and slicer metadata extraction.
+
+Import flow:
+
+1. parse locally;
+2. show extracted fields and confidence;
+3. let the user select fields;
+4. apply only after confirmation;
+5. optionally run Advisor.
+
+### Internationalisation
+
+- `i18n.js` — core interface strings and language selection.
+- `guide-i18n.js` — guide localization and English fallback behavior.
+- `guide-data.js` — canonical guide tips.
+
+### Sharing and reports
+
+- `share-codec.js` — compact URL-safe JSON codec.
+- `share-export.js` — share links, TXT/JSON export, print/PDF flow.
+
+### PWA
+
+- `manifest.webmanifest`
+- `service-worker.js`
+- `pwa.js`
+- `icons/`
+
+All URLs must remain relative for GitHub project pages.
+
+### Validation
+
+- `validation-scenarios.js` — canonical scenario data.
+- `validation.js` — browser runner.
+- `tests/test-advisor-scenarios.js` — Node runner.
+
+Do not duplicate advisor rules inside tests or validation UI.
+
+## State and persistence
+
+Local browser storage currently holds:
+
+- printer profiles and material-specific power measurements;
+- language preference;
+- dismissed recommendation keys/reasons;
+- possibly PWA cache state through the browser.
+
+No migration framework exists yet. Schema changes to local storage need backward-compatible normalization.
+
+## Deployment
+
+`.github/workflows/deploy-pages.yml` tests and deploys the static repository to GitHub Pages. Publication has not yet been activated.
+
+## Architectural constraints
+
+- Vanilla JS is intentional.
+- No runtime package/CDN dependency is required.
+- Node is used only for tests and repository tooling.
+- Avoid adding a bundler unless there is a demonstrated need and an agreed migration plan.
