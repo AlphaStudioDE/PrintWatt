@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.8.0-beta.1
+
+- Refined the interface into a calm premium visual system with clearer hierarchy, denser controls and improved mobile navigation
+- Completed Polish and English coverage across the advisor, 49-tip guide, methodology, validation, imports and report actions
+- Added explicit English fallback notices for the remaining interface languages
+- Localized dynamic recommendation, validation, import-progress and export-status messages
+- Improved accessible labels, responsive import cards and the sticky audit action area
+- Updated the PWA cache and visible product version for the public beta
+- Expanded automated translation coverage while retaining all 30 advisor validation scenarios
+
 ## v0.7
 
 - Added a shared, testable advisor rule engine

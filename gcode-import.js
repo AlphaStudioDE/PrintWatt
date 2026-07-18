@@ -399,6 +399,7 @@
   }
 
   function initUi() {
+    const tr=(source,vars={})=>window.PrintWattI18n?window.PrintWattI18n.t(source,vars):source;
     const input = document.getElementById("gcodeFile");
     const zone = document.getElementById("gcodeDropZone");
     const status = document.getElementById("gcodeStatus");
@@ -415,7 +416,7 @@
     let currentResult = null;
 
     function setStatus(message, kind) {
-      status.textContent = message;
+      status.textContent = tr(message);
       status.className = `gcode-status ${kind || ""}`;
     }
 
@@ -438,13 +439,13 @@
         const item = result.values[key];
         return `<label class="gcode-field">
           <input type="checkbox" data-field="${key}" ${item.confidence === "low" ? "" : "checked"}>
-          <span><strong>${FIELD_LABELS[key]}</strong><b>${formatValue(key, item)}</b><small>${item.source}${item.note ? ` · ${item.note}` : ""}</small></span>
-          <em class="pill ${confidenceClass(item.confidence)}">${item.confidence}</em>
+          <span><strong>${tr(FIELD_LABELS[key])}</strong><b>${formatValue(key, item)}</b><small>${item.source}${item.note ? ` · ${item.note}` : ""}</small></span>
+          <em class="pill ${confidenceClass(item.confidence)}">${tr(item.confidence)}</em>
         </label>`;
       }).join("");
-      warningsHost.innerHTML = result.warnings.length ? `<h4>Check manually</h4><ul>${result.warnings.map(w => `<li>${w}</li>`).join("")}</ul>` : "";
+      warningsHost.innerHTML = result.warnings.length ? `<h4>${tr("Check manually")}</h4><ul>${result.warnings.map(w => `<li>${tr(w)}</li>`).join("")}</ul>` : "";
       resultHost.classList.remove("hidden");
-      setStatus(`Detected ${Object.keys(result.values).length} usable fields. Review them before applying.`, "ok");
+      setStatus(tr("Detected {count} usable fields. Review them before applying.",{count:Object.keys(result.values).length}), "ok");
     }
 
     async function handleFile(file) {

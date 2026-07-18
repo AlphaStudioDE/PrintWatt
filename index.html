@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="PrintWatt helps 3D-printing users reduce energy, print time and material waste.">
-  <title>PrintWatt Advisor v0.7</title>
+  <title>PrintWatt Advisor v0.8 beta</title>
   <meta name="theme-color" content="#087e58">
   <meta name="color-scheme" content="light dark">
   <meta property="og:type" content="website">
@@ -39,7 +39,7 @@
 <main id="mainContent">
   <section class="hero">
     <div>
-      <p class="eyebrow">VERSION 0.7 · VALIDATED ADVISOR · EXPLAINABLE · USER-CONTROLLED</p>
+      <p class="eyebrow">VERSION 0.8 BETA · VALIDATED ADVISOR · EXPLAINABLE · USER-CONTROLLED</p>
       <h1>Show us your print. We’ll look for a better plan.</h1>
       <p class="lead">Describe the part, material, printers and slicer settings. PrintWatt checks hard suitability rules, builds alternative print plans and ranks additional ways to save energy, time and filament.</p>
       <div class="actions">
@@ -61,7 +61,8 @@
       <p>Import a 3MF project or G-code file for a fast start, or enter the job manually. Measured wattmeter values are preferred; starter estimates remain clearly labelled.</p>
     </div>
 
-    <section class="gcode-import card wide" aria-labelledby="threeMfImportTitle">
+    <div class="import-grid" aria-label="Project import options">
+    <section class="gcode-import import-primary card" aria-labelledby="threeMfImportTitle">
       <div class="gcode-import-head">
         <div>
           <p class="eyebrow">RECOMMENDED PROJECT IMPORT</p>
@@ -92,7 +93,7 @@
       </div>
     </section>
 
-    <section class="gcode-import card wide" aria-labelledby="gcodeImportTitle">
+    <section class="gcode-import import-secondary card" aria-labelledby="gcodeImportTitle">
       <div class="gcode-import-head">
         <div>
           <p class="eyebrow">OPTIONAL FAST START</p>
@@ -122,8 +123,9 @@
         </div>
       </div>
     </section>
+    </div>
 
-    <form id="auditForm">
+    <form id="auditForm" class="audit-form">
       <div class="grid">
         <fieldset class="card">
           <legend>1. The part</legend>
@@ -253,7 +255,7 @@
         </fieldset>
       </div>
 
-      <div class="actions">
+      <div class="actions audit-actions">
         <button class="button primary" type="submit">Analyze and compare plans</button>
         <button class="button" type="button" id="loadExample">Load example</button>
       </div>
@@ -318,7 +320,7 @@
 </main>
 
 <footer>
-  <strong>PrintWatt v0.7</strong>
+  <strong>PrintWatt v0.8 beta</strong>
   <span>Open 3D-printing energy advisor and guide.</span>
 </footer>
 

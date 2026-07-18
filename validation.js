@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const $=id=>document.getElementById(id);const core=PrintWattAdvisorCore;const scenarios=PRINTWATT_VALIDATION_SCENARIOS;
+  const $=id=>document.getElementById(id);const tr=(s,v={})=>window.PrintWattI18n?window.PrintWattI18n.t(s,v):s;const core=PrintWattAdvisorCore;const scenarios=PRINTWATT_VALIDATION_SCENARIOS;
   const FACTOR=core.FACTOR;
   function profiles(){return DEFAULT_PRINTERS.map(p=>({...JSON.parse(JSON.stringify(p)),builtIn:true,owned:true,measurements:Object.fromEntries(p.materials.map(id=>[id,{watts:Math.round(p.defaultPower*(FACTOR[id]||1)),source:"starter"}]))}));}
   function makeState(config={}){
@@ -22,9 +22,9 @@
   }
   function render(results){
     const passed=results.filter(r=>r.ok).length,failed=results.length-passed;
-    $("validationMetrics").innerHTML=`<div class="metric"><small>Total scenarios</small><strong>${results.length}</strong></div><div class="metric"><small>Passed</small><strong>${passed}</strong></div><div class="metric"><small>Failed</small><strong>${failed}</strong></div><div class="metric"><small>Coverage</small><strong>${Math.round(passed/results.length*100)}%</strong></div>`;
-    $("scenarioList").innerHTML=results.map(r=>`<article class="scenario-card ${r.ok?"pass":"fail"}"><div class="scenario-head"><div><span class="scenario-code">${r.scenario.id}</span><h3>${r.scenario.name}</h3></div><span class="pill ${r.ok?"safe":"idea"}">${r.ok?"PASS":"FAIL"}</span></div><ul class="assertion-list">${r.checks.map(c=>`<li class="${c.ok?"assertion-pass":"assertion-fail"}">${c.ok?"✓":"✕"} ${c.text}</li>`).join("")}</ul><details><summary>Actual recommendation keys</summary><p><strong>Rules:</strong> ${r.rules.join(", ")||"none"}</p><p><strong>Suggestions:</strong> ${r.ideas.join(", ")||"none"}</p></details></article>`).join("");
-    $("validationStatus").textContent=`${passed} of ${results.length} scenarios passed.`;
+    $("validationMetrics").innerHTML=`<div class="metric"><small>${tr("Total scenarios")}</small><strong>${results.length}</strong></div><div class="metric"><small>${tr("Passed")}</small><strong>${passed}</strong></div><div class="metric"><small>${tr("Failed")}</small><strong>${failed}</strong></div><div class="metric"><small>${tr("Coverage")}</small><strong>${Math.round(passed/results.length*100)}%</strong></div>`;
+    $("scenarioList").innerHTML=results.map(r=>`<article class="scenario-card ${r.ok?"pass":"fail"}"><div class="scenario-head"><div><span class="scenario-code">${r.scenario.id}</span><h3>${tr(r.scenario.name)}</h3></div><span class="pill ${r.ok?"safe":"idea"}">${tr(r.ok?"PASS":"FAIL")}</span></div><ul class="assertion-list">${r.checks.map(c=>`<li class="${c.ok?"assertion-pass":"assertion-fail"}">${c.ok?"✓":"✕"} ${tr(c.text)}</li>`).join("")}</ul><details><summary>${tr("Actual recommendation keys")}</summary><p><strong>${tr("Rules:")}</strong> ${r.rules.join(", ")||tr("none")}</p><p><strong>${tr("Suggestions:")}</strong> ${r.ideas.join(", ")||tr("none")}</p></details></article>`).join("");
+    $("validationStatus").textContent=tr("{passed} of {total} scenarios passed.",{passed,total:results.length});
   }
   function runAll(){render(scenarios.map(runScenario));}
   $("runValidation").addEventListener("click",runAll);$("showFailures").addEventListener("click",()=>{const r=scenarios.map(runScenario).filter(x=>!x.ok);render(r.length?r:scenarios.map(runScenario));});

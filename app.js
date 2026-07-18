@@ -67,17 +67,17 @@ MATERIALS.forEach(m=>{
 function profileCard(profile){
   const m=measurementFor(profile,materialSelect.value);
   const support=supported(profile,materialSelect.value);
-  const sourceOptions=Object.entries(SOURCE_LABELS).map(([id,label])=>`<option value="${id}" ${m.source===id?"selected":""}>${label}</option>`).join("");
+  const sourceOptions=Object.entries(SOURCE_LABELS).map(([id,label])=>`<option value="${id}" ${m.source===id?"selected":""}>${escHtml(tr(label))}</option>`).join("");
   return `<article class="printer ${profile.owned?"active":""}" data-id="${profile.id}">
     <div class="top">
-      <input class="owned" type="checkbox" ${profile.owned?"checked":""} aria-label="Own ${profile.name}">
-      <div class="printer-title"><strong>${escHtml(profile.name)}</strong><small>${profile.volume.join(" × ")} mm · ${profile.enclosure?"enclosed":"open"}</small></div>
-      <button class="mini-button edit-profile" type="button">Edit</button>
+      <input class="owned" type="checkbox" ${profile.owned?"checked":""} aria-label="${escHtml(tr("Own {printer}",{printer:profile.name}))}">
+      <div class="printer-title"><strong>${escHtml(profile.name)}</strong><small>${profile.volume.join(" × ")} mm · ${escHtml(tr(profile.enclosure?"enclosed":"open"))}</small></div>
+      <button class="mini-button edit-profile" type="button">${escHtml(tr("Edit"))}</button>
     </div>
-    <div class="compatibility ${support?"ok":"bad"}">${support?materialSelect.value+" is listed as supported":materialSelect.value+" is not listed in this profile"}</div>
+    <div class="compatibility ${support?"ok":"bad"}">${escHtml(tr(support?"{material} is listed as supported":"{material} is not listed in this profile",{material:materialSelect.value}))}</div>
     <div class="power-editor">
-      <label><span>Power with ${materialSelect.value} (W)</span><input class="printerPower" type="number" min="1" value="${m.watts}"></label>
-      <label><span>Source</span><select class="printerSource">${sourceOptions}</select></label>
+      <label><span>${escHtml(tr("Power with {material} (W)",{material:materialSelect.value}))}</span><input class="printerPower" type="number" min="1" value="${m.watts}"></label>
+      <label><span>${escHtml(tr("Source"))}</span><select class="printerSource">${sourceOptions}</select></label>
     </div>
   </article>`;
 }
@@ -92,16 +92,16 @@ function renderProfiles(){
 }
 function syncPower(){
   const profile=getProfile(selectedPrinter.value);
-  if(!profile){$("selectedProfileStatus").innerHTML="<span class='status-bad'>Select at least one owned printer.</span>";return;}
+  if(!profile){$("selectedProfileStatus").innerHTML=`<span class='status-bad'>${escHtml(tr("Select at least one owned printer."))}</span>`;return;}
   const m=measurementFor(profile,materialSelect.value);
   $("avgPower").value=m.watts;
   $("powerSource").value=m.source;
   const support=supported(profile,materialSelect.value);
   $("measurementNote").textContent=`${profile.name} + ${materialSelect.value}: ${m.watts} W · ${sourceLabel(m.source)}.`;
-  $("selectedProfileStatus").innerHTML=`<span class="source-badge source-${m.source}">${sourceLabel(m.source)}</span><small>${support?"Material listed as supported":"Material compatibility needs checking"}</small>`;
+  $("selectedProfileStatus").innerHTML=`<span class="source-badge source-${m.source}">${sourceLabel(m.source)}</span><small>${escHtml(tr(support?"Material listed as supported":"Material compatibility needs checking"))}</small>`;
   const nozzleOptions=[.2,.25,.4,.6,.8];
   const current=Number($("nozzle").value);
-  $("nozzle").innerHTML=nozzleOptions.map(n=>`<option value="${n}" ${n===current?"selected":""} ${profile.nozzles.includes(n)?"":"disabled"}>${n}${profile.nozzles.includes(n)?"":" — not in profile"}</option>`).join("");
+  $("nozzle").innerHTML=nozzleOptions.map(n=>`<option value="${n}" ${n===current?"selected":""} ${profile.nozzles.includes(n)?"":"disabled"}>${n}${profile.nozzles.includes(n)?"":` — ${escHtml(tr("not in profile"))}`}</option>`).join("");
   if(!profile.nozzles.includes(current))$("nozzle").value=String(profile.nozzles[0]||.4);
 }
 renderProfiles();
@@ -194,7 +194,7 @@ function powerData(printer,material,s){if(printer.id===s.printer.id&&material.id
 function bestPrinter(s,material){return PrintWattAdvisorCore.bestPrinter(s,material);}
 function buildPlans(s){return PrintWattAdvisorCore.buildPlans(s,{materials:MATERIALS,blocked:isSuggestionBlocked});}
 function estimatePlan(s,p){return PrintWattAdvisorCore.estimatePlan(s,p);}
-function diffList(current,p){return PrintWattAdvisorCore.diffList(current,p).map(x=>x.text);}
+function diffList(current,p){return PrintWattAdvisorCore.diffList(current,p).map(x=>tr(x.text));}
 function confidenceLabel(p){
   if(p.key==="current")return sourceLabel(p.powerSource)||tr("Entered data");
   if(p.key==="safe"||p.key==="same")return tr("High-confidence rules");
@@ -223,8 +223,8 @@ function renderPlans(plans,s){
   $("variantCards").innerHTML=plans.map(p=>{
     const diffs=diffList(current,p);
     const saving=p.key==="current"?tr("Baseline"):`${Math.max(0,p.savings).toFixed(2)} kWh ${tr("potential saving")}`;
-    return `<article class="variant-card variant-${p.key}"><div class="variant-top"><div><span class="variant-label">${p.label}</span><h3>${escHtml(p.material.name)} · ${escHtml(p.printer.name)}</h3></div><span class="source-badge source-${p.powerSource}">${confidenceLabel(p)}</span></div>
-      <p>${p.description}</p><div class="variant-metrics"><div><small>${tr("Energy")}</small><strong>${p.total.toFixed(2)} kWh</strong></div><div><small>${tr("Time")}</small><strong>${p.hours.toFixed(2)} h</strong></div><div><small>${tr("Material")}</small><strong>${Math.round(p.grams)} g</strong></div></div>
+    return `<article class="variant-card variant-${p.key}"><div class="variant-top"><div><span class="variant-label">${escHtml(tr(p.label))}</span><h3>${escHtml(p.material.name)} · ${escHtml(p.printer.name)}</h3></div><span class="source-badge source-${p.powerSource}">${confidenceLabel(p)}</span></div>
+      <p>${escHtml(tr(p.description))}</p><div class="variant-metrics"><div><small>${tr("Energy")}</small><strong>${p.total.toFixed(2)} kWh</strong></div><div><small>${tr("Time")}</small><strong>${p.hours.toFixed(2)} h</strong></div><div><small>${tr("Material")}</small><strong>${Math.round(p.grams)} g</strong></div></div>
       <div class="saving-line">${saving}</div><ul>${(diffs.length?diffs:[tr("No setting changed")]).map(d=>`<li>${d}</li>`).join("")}</ul></article>`;
   }).join("");
   const rows=[
@@ -239,7 +239,7 @@ function renderPlans(plans,s){
     [tr("Total energy"),...plans.map(p=>`${p.total.toFixed(2)} kWh`)],
     [tr("Cost"),...plans.map(p=>p.cost.toFixed(2))]
   ];
-  $("variantTable").innerHTML=`<thead><tr><th>${tr("Parameter")}</th>${plans.map(p=>`<th>${p.label}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>i?`<td>${v}</td>`:`<th>${v}</th>`).join("")}</tr>`).join("")}</tbody>`;
+  $("variantTable").innerHTML=`<thead><tr><th>${tr("Parameter")}</th>${plans.map(p=>`<th>${escHtml(tr(p.label))}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>i?`<td>${v}</td>`:`<th>${v}</th>`).join("")}</tr>`).join("")}</tbody>`;
 }
 
 function renderDismissedSummary(){
@@ -259,9 +259,9 @@ renderDismissedSummary();
 $("auditForm").addEventListener("submit",e=>{
   e.preventDefault();const s=getState();if(!s.printer){alert("Select at least one printer.");return;}
   const plans=buildPlans(s).map(p=>estimatePlan(s,p));const result=analyze(s,plans);
-  lastAudit={version:"0.7",createdAt:new Date().toISOString(),state:s,plans,result};
+  lastAudit={version:"0.8.0-beta.1",createdAt:new Date().toISOString(),state:s,plans,result};
   renderPlans(plans,s);$("rules").innerHTML=result.rules.map(recHtml).join("");$("suggestions").innerHTML=result.ideas.map(recHtml).join("");
-  $("keepList").innerHTML=`<ul>${result.keep.map(x=>`<li>${x}</li>`).join("")}</ul>`;renderDismissedSummary();$("results").classList.remove("hidden");
+  $("keepList").innerHTML=`<ul>${result.keep.map(x=>`<li>${escHtml(tr(x))}</li>`).join("")}</ul>`;renderDismissedSummary();$("results").classList.remove("hidden");
   window.dispatchEvent(new CustomEvent("printwatt:audit",{detail:lastAudit}));
   $("results").scrollIntoView({behavior:"smooth",block:"start"});
 });

@@ -448,18 +448,19 @@
   function confidenceClass(v){return v==="high"?"safe":v==="medium"?"idea":"low";}
 
   function initUi(){
+    const tr=(source,vars={})=>window.PrintWattI18n?window.PrintWattI18n.t(source,vars):source;
     const input=document.getElementById("threeMfFile"),zone=document.getElementById("threeMfDropZone");if(!input||!zone)return;
     const status=document.getElementById("threeMfStatus"),progress=document.getElementById("threeMfProgress"),detected=document.getElementById("threeMfDetected");
     const summary=document.getElementById("threeMfSummary"),fields=document.getElementById("threeMfFields"),warnings=document.getElementById("threeMfWarnings");
     let current=null;
-    function setStatus(message,kind){status.textContent=message;status.className=`gcode-status ${kind||""}`;}
+    function setStatus(message,kind){status.textContent=tr(message);status.className=`gcode-status ${kind||""}`;}
     function reset(){current=null;input.value="";progress.value=0;detected.classList.add("hidden");fields.innerHTML="";warnings.innerHTML="";setStatus("No 3MF project selected.");}
     function render(result){
       current=result;summary.innerHTML=`<strong>${result.fileName}</strong><span>${result.slicer} · ${(result.fileSize/1024/1024).toFixed(1)} MB · ${result.archiveEntries} package files</span>`;
       const order=["printerName","material","printHours","filamentUsed","sizeX","sizeY","sizeZ","nozzle","layerHeight","walls","infill","nozzleTemp","bedTemp","supports","raft","brim","adaptive"];
-      fields.innerHTML=order.filter(k=>result.values[k]).map(k=>{const item=result.values[k];return `<label class="gcode-field"><input type="checkbox" data-field="${k}" ${item.confidence==="low"?"":"checked"}><span><strong>${FIELD_LABELS[k]}</strong><b>${formatValue(k,item)}</b><small>${item.source}${item.note?` · ${item.note}`:""}</small></span><em class="pill ${confidenceClass(item.confidence)}">${item.confidence}</em></label>`;}).join("");
-      warnings.innerHTML=result.warnings.length?`<h4>Check manually</h4><ul>${result.warnings.map(w=>`<li>${w}</li>`).join("")}</ul>`:"";
-      detected.classList.remove("hidden");setStatus(`Detected ${Object.keys(result.values).length} usable fields. Review every value before applying.`,"ok");
+      fields.innerHTML=order.filter(k=>result.values[k]).map(k=>{const item=result.values[k];return `<label class="gcode-field"><input type="checkbox" data-field="${k}" ${item.confidence==="low"?"":"checked"}><span><strong>${tr(FIELD_LABELS[k])}</strong><b>${formatValue(k,item)}</b><small>${item.source}${item.note?` · ${item.note}`:""}</small></span><em class="pill ${confidenceClass(item.confidence)}">${tr(item.confidence)}</em></label>`;}).join("");
+      warnings.innerHTML=result.warnings.length?`<h4>${tr("Check manually")}</h4><ul>${result.warnings.map(w=>`<li>${tr(w)}</li>`).join("")}</ul>`:"";
+      detected.classList.remove("hidden");setStatus(tr("Detected {count} usable fields. Review every value before applying.",{count:Object.keys(result.values).length}),"ok");
     }
     async function handle(file){
       if(!file)return;if(!/\.3mf$/i.test(file.name)){setStatus("Choose a .3mf project file.","bad");return;}

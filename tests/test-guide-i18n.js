@@ -25,5 +25,14 @@ for (const language of languages) {
     assert(translated.title && translated.summary, `${language}: missing ${tip.id} title/summary`);
     assert.notStrictEqual(translated.title, tip.title, `${language}: untranslated ${tip.id} title`);
   }
+  if (language === 'pl') {
+    assert.strictEqual(api.notice(), '', 'Polish guide should not report English fallback');
+    for (const tip of tips) {
+      const translated = api.tip(tip);
+      assert.notStrictEqual(translated.title, tip.title, `pl: untranslated ${tip.id} title`);
+      assert.notStrictEqual(translated.summary, tip.summary, `pl: untranslated ${tip.id} summary`);
+      assert.notStrictEqual(translated.how, tip.how, `pl: untranslated ${tip.id} instructions`);
+    }
+  }
 }
 console.log('Guide and translation tests passed.');

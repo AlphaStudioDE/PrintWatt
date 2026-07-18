@@ -8,30 +8,31 @@
   let last=app.getLastAudit();
 
   function status(message){
+    message=tr(message);
     const host=$("reportStatus");if(host)host.textContent=message;
     const toast=$("appStatus");if(toast){toast.textContent=message;toast.classList.add("show");clearTimeout(status.timer);status.timer=setTimeout(()=>toast.classList.remove("show"),2600);}
   }
   function safeName(){return `printwatt-report-${new Date().toISOString().slice(0,10)}`;}
   function reportText(a){
     if(!a)return "";
-    const lines=["PrintWatt v0.6 — 3D Printing Energy Audit",`Created: ${a.createdAt}`,""];
+    const lines=[tr("PrintWatt v0.8 beta — 3D Printing Energy Audit"),`${tr("Created:")} ${a.createdAt}`,""];
     a.plans.forEach(p=>{
-      lines.push(`${p.label}: ${p.material.name} · ${p.printer.name}`);
-      lines.push(`  Energy: ${p.total.toFixed(2)} kWh`);
-      lines.push(`  Time: ${p.hours.toFixed(2)} h`);
-      lines.push(`  Material: ${Math.round(p.grams)} g`);
-      lines.push(`  Power: ${p.power} W (${p.powerSource})`);
-      lines.push(`  Nozzle / layer: ${p.nozzle} / ${p.layer.toFixed(2)} mm`);
-      lines.push(`  Infill: ${p.infill}%`);
+      lines.push(`${tr(p.label)}: ${p.material.name} · ${p.printer.name}`);
+      lines.push(`  ${tr("Energy")}: ${p.total.toFixed(2)} kWh`);
+      lines.push(`  ${tr("Time")}: ${p.hours.toFixed(2)} h`);
+      lines.push(`  ${tr("Material")}: ${Math.round(p.grams)} g`);
+      lines.push(`  ${tr("Power")}: ${p.power} W (${tr(p.powerSource)})`);
+      lines.push(`  ${tr("Nozzle / layer")}: ${p.nozzle} / ${p.layer.toFixed(2)} mm`);
+      lines.push(`  ${tr("Infill")}: ${p.infill}%`);
       lines.push("");
     });
-    lines.push("Recommended now:");
-    a.result.rules.forEach(r=>lines.push(`- ${r.title}: ${r.text} [${r.confidence}; ${r.evidence}]\n  Why: ${r.why}\n  Risk: ${r.risk}`));
-    lines.push("","Smart Suggestions:");
-    a.result.ideas.forEach(r=>lines.push(`- ${r.title}: ${r.text} [${r.confidence}; ${r.evidence}]\n  Why: ${r.why}\n  Risk: ${r.risk}`));
-    lines.push("","Protected constraints:");
-    a.result.keep.forEach(x=>lines.push(`- ${x}`));
-    lines.push("","Important: estimates are decision aids. Verify safety, strength, material suitability and machine limits.");
+    lines.push(`${tr("Recommended now")}:`);
+    a.result.rules.forEach(r=>lines.push(`- ${tr(r.title)}: ${tr(r.text)} [${tr(r.confidence)}; ${tr(r.evidence)}]\n  ${tr("Why")}: ${tr(r.why)}\n  ${tr("Risk")}: ${tr(r.risk)}`));
+    lines.push("",`${tr("Smart Suggestions")}:`);
+    a.result.ideas.forEach(r=>lines.push(`- ${tr(r.title)}: ${tr(r.text)} [${tr(r.confidence)}; ${tr(r.evidence)}]\n  ${tr("Why")}: ${tr(r.why)}\n  ${tr("Risk")}: ${tr(r.risk)}`));
+    lines.push("",`${tr("Protected constraints")}:`);
+    a.result.keep.forEach(x=>lines.push(`- ${tr(x)}`));
+    lines.push("",tr("Important: estimates are decision aids. Verify safety, strength, material suitability and machine limits."));
     return lines.join("\n");
   }
   function download(contents,type,filename){

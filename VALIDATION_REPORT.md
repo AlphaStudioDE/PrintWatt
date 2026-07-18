@@ -1,4 +1,4 @@
-# PrintWatt v0.7 Validation Report
+# PrintWatt v0.8.0-beta.1 Validation Report
 
 ## Result
 
@@ -12,6 +12,7 @@
 - HTML parsing, local links and duplicate-ID checks: passed
 - Service-worker cache resource checks: passed
 - Chromium interaction smoke tests: passed
+- Complete Polish guide and dynamic interface translation checks: passed
 
 The Chromium checks covered:
 

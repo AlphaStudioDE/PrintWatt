@@ -1,9 +1,9 @@
-# Translation coverage — v0.5
+# Translation coverage — v0.8 beta
 
 | Language | Core interface | Advisor plan labels | Guide categories | Preflight titles/summaries | Preflight detailed steps | Older long-form tips |
 |---|---|---|---|---|---|---|
 | English | Full | Full | Full | Full | Full | Full |
-| Polish | Full core | Full core | Full | Full | Full | English fallback where not translated |
+| Polish | Full | Full | Full | Full | Full | Full |
 | German | Full core | Full core | Full | Full | Full | English fallback where not translated |
 | Spanish | Full core | Full core | Full | Full | Full | English fallback where not translated |
 | French | Full core | Full core | Full | Full | Full | English fallback where not translated |

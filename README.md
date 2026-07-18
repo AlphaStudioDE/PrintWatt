@@ -1,4 +1,4 @@
-# PrintWatt v0.7
+# PrintWatt v0.8 beta
 
 PrintWatt is a static, privacy-friendly, multilingual 3D-printing energy advisor and searchable energy-saving guide. It runs on GitHub Pages without a backend, user account, tracker, or upload service.
 
@@ -57,9 +57,9 @@ No `npm install` is required because the project has no runtime or test dependen
 
 Starter power profiles and alternative-plan calculations are estimates. Material, electrical, fire, chemical, heat, and structural requirements outrank energy reduction. PrintWatt is not certification or engineering approval.
 
-## Publishing status
+## Publishing and updates
 
-GitHub deployment configuration is present, but the project has not been published. Do not create a remote or deploy until the user explicitly asks.
+The GitHub Pages workflow runs the complete test suite and deploys the static site after every push to `main`. Normal updates therefore require only a reviewed commit on `main`; no build output or server deployment is maintained by hand.
 
 ## Documentation
 
