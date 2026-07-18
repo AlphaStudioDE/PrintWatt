@@ -1,4 +1,4 @@
-# PrintWatt v0.8 beta
+# PrintWatt v0.9 beta
 
 PrintWatt is a static, privacy-friendly, multilingual 3D-printing energy advisor and searchable energy-saving guide. It runs on GitHub Pages without a backend, user account, tracker, or upload service.
 
@@ -23,7 +23,13 @@ npm run serve
 
 Open `http://127.0.0.1:8000/index.html`.
 
-No `npm install` is required because the project has no runtime or test dependencies.
+The production site has no runtime dependencies. Browser tests use a development-only Playwright dependency:
+
+```bash
+pnpm install
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
 
 ## Current capabilities
 
@@ -41,6 +47,8 @@ No `npm install` is required because the project has no runtime or test dependen
 - TXT/JSON/print report export;
 - private shareable configuration links;
 - live and automated 30-scenario validation.
+- local applied-plan history and cumulative savings export;
+- automated end-to-end coverage for the complete import-to-analysis path.
 
 ## Main files
 

@@ -188,6 +188,7 @@
   Object.entries(checklist).forEach(([lang,map])=>{T[lang]=T[lang]||{};T[lang].tips=map;});
   Object.entries(concise).forEach(([lang,map])=>{T[lang]=T[lang]||{};T[lang].tips=map;});
 
+  const tagsPl={"accessories":"akcesoria","adaptive layers":"warstwy adaptacyjne","adhesion":"przyczepność","anisotropy":"anizotropia","baseline":"punkt odniesienia","batch printing":"druk seryjny","bed temperature":"temperatura stołu","build plate":"płyta robocza","calibration":"kalibracja","camera":"kamera","chamfers":"fazowania","checklist":"lista kontrolna","dimensions":"wymiary","drafts":"wersje robocze","dry box":"dry box","dual chamber":"dwie komory","enclosure":"obudowa","engineering materials":"materiały techniczne","estimate":"szacunek","extrusion":"ekstruzja","failure detection":"wykrywanie awarii","failure prevention":"zapobieganie awariom","filament dryer":"suszarka filamentu","filament estimate":"szacunek filamentu","first layer":"pierwsza warstwa","fit test":"test dopasowania","flow":"przepływ","heated bed":"grzany stół","hot end":"hotend","infill":"wypełnienie","infill pattern":"wzór wypełnienia","input shaping":"kompensacja drgań","insulation":"izolacja","islands":"wyspy","layer height":"wysokość warstwy","lighting":"oświetlenie","lightweight":"lekka konstrukcja","local modifiers":"lokalne modyfikatory","maintenance":"konserwacja","material":"materiał","material saving":"oszczędność materiału","measurement":"pomiar","modifiers":"modyfikatory","moisture":"wilgoć","multicolour":"wielokolorowy","nozzle":"dysza","nozzle temperature":"temperatura dyszy","orientation":"orientacja","passive saving":"oszczędność pasywna","preflight":"kontrola przed drukiem","preheat":"nagrzewanie wstępne","preview":"podgląd","print time":"czas druku","printer selection":"wybór drukarki","profile":"profil","profiles":"profile","prototype":"prototyp","purge tower":"wieża czyszcząca","quality":"jakość","raft":"raft","reliability":"niezawodność","repeatability":"powtarzalność","ribs":"żebra","risk":"ryzyko","risk reduction":"ograniczanie ryzyka","safety":"bezpieczeństwo","sanity check":"kontrola poprawności","scale":"skala","shutdown":"wyłączanie","silica gel":"żel krzemionkowy","slicer":"slicer","speed":"prędkość","spool":"szpula","spool path":"droga filamentu","standby":"czuwanie","strength":"wytrzymałość","support interface":"interfejs podpór","supports":"podpory","system thinking":"myślenie systemowe","tangle":"splątanie","temperature":"temperatura","time":"czas","tolerance":"tolerancja","total energy":"energia całkowita","units":"jednostki","vase mode":"tryb wazy","version":"wersja","walls":"ściany","wattmeter":"watomierz","workflow":"proces"};
   const language=window.PrintWattI18n?.language||"en";
   function category(source){return T[language]?.categories?.[source]||source;}
   function tip(item){
@@ -195,6 +196,7 @@
     if(!row)return item;
     return {...item,title:row[0]||item.title,summary:row[1]||item.summary,how:row[2]||item.how};
   }
+  function tag(source){return language==="pl"?(tagsPl[source]||source):source;}
   function notice(){
     if(language==="en"||language==="pl")return "";
     const messages={
@@ -215,5 +217,5 @@
     };
     return messages[language]||"The interface and pre-print checklist are translated. Some older detailed tips may use English fallback text.";
   }
-  window.PrintWattGuideI18n={category,tip,notice};
+  window.PrintWattGuideI18n={category,tip,tag,notice};
 })();

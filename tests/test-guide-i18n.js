@@ -33,6 +33,8 @@ for (const language of languages) {
       assert.notStrictEqual(translated.summary, tip.summary, `pl: untranslated ${tip.id} summary`);
       assert.notStrictEqual(translated.how, tip.how, `pl: untranslated ${tip.id} instructions`);
     }
+    const intentionallyTechnical=new Set(['ABS','CAD','Chitu E1','DFAM','G-code','PLA','Z-offset','dry box','raft','slicer']);
+    for(const tag of new Set(tips.flatMap(t=>t.tags)))if(!intentionallyTechnical.has(tag))assert.notStrictEqual(api.tag(tag),tag,`pl: untranslated guide tag ${tag}`);
   }
 }
 console.log('Guide and translation tests passed.');

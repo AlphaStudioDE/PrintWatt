@@ -1,4 +1,4 @@
-# Codex Start Here — PrintWatt v0.8 beta
+# Codex Start Here — PrintWatt v0.9 beta
 
 This folder is the complete handoff of PrintWatt from the original ChatGPT development thread to Codex.
 
@@ -27,14 +27,14 @@ It has two complementary surfaces:
 
 ## State at handoff
 
-- Product version: **v0.8.0-beta.1**
+- Product version: **v0.9.0-beta.1**
 - Runtime: vanilla HTML/CSS/JavaScript
 - Backend: none
 - Build step: none
 - Hosting target: GitHub Pages
 - Local file parsing: `.gcode` and `.3mf`
 - Languages: 15 interface languages, Arabic RTL included
-- Validation: 30 advisor scenarios
+- Validation: 30 advisor scenarios plus Playwright end-to-end flows
 - PWA/offline: implemented
 - Sharing/export: implemented
 - Public deployment: **not yet performed and intentionally postponed by the user**

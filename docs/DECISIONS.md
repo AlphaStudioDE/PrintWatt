@@ -15,4 +15,4 @@ These decisions come from the original product design discussion and should be t
 11. **User control without suppressing safety.** Non-safety suggestions can be dismissed; hard warnings cannot.
 12. **Multilingual by design.** Language architecture and RTL must survive future changes.
 13. **PWA/offline.** The guide and Advisor should remain useful with unreliable connectivity.
-14. **Do not publish yet.** Repository creation and GitHub Pages activation were deferred to a later user session.
+14. **Continuously published beta.** GitHub Pages deployment is active and every push to `main` must pass unit, static and browser tests before publication.

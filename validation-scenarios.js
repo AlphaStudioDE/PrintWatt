@@ -223,7 +223,6 @@
     },
     "expect": {
       "rules": [
-        "material-support",
         "enclosure"
       ],
       "ideas": [],

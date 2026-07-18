@@ -63,5 +63,6 @@ assert.equal(parser.normalizeMaterial('Generic PLA+'), 'PLA');
 assert.equal(parser.normalizeMaterial('PA6-CF'), 'PA-CF');
 assert.equal(parser.normalizeMaterial('ABS flame retardant'), 'ABS-FR');
 nearly(parser.parseDuration('1h 30m 30s'), 1.50833, 0.0001);
+assert.equal(parser.escapeHtml('<img src=x onerror=alert(1)>'), '&lt;img src=x onerror=alert(1)&gt;');
 
 console.log('G-code parser tests passed.');

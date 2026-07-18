@@ -16,6 +16,14 @@ This runs:
 - JavaScript syntax checks;
 - static project integrity checks.
 
+Install and run browser integration tests separately:
+
+```bash
+pnpm install
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
+
 ## Individual commands
 
 ```bash
@@ -53,6 +61,6 @@ Verify:
 - Add negative tests for unsafe or forbidden advice.
 - Use the shared core; never test a separate imitation of the rule engine.
 
-## Known testing gap
+## Browser coverage
 
-The current repository has no committed end-to-end browser automation dependency. The original development thread performed Chromium smoke tests, but the migration package intentionally remains dependency-free. A future milestone may add Playwright after the user approves the dependency.
+Committed Playwright tests cover fresh-user printer selection, both complete import-to-analysis paths, untrusted import metadata, local applied-plan history and mobile Arabic RTL overflow. PWA update/offline behavior still receives a manual smoke test because it depends on service-worker lifecycle timing.

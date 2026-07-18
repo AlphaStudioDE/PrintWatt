@@ -42,7 +42,9 @@
   materials: ["PLA", "PVB", "PETG", "TPU"],
   measurements: {
     PLA: { watts: 95, source: "starter" }
-  }
+  },
+  compatibilityEvidence: { reviewed, url, note },
+  powerEvidence: { quality: "starter", reviewed, note }
 }
 ```
 
@@ -69,7 +71,7 @@ Important fields:
   supports, raft, brim, adaptive,
   printHours, grams,
   avgPower, powerSource,
-  price
+  price, currency
 }
 ```
 
@@ -110,3 +112,7 @@ A generated plan extends the current state with:
 ```
 
 Recommendation keys are durable behavior identifiers. Changing a key affects dismissal storage and validation tests.
+
+## Applied-plan history
+
+An applied entry stores the date, selected plan/printer/material, baseline and applied energy estimates, and derived energy/time/material savings. It remains local and is capped at 250 entries. Export uses versioned JSON.

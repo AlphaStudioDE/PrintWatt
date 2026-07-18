@@ -4,11 +4,14 @@
   const install=document.getElementById("installApp");
   const connection=document.getElementById("connectionStatus");
   const toast=document.getElementById("appStatus");
+  const updateButton=document.getElementById("updateApp");
   let promptEvent=null;
   function announce(message){if(!toast)return;toast.textContent=message;toast.classList.add("show");clearTimeout(announce.timer);announce.timer=setTimeout(()=>toast.classList.remove("show"),2500);}
-  function updateConnection(){
-    if(!connection)return;const online=navigator.onLine;connection.textContent=tr(online?"Online":"Offline");connection.classList.toggle("offline",!online);
-    if(!online)announce(tr("Offline")+" — PrintWatt remains available from the local cache.");
+  async function updateConnection(){
+    if(!connection)return;let reachable=false;
+    if(navigator.onLine){try{const response=await fetch(`./__printwatt_health__?t=${Date.now()}`,{cache:"no-store"});reachable=response.status<500;}catch(e){}}
+    connection.textContent=tr(reachable?"App online":"Offline cache");connection.classList.toggle("offline",!reachable);
+    if(!reachable)announce(tr("PrintWatt is using its local offline cache."));
   }
   addEventListener("online",updateConnection);addEventListener("offline",updateConnection);updateConnection();
   addEventListener("beforeinstallprompt",e=>{e.preventDefault();promptEvent=e;install?.classList.remove("hidden");});
@@ -16,7 +19,12 @@
   addEventListener("appinstalled",()=>{announce("PrintWatt installed.");install?.classList.add("hidden");});
   if("serviceWorker" in navigator && ["http:","https:"].includes(location.protocol)){
     addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").then(reg=>{
-      if(reg.waiting)announce("A new offline version is ready.");
+      const showUpdate=()=>{updateButton?.classList.remove("hidden");announce(tr("A new version is ready. Use Update app when convenient."));};
+      if(reg.waiting)showUpdate();
+      reg.addEventListener("updatefound",()=>{const worker=reg.installing;worker?.addEventListener("statechange",()=>{if(worker.state==="installed"&&navigator.serviceWorker.controller)showUpdate();});});
+      updateButton?.addEventListener("click",()=>{if(reg.waiting)reg.waiting.postMessage({type:"SKIP_WAITING"});else location.reload();});
+      reg.update();
     }).catch(err=>console.warn("Service worker registration failed",err)));
+    let reloading=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!reloading){reloading=true;location.reload();}});
   }
 })();

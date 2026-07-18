@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.9.0-beta.1
+
+- Fixed full G-code and 3MF apply-and-analyze flows for decimal slicer values
+- Escaped untrusted import metadata and added 3MF file, entry, expansion and compression-ratio limits
+- Added required-field validation, bounded shared-state loading and consent before importing a shared printer
+- Separated the starter printer catalogue from printers actually owned by the user
+- Corrected starter compatibility profiles and attached dated manufacturer-source records
+- Modelled walls, brim and zero-spool dryer behavior; added dryer-capacity warnings and uncertainty ranges
+- Added currency selection, local applied-plan history and exportable cumulative savings
+- Completed new Polish import, history, validation, PWA and offline-page text
+- Improved mobile navigation, compact sticky actions, progressive slicer settings and table accessibility
+- Added coherent PWA update controls, origin-aware connectivity and a dedicated 1200×630 social card
+- Added Playwright end-to-end coverage for imports, injection resistance, onboarding, history and mobile RTL
+
 ## v0.8.0-beta.1
 
 - Refined the interface into a calm premium visual system with clearer hierarchy, denser controls and improved mobile navigation

@@ -1,5 +1,5 @@
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[c]));
-const gi=window.PrintWattGuideI18n||{category:x=>x,tip:x=>x,notice:()=>""};
+const gi=window.PrintWattGuideI18n||{category:x=>x,tip:x=>x,tag:x=>x,notice:()=>""};
 const ui=window.PrintWattI18n||{t:x=>x,language:"en"};
 const groups=[...new Set(GUIDE_TIPS.map(t=>t.category))];
 const sectionId=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");
@@ -38,7 +38,7 @@ function build(filter=""){
       <p>${esc(view.summary)}</p>
       <p class="howto"><strong>${esc(ui.t("How to apply it:"))}</strong> ${esc(view.how)}</p>
       ${(()=>{const ev=evidenceFor(original);return `<div class="tip-evidence"><span class="source-badge source-${ev.cls}">${esc(ui.t(ev.source))}</span><span class="confidence">${esc(ui.t(ev.confidence))}</span></div>`;})()}
-      <div class="tip-meta"><span>${esc(ui.t("Impact:"))} ${esc(ui.t(original.impact))}</span><span>${esc(ui.t("Cost:"))} ${esc(ui.t(original.cost))}</span>${original.tags.map(x=>`<span>${esc(x)}</span>`).join("")}</div>
+      <div class="tip-meta"><span>${esc(ui.t("Impact:"))} ${esc(ui.t(original.impact))}</span><span>${esc(ui.t("Cost:"))} ${esc(ui.t(original.cost))}</span>${original.tags.map(x=>`<span>${esc(gi.tag(x))}</span>`).join("")}</div>
     </article>`).join("");
     host.appendChild(section);
   });

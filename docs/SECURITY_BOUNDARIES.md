@@ -14,6 +14,8 @@ Requirements:
 - keep parser errors recoverable;
 - add malicious/truncated fixture tests when parser behavior changes.
 
+The 3MF reader enforces a 100 MB input/entry limit, 2,048-entry limit, 200 MB declared expanded-total limit and 200:1 compression-ratio limit. Streaming DEFLATE output is stopped when the entry limit is crossed. Import metadata is HTML-escaped before display.
+
 ## Shared links
 
 Shared state is user-controlled input.
@@ -27,6 +29,8 @@ Requirements:
 - never insert shared strings as raw HTML.
 
 ## Local storage
+
+Printer storage uses a versioned v3 key with backward-compatible v2 loading and bounded normalization. Applied-plan history uses its own versioned key.
 
 Treat stored profiles and dismissed reasons as untrusted data after reload. Normalize before use. Future schema changes need a version and migration path.
 

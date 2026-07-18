@@ -16,6 +16,8 @@
   const RANK = { low: 1, medium: 2, high: 3 };
   const UNIT_MM = { micron: .001, millimeter: 1, centimeter: 10, inch: 25.4, foot: 304.8, meter: 1000 };
   const textDecoder = new TextDecoder("utf-8");
+  const MAX_FILE_BYTES=100*1024*1024,MAX_ENTRY_COUNT=2048,MAX_ENTRY_BYTES=100*1024*1024,MAX_TOTAL_BYTES=200*1024*1024,MAX_COMPRESSION_RATIO=200;
+  const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 
   function finiteNumber(value) {
     if (Array.isArray(value)) value = value[0];
@@ -260,13 +262,16 @@
     return -1;
   }
 
-  async function inflateRaw(bytes) {
+  async function inflateRaw(bytes,maxBytes=MAX_ENTRY_BYTES) {
     if (typeof DecompressionStream === "undefined") throw new Error("This browser does not provide DEFLATE decompression.");
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-    return new Uint8Array(await new Response(stream).arrayBuffer());
+    const reader=stream.getReader(),chunks=[];let total=0;
+    while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>maxBytes){await reader.cancel();throw new Error("A decompressed ZIP entry exceeds the safety limit.");}chunks.push(value);}
+    const out=new Uint8Array(total);let offset=0;for(const chunk of chunks){out.set(chunk,offset);offset+=chunk.byteLength;}return out;
   }
 
   async function readZip(arrayBuffer, onProgress) {
+    if(arrayBuffer.byteLength>MAX_FILE_BYTES)throw new Error("The 3MF file exceeds the 100 MB safety limit.");
     const view = new DataView(arrayBuffer);
     const eocd = findEocd(view);
     if (eocd < 0) throw new Error("ZIP end record was not found.");
@@ -274,9 +279,12 @@
     const directorySize = view.getUint32(eocd + 12, true);
     const directoryOffset = view.getUint32(eocd + 16, true);
     if (count === 0xffff || directorySize === 0xffffffff || directoryOffset === 0xffffffff) throw new Error("ZIP64 3MF projects are not supported yet.");
+    if(count>MAX_ENTRY_COUNT)throw new Error("The 3MF archive contains too many files.");
+    if(directoryOffset+directorySize>view.byteLength)throw new Error("The ZIP directory points outside the file.");
     const entries = new Map();
-    let offset = directoryOffset;
+    let offset = directoryOffset,totalUncompressed=0;
     for (let i = 0; i < count; i++) {
+      if(offset+46>view.byteLength)throw new Error("The ZIP directory is truncated.");
       if (view.getUint32(offset, true) !== 0x02014b50) throw new Error("Invalid ZIP central directory.");
       const flags = view.getUint16(offset + 8, true);
       const method = view.getUint16(offset + 10, true);
@@ -286,19 +294,24 @@
       const extraLength = view.getUint16(offset + 30, true);
       const commentLength = view.getUint16(offset + 32, true);
       const localOffset = view.getUint32(offset + 42, true);
+      if(uncompressedSize>MAX_ENTRY_BYTES)throw new Error("A ZIP entry exceeds the 100 MB safety limit.");
+      totalUncompressed+=uncompressedSize;if(totalUncompressed>MAX_TOTAL_BYTES)throw new Error("The expanded 3MF project exceeds the 200 MB safety limit.");
+      if(compressedSize>0&&uncompressedSize/compressedSize>MAX_COMPRESSION_RATIO)throw new Error("The 3MF compression ratio exceeds the safety limit.");
+      if(offset+46+nameLength+extraLength+commentLength>view.byteLength)throw new Error("The ZIP directory entry is truncated.");
       const nameBytes = new Uint8Array(arrayBuffer, offset + 46, nameLength);
       const name = textDecoder.decode(nameBytes).replace(/\\/g, "/");
-      if (view.getUint32(localOffset, true) !== 0x04034b50) throw new Error(`Invalid local ZIP header for ${name}.`);
+      if(localOffset+30>view.byteLength||view.getUint32(localOffset, true)!==0x04034b50)throw new Error("Invalid local ZIP header.");
       const localNameLength = view.getUint16(localOffset + 26, true);
       const localExtraLength = view.getUint16(localOffset + 28, true);
       const dataOffset = localOffset + 30 + localNameLength + localExtraLength;
+      if(dataOffset+compressedSize>view.byteLength)throw new Error("A ZIP entry points outside the file.");
       const compressed = new Uint8Array(arrayBuffer, dataOffset, compressedSize);
       entries.set(name, {
         name, method, flags, compressedSize, uncompressedSize,
         async bytes() {
-          if (method === 0) return new Uint8Array(compressed);
-          if (method === 8) return inflateRaw(compressed);
-          throw new Error(`Unsupported ZIP compression method ${method} in ${name}.`);
+          if (method === 0){if(uncompressedSize&&compressed.byteLength!==uncompressedSize)throw new Error("A stored ZIP entry size does not match its directory record.");return new Uint8Array(compressed);}
+          if (method === 8){const out=await inflateRaw(compressed,Math.min(MAX_ENTRY_BYTES,uncompressedSize||MAX_ENTRY_BYTES));if(uncompressedSize&&out.byteLength!==uncompressedSize)throw new Error("A ZIP entry size does not match its directory record.");return out;}
+          throw new Error(`Unsupported ZIP compression method ${method}.`);
         },
         async text() { return textDecoder.decode(await this.bytes()); }
       });
@@ -436,10 +449,10 @@
     return state;
   }
 
-  async function parseFile(file,onProgress){return parseBuffer(await file.arrayBuffer(),{name:file.name,size:file.size},onProgress);}
+  async function parseFile(file,onProgress){if(file.size>MAX_FILE_BYTES)throw new Error("The 3MF file exceeds the 100 MB safety limit.");return parseBuffer(await file.arrayBuffer(),{name:file.name,size:file.size},onProgress);}
 
-  function formatValue(key,item){
-    const value=item.value;if(typeof value==="boolean")return value?"Yes":"No";
+  function formatValue(key,item,translate=value=>value){
+    const value=item.value;if(typeof value==="boolean")return translate(value?"Yes":"No");
     if(key==="printHours"){const mins=Math.round(value*60);return `${Math.floor(mins/60)} h ${mins%60} min`;}
     if(["sizeX","sizeY","sizeZ","filamentUsed"].includes(key))return `${Number(value).toFixed(1)} ${FIELD_UNITS[key]}`;
     if(["nozzle","layerHeight"].includes(key))return `${Number(value).toFixed(2)} mm`;
@@ -454,12 +467,13 @@
     const summary=document.getElementById("threeMfSummary"),fields=document.getElementById("threeMfFields"),warnings=document.getElementById("threeMfWarnings");
     let current=null;
     function setStatus(message,kind){status.textContent=tr(message);status.className=`gcode-status ${kind||""}`;}
+    function displaySource(source){const value=String(source||"");return value.startsWith("Metadata/")?`${tr("3MF project metadata")} · ${value.split("/").pop()}`:tr(value);}
     function reset(){current=null;input.value="";progress.value=0;detected.classList.add("hidden");fields.innerHTML="";warnings.innerHTML="";setStatus("No 3MF project selected.");}
     function render(result){
-      current=result;summary.innerHTML=`<strong>${result.fileName}</strong><span>${result.slicer} · ${(result.fileSize/1024/1024).toFixed(1)} MB · ${result.archiveEntries} package files</span>`;
+      current=result;summary.innerHTML=`<strong>${escapeHtml(result.fileName)}</strong><span>${escapeHtml(result.slicer)} · ${(result.fileSize/1024/1024).toFixed(1)} MB · ${result.archiveEntries} ${escapeHtml(tr("package files"))}</span>`;
       const order=["printerName","material","printHours","filamentUsed","sizeX","sizeY","sizeZ","nozzle","layerHeight","walls","infill","nozzleTemp","bedTemp","supports","raft","brim","adaptive"];
-      fields.innerHTML=order.filter(k=>result.values[k]).map(k=>{const item=result.values[k];return `<label class="gcode-field"><input type="checkbox" data-field="${k}" ${item.confidence==="low"?"":"checked"}><span><strong>${tr(FIELD_LABELS[k])}</strong><b>${formatValue(k,item)}</b><small>${item.source}${item.note?` · ${item.note}`:""}</small></span><em class="pill ${confidenceClass(item.confidence)}">${tr(item.confidence)}</em></label>`;}).join("");
-      warnings.innerHTML=result.warnings.length?`<h4>${tr("Check manually")}</h4><ul>${result.warnings.map(w=>`<li>${tr(w)}</li>`).join("")}</ul>`:"";
+      fields.innerHTML=order.filter(k=>result.values[k]).map(k=>{const item=result.values[k];return `<label class="gcode-field"><input type="checkbox" data-field="${k}" ${item.confidence==="low"?"":"checked"}><span><strong>${escapeHtml(tr(FIELD_LABELS[k]))}</strong><b>${escapeHtml(formatValue(k,item,tr))}</b><small>${escapeHtml(displaySource(item.source))}${item.note?` · ${escapeHtml(tr(item.note))}`:""}</small></span><em class="pill ${confidenceClass(item.confidence)}">${escapeHtml(tr(item.confidence))}</em></label>`;}).join("");
+      warnings.innerHTML=result.warnings.length?`<h4>${escapeHtml(tr("Check manually"))}</h4><ul>${result.warnings.map(w=>`<li>${escapeHtml(tr(w))}</li>`).join("")}</ul>`:"";
       detected.classList.remove("hidden");setStatus(tr("Detected {count} usable fields. Review every value before applying.",{count:Object.keys(result.values).length}),"ok");
     }
     async function handle(file){
@@ -475,19 +489,19 @@
     }
     function apply(runAudit){
       if(!current)return;const selected=[...fields.querySelectorAll("input[data-field]:checked")].map(i=>i.dataset.field),v=current.values,applied=[],skipped=[];
-      const set=(id,value)=>{const el=document.getElementById(id);if(!el)return false;if(el.type==="checkbox")el.checked=Boolean(value);else el.value=value;el.dispatchEvent(new Event("change",{bubbles:true}));return true;};
+      const set=(id,value)=>{const el=document.getElementById(id);if(!el)return false;if(el.type==="checkbox")el.checked=Boolean(value);else{const previous=el.value;el.value=String(value);if(!el.checkValidity()){el.value=previous;return false;}}el.dispatchEvent(new Event("change",{bubbles:true}));return true;};
       if(selected.includes("material")&&v.material){const el=document.getElementById("material");if([...el.options].some(o=>o.value===v.material.value)){set("material",v.material.value);applied.push("material");}else skipped.push("unrecognized material");}
       if(selected.includes("printerName")&&v.printerName){if(choosePrinter(v.printerName.value))applied.push("printer");else skipped.push("printer profile was not found in your local library");}
       const map={printHours:"printHours",filamentUsed:"filamentUsed",layerHeight:"layerHeight",nozzleTemp:"nozzleTemp",bedTemp:"bedTemp",sizeX:"sizeX",sizeY:"sizeY",sizeZ:"sizeZ",walls:"walls",infill:"infill",supports:"supports",raft:"raft",brim:"brim",adaptive:"adaptive"};
-      for(const [field,id] of Object.entries(map))if(selected.includes(field)&&v[field]&&set(id,v[field].value))applied.push(field);
+      for(const [field,id] of Object.entries(map))if(selected.includes(field)&&v[field]){if(set(id,v[field].value))applied.push(field);else skipped.push(`${field}: value outside the allowed range`);}
       if(selected.includes("nozzle")&&v.nozzle){const el=document.getElementById("nozzle"),option=[...el.options].find(o=>Math.abs(Number(o.value)-Number(v.nozzle.value))<.001&&!o.disabled);if(option){el.value=option.value;el.dispatchEvent(new Event("change",{bubbles:true}));applied.push("nozzle");}else skipped.push(`${v.nozzle.value} mm nozzle is unavailable in the selected profile`);}
-      setStatus(`Applied ${applied.length} fields${skipped.length?`. Skipped: ${skipped.join("; ")}.`:"."}`,skipped.length?"working":"ok");document.getElementById("auditForm").scrollIntoView({behavior:"smooth",block:"start"});if(runAudit)setTimeout(()=>document.getElementById("auditForm").requestSubmit(),350);
+      setStatus(skipped.length?tr("Applied {count} fields. Some values need manual review: {details}",{count:applied.length,details:skipped.join("; ")}):tr("Applied {count} fields.",{count:applied.length}),skipped.length?"working":"ok");document.getElementById("auditForm").scrollIntoView({behavior:"smooth",block:"start"});if(runAudit)setTimeout(()=>document.getElementById("auditForm").requestSubmit(),350);
     }
     input.addEventListener("change",()=>handle(input.files[0]));zone.addEventListener("dragover",e=>{e.preventDefault();zone.classList.add("dragging");});zone.addEventListener("dragleave",()=>zone.classList.remove("dragging"));zone.addEventListener("drop",e=>{e.preventDefault();zone.classList.remove("dragging");handle(e.dataTransfer.files[0]);});
     document.getElementById("applyThreeMf").addEventListener("click",()=>apply(false));document.getElementById("applyAnalyzeThreeMf").addEventListener("click",()=>apply(true));document.getElementById("clearThreeMf").addEventListener("click",reset);reset();
   }
 
-  const api={parseBuffer,parseFile,readZip,parseSettingsText,parseModelXml,normalizeMaterial,FIELD_LABELS};
+  const api={parseBuffer,parseFile,readZip,parseSettingsText,parseModelXml,normalizeMaterial,escapeHtml,limits:{MAX_FILE_BYTES,MAX_ENTRY_COUNT,MAX_ENTRY_BYTES,MAX_TOTAL_BYTES,MAX_COMPRESSION_RATIO},FIELD_LABELS};
   global.PrintWatt3mf=api;if(typeof module!=="undefined"&&module.exports)module.exports=api;
   if(typeof document!=="undefined"){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initUi);else initUi();}
 })(typeof window!=="undefined"?window:globalThis);

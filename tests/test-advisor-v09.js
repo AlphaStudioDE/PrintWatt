@@ -1,0 +1,14 @@
+const assert=require('assert');
+const core=require('../advisor-core.js');
+
+function printer(){return {id:'test',name:'Test',volume:[300,300,300],enclosure:true,size:2,defaultPower:150,nozzles:[.4,.6],materials:['PLA'],measurements:{PLA:{watts:120,source:'measured'}}};}
+function state(overrides={}){const p=printer(),material={id:'PLA',name:'PLA',energy:1,nozzle:[190,230],bed:[0,65],enclosure:false,ok:{decorative:1}};return {part:'decorative',x:50,y:50,z:50,heat:'low',fine:false,strength:false,uv:false,flex:false,flame:false,chemical:false,material,printer:p,printers:[p],dryerHours:4,dryerPower:100,spools:1,chambers:2,storedDry:false,wet:true,nozzle:.4,layer:.16,walls:6,infill:20,nozzleTemp:210,bedTemp:55,supports:false,raft:false,brim:true,adaptive:false,printHours:10,grams:200,avgPower:120,powerSource:'measured',price:.3,...overrides};}
+
+const s=state(),plans=core.buildPlans(s,{materials:[s.material]}).map(p=>core.estimatePlan(s,p));
+assert.equal(plans[0].walls,6);
+assert(plans[1].walls<plans[0].walls,'safe non-structural plan should model wall reduction');
+assert(plans[3].grams<plans[0].grams,'wall/brim changes should affect material estimate');
+assert.equal(plans[1].chambers,1,'one spool should not heat two independent chambers');
+const empty=state({spools:0,chambers:2}),emptyPlans=core.buildPlans(empty,{materials:[empty.material]}).map(p=>core.estimatePlan(empty,p));
+assert(emptyPlans.every(p=>p.chambers===0&&p.dryEnergy===0),'zero spools must produce zero dryer energy');
+console.log('advisor v0.9 behavior: ok');

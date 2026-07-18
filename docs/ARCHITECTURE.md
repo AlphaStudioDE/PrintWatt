@@ -94,12 +94,15 @@ Local browser storage currently holds:
 - language preference;
 - dismissed recommendation keys/reasons;
 - possibly PWA cache state through the browser.
+- applied-plan history and cumulative local savings.
 
-No migration framework exists yet. Schema changes to local storage need backward-compatible normalization.
+Printer profiles use the normalized `printwatt-printer-profiles-v3` schema with backward-compatible v2 loading. Other persisted features use independent versioned keys.
+
+Playwright is a development-only dependency used for end-to-end browser tests; the production site remains dependency-free.
 
 ## Deployment
 
-`.github/workflows/deploy-pages.yml` tests and deploys the static repository to GitHub Pages. Publication has not yet been activated.
+`.github/workflows/deploy-pages.yml` runs unit/static and Playwright tests, then deploys the static repository to GitHub Pages.
 
 ## Architectural constraints
 

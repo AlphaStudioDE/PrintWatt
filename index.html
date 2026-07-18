@@ -4,14 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="PrintWatt helps 3D-printing users reduce energy, print time and material waste.">
-  <title>PrintWatt Advisor v0.8 beta</title>
+  <title>PrintWatt Advisor v0.9 beta</title>
   <meta name="theme-color" content="#087e58">
   <meta name="color-scheme" content="light dark">
   <meta property="og:type" content="website">
   <meta property="og:title" content="PrintWatt — 3D Printing Energy Advisor">
   <meta property="og:description" content="Analyze a 3D print, compare safer alternatives and reduce energy, time and filament waste.">
-  <meta property="og:image" content="icons/printwatt-512.png">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:url" content="https://alphastudiode.github.io/PrintWatt/">
+  <meta property="og:image" content="https://alphastudiode.github.io/PrintWatt/icons/printwatt-social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://alphastudiode.github.io/PrintWatt/">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/printwatt.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/printwatt-180.png">
@@ -31,6 +36,7 @@
     <a href="#about">About</a>
   </nav>
   <button id="installApp" class="mini-button install-button hidden" type="button">Install app</button>
+  <button id="updateApp" class="mini-button hidden" type="button">Update app</button>
   <span id="connectionStatus" class="connection-status" role="status">Online</span>
   <label class="language-picker" title="Language"><span aria-hidden="true">🌐</span><select id="languageSelect" aria-label="Language"></select></label>
   </div>
@@ -39,7 +45,7 @@
 <main id="mainContent">
   <section class="hero">
     <div>
-      <p class="eyebrow">VERSION 0.8 BETA · VALIDATED ADVISOR · EXPLAINABLE · USER-CONTROLLED</p>
+      <p class="eyebrow">VERSION 0.9 BETA · RULE-TESTED ADVISOR · EXPLAINABLE · USER-CONTROLLED</p>
       <h1>Show us your print. We’ll look for a better plan.</h1>
       <p class="lead">Describe the part, material, printers and slicer settings. PrintWatt checks hard suitability rules, builds alternative print plans and ranks additional ways to save energy, time and filament.</p>
       <div class="actions">
@@ -144,9 +150,9 @@
           </label>
 
           <div class="three">
-            <label>X (mm)<input id="sizeX" type="number" min="1" value="70"></label>
-            <label>Y (mm)<input id="sizeY" type="number" min="1" value="60"></label>
-            <label>Z (mm)<input id="sizeZ" type="number" min="1" value="160"></label>
+            <label>X (mm)<input id="sizeX" type="number" min="1" step="any" required value="70"></label>
+            <label>Y (mm)<input id="sizeY" type="number" min="1" step="any" required value="60"></label>
+            <label>Z (mm)<input id="sizeZ" type="number" min="1" step="any" required value="160"></label>
           </div>
 
           <label>Heat exposure
@@ -173,13 +179,13 @@
             <select id="material"></select>
           </label>
           <div class="two">
-            <label>Drying time (h)<input id="dryerHours" type="number" min="0" step="0.5" value="0"></label>
-            <label>Power per chamber (W)<input id="dryerPower" type="number" min="0" value="95"></label>
+            <label>Drying time (h)<input id="dryerHours" type="number" min="0" step="any" required value="0"></label>
+            <label>Power per chamber (W)<input id="dryerPower" type="number" min="0" step="any" required value="95"></label>
           </div>
           <div class="two">
-            <label>Spools being dried<input id="spools" type="number" min="0" max="8" value="1"></label>
+            <label>Spools being dried<input id="spools" type="number" min="0" max="8" required value="1"></label>
             <label>Active chambers
-              <select id="dryerChambers"><option value="1">1</option><option value="2">2</option></select>
+              <select id="dryerChambers"><option value="0">0</option><option value="1" selected>1</option><option value="2">2</option></select>
             </label>
           </div>
           <div class="checks one">
@@ -197,7 +203,11 @@
               <button class="button danger-text" type="button" id="resetProfiles">Reset profiles</button>
             </div>
           </div>
-          <div id="printerGrid" class="printer-grid"></div>
+          <div id="printerOnboarding" class="onboarding-note" role="status"></div>
+          <details class="printer-catalog" open>
+            <summary>Choose printers you own</summary>
+            <div id="printerGrid" class="printer-grid"></div>
+          </details>
           <div class="two selection-row">
             <label>Printer planned for this job
               <select id="selectedPrinter"></select>
@@ -212,32 +222,35 @@
             <label>Nozzle (mm)
               <select id="nozzle"><option>0.25</option><option selected>0.4</option><option>0.6</option><option>0.8</option></select>
             </label>
-            <label>Layer height (mm)<input id="layerHeight" type="number" min="0.05" step="0.01" value="0.12"></label>
+            <label>Layer height (mm)<input id="layerHeight" type="number" min="0.05" step="any" required value="0.12"></label>
           </div>
           <div class="two">
-            <label>Walls<input id="walls" type="number" min="1" max="12" value="3"></label>
-            <label>Infill (%)<input id="infill" type="number" min="0" max="100" value="25"></label>
+            <label>Walls<input id="walls" type="number" min="1" max="12" required value="3"></label>
+            <label>Infill (%)<input id="infill" type="number" min="0" max="100" step="any" required value="25"></label>
           </div>
-          <div class="two">
-            <label>Nozzle temperature (°C)<input id="nozzleTemp" type="number" min="120" max="400" value="245"></label>
-            <label>Bed temperature (°C)<input id="bedTemp" type="number" min="0" max="160" value="100"></label>
-          </div>
-          <div class="checks">
-            <label><input id="supports" type="checkbox" checked> Supports</label>
-            <label><input id="raft" type="checkbox"> Raft</label>
-            <label><input id="brim" type="checkbox"> Brim</label>
-            <label><input id="adaptive" type="checkbox"> Adaptive layers</label>
-          </div>
+          <details class="advanced-settings">
+            <summary>Advanced slicer details</summary>
+            <div class="two">
+              <label>Nozzle temperature (°C)<input id="nozzleTemp" type="number" min="120" max="400" step="any" required value="245"></label>
+              <label>Bed temperature (°C)<input id="bedTemp" type="number" min="0" max="160" step="any" required value="100"></label>
+            </div>
+            <div class="checks">
+              <label><input id="supports" type="checkbox" checked> Supports</label>
+              <label><input id="raft" type="checkbox"> Raft</label>
+              <label><input id="brim" type="checkbox"> Brim</label>
+              <label><input id="adaptive" type="checkbox"> Adaptive layers</label>
+            </div>
+          </details>
         </fieldset>
 
         <fieldset class="card">
           <legend>5. Current measured or estimated result</legend>
           <div class="two">
-            <label>Print time (h)<input id="printHours" type="number" min="0.1" step="0.1" value="9.7"></label>
-            <label>Filament used (g)<input id="filamentUsed" type="number" min="0" value="180"></label>
+            <label>Print time (h)<input id="printHours" type="number" min="0.01" step="any" required value="9.7"></label>
+            <label>Filament used (g)<input id="filamentUsed" type="number" min="0" step="any" required value="180"></label>
           </div>
           <div class="two">
-            <label>Average printer power (W)<input id="avgPower" type="number" min="1" value="180"></label>
+            <label>Average printer power (W)<input id="avgPower" type="number" min="1" step="any" required value="180"></label>
             <label>Power data source
               <select id="powerSource">
                 <option value="measured">Measured by me</option>
@@ -248,10 +261,14 @@
             </label>
           </div>
           <div class="two">
-            <label>Electricity price / kWh<input id="energyPrice" type="number" min="0" step="0.01" value="0.35"></label>
+            <label>Electricity price / kWh<input id="energyPrice" type="number" min="0" step="any" required value="0.35"></label>
+            <label>Currency
+              <select id="currency"><option>EUR</option><option>PLN</option><option>USD</option><option>GBP</option><option value="OTHER">Your currency</option></select>
+            </label>
             <button class="button save-measurement" type="button" id="saveMeasurement">Save power for this printer + material</button>
           </div>
           <p id="measurementNote" class="help"></p>
+          <p id="formStatus" class="form-status" role="alert"></p>
         </fieldset>
       </div>
 
@@ -261,7 +278,7 @@
       </div>
     </form>
 
-    <section id="results" class="results hidden" aria-live="polite">
+    <section id="results" class="results hidden">
       <div class="section-head compact">
         <p class="eyebrow">YOUR AUDIT</p>
         <h2>Four complete print plans</h2>
@@ -280,7 +297,7 @@
       <p id="advisorPreferenceStatus" class="help" role="status" aria-live="polite"></p>
 
       <div id="variantCards" class="variant-cards"></div>
-      <div class="table-scroll"><table class="comparison-table" id="variantTable"></table></div>
+      <div class="table-scroll"><table class="comparison-table" id="variantTable"><caption>Comparison of the current and alternative print plans</caption></table></div>
 
       <div class="result-grid recommendations-block">
         <section>
@@ -305,6 +322,14 @@
 
       <p class="warning">Estimates are decision aids, not laboratory measurements. Verify critical parts, material suitability, electrical safety and mechanical strength yourself.</p>
     </section>
+
+    <section id="savingsHistory" class="section history-section">
+      <div class="section-head compact"><p class="eyebrow">LOCAL IMPACT</p><h2>Your applied savings</h2><p>Mark a plan as applied after you choose it. The history stays only in this browser and can be exported.</p></div>
+      <div id="historyMetrics" class="history-metrics"></div>
+      <div class="history-actions"><button id="exportHistory" class="button" type="button">Export history</button><button id="clearHistory" class="button danger-text" type="button">Clear history</button></div>
+      <div id="historyList" class="history-list"></div>
+      <p id="historyStatus" class="help" role="status" aria-live="polite"></p>
+    </section>
   </section>
 
   <section class="section muted" id="about">
@@ -320,7 +345,7 @@
 </main>
 
 <footer>
-  <strong>PrintWatt v0.8 beta</strong>
+  <strong>PrintWatt v0.9 beta</strong>
   <span>Open 3D-printing energy advisor and guide.</span>
 </footer>
 

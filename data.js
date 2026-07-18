@@ -12,15 +12,18 @@ const MATERIALS = [
   {id:"PA-CF",name:"PA-CF",energy:3.35,nozzle:[260,310],bed:[80,110],enclosure:true,dry:"very high",ok:{decorative:.1,prototype:.1,enclosure:.8,mechanical:1,outdoor:.5,heat:1,flexible:0,lamp:.1,electrical:.5}},
   {id:"PET-CF",name:"PET-CF",energy:2.55,nozzle:[250,290],bed:[75,100],enclosure:true,dry:"high",ok:{decorative:.1,prototype:.1,enclosure:.8,mechanical:1,outdoor:.6,heat:1,flexible:0,lamp:.1,electrical:.5}}
 ];
+const DATA_VERSION="2026-07-18";
+MATERIALS.forEach(material=>{material.evidence={quality:"starter",reviewed:DATA_VERSION,basis:"Conservative generic FDM ranges and suitability heuristics; verify the exact filament manufacturer's technical data sheet."};});
 
 const COMMON = MATERIALS.map(m=>m.id);
 const LOW_TEMP = ["PLA","PVB","PETG","TPU"];
 const DEFAULT_PRINTERS = [
-  {id:"u1",name:"Snapmaker U1",volume:[270,270,270],enclosure:true,size:2,defaultPower:175,nozzles:[.4,.6],materials:COMMON},
-  {id:"prusa-xl",name:"Prusa XL",volume:[360,360,360],enclosure:false,size:4,defaultPower:190,nozzles:[.25,.4,.6,.8],materials:LOW_TEMP},
-  {id:"kobra-s1",name:"Anycubic Kobra S1 Combo",volume:[250,250,250],enclosure:true,size:2,defaultPower:180,nozzles:[.4,.6],materials:COMMON},
-  {id:"kobra-3-max",name:"Anycubic Kobra 3 Max Combo",volume:[420,420,500],enclosure:false,size:5,defaultPower:260,nozzles:[.4,.6,.8],materials:LOW_TEMP},
-  {id:"k1c",name:"Creality K1C",volume:[220,220,250],enclosure:true,size:2,defaultPower:170,nozzles:[.4,.6,.8],materials:COMMON},
-  {id:"neptune-3-max",name:"Elegoo Neptune 3 Max",volume:[420,420,500],enclosure:false,size:5,defaultPower:250,nozzles:[.4,.6,.8],materials:LOW_TEMP},
-  {id:"a1-mini",name:"Bambu Lab A1 mini",volume:[180,180,180],enclosure:false,size:1,defaultPower:95,nozzles:[.2,.4,.6,.8],materials:LOW_TEMP}
+  {id:"u1",name:"Snapmaker U1",volume:[270,270,270],enclosure:false,size:2,defaultPower:175,nozzles:[.4,.6],materials:["PLA","PETG","TPU"],compatibilityEvidence:{reviewed:DATA_VERSION,url:"https://www.snapmaker.com/en-US/snapmaker-u1/specs",note:"Basic configuration. Engineering materials require optional top cover and, for composites, a hardened nozzle."}},
+  {id:"prusa-xl",name:"Prusa XL",volume:[360,360,360],enclosure:false,size:4,defaultPower:190,nozzles:[.25,.4,.6,.8],materials:LOW_TEMP,compatibilityEvidence:{reviewed:DATA_VERSION,url:"https://www.prusa3d.com/product/original-prusa-xl-3/",note:"Conservative subset for the open configuration; additional materials may require an enclosure."}},
+  {id:"kobra-s1",name:"Anycubic Kobra S1 Combo",volume:[250,250,250],enclosure:true,size:2,defaultPower:180,nozzles:[.4,.6,.8],materials:["PLA","PETG","TPU","ABS","ASA"],compatibilityEvidence:{reviewed:DATA_VERSION,url:"https://store.anycubic.com/products/kobra-s1",note:"Official supported-filament list; engineering and filled materials still require exact hotend/nozzle verification."}},
+  {id:"kobra-3-max",name:"Anycubic Kobra 3 Max Combo",volume:[420,420,500],enclosure:false,size:5,defaultPower:260,nozzles:[.4,.6,.8],materials:["PLA","PETG","TPU","ABS"],compatibilityEvidence:{reviewed:DATA_VERSION,url:"https://store.anycubic.com/products/kobra-3-max-combo",note:"Manufacturer list; warp-prone materials still trigger the enclosure rule."}},
+  {id:"k1c",name:"Creality K1C",volume:[220,220,250],enclosure:true,size:2,defaultPower:170,nozzles:[.4,.6,.8],materials:["PLA","PETG","TPU","ABS","ASA","PA-CF","PET-CF"],compatibilityEvidence:{reviewed:DATA_VERSION,url:"https://www.creality.com/products/k1c-carbon-3d-printer",note:"Conservative subset of the official supported-filament list."}},
+  {id:"neptune-3-max",name:"Elegoo Neptune 3 Max",volume:[420,420,500],enclosure:false,size:5,defaultPower:250,nozzles:[.4,.6,.8],materials:["PLA","PETG","TPU","ABS","ASA"],compatibilityEvidence:{reviewed:DATA_VERSION,url:"https://www.elegoo.com/collections/neptune-series-fdm-printers/products/elegoo-neptune-3-max-fdm-3d-printer-massive-printing-size-of-420x420x500mm",note:"Manufacturer list; ABS/ASA still trigger the enclosure rule."}},
+  {id:"a1-mini",name:"Bambu Lab A1 mini",volume:[180,180,180],enclosure:false,size:1,defaultPower:95,nozzles:[.2,.4,.6,.8],materials:["PLA","PETG","TPU"],compatibilityEvidence:{reviewed:DATA_VERSION,url:"https://us.store.bambulab.com/products/a1-mini",note:"Official ideal-material subset. High-temperature and fibre-filled materials are not recommended."}}
 ];
+DEFAULT_PRINTERS.forEach(printer=>{printer.powerEvidence={quality:"starter",reviewed:DATA_VERSION,note:"Average-power placeholder, not the rated PSU value. Replace with a wattmeter measurement for this material and job."};});

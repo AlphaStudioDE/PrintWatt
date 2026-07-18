@@ -43,6 +43,8 @@ Outputs:
 - ability to dismiss non-safety optimisations with a reason;
 - next-best recalculation;
 - report export and shareable configuration.
+- explicit currency context;
+- local history of plans the user marks as applied, with exportable cumulative savings.
 
 ### Guide
 

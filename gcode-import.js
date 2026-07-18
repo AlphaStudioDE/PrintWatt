@@ -32,6 +32,7 @@
     nozzleTemp: "°C", bedTemp: "°C", sizeX: "mm", sizeY: "mm", sizeZ: "mm",
     infill: "%"
   };
+  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 
   function finiteNumber(value) {
     const n = Number(String(value).replace(",", "."));
@@ -433,17 +434,17 @@
     function render(result) {
       currentResult = result;
       const sizeText = result.fileSize === null ? "" : ` · ${(result.fileSize / 1024 / 1024).toFixed(1)} MB`;
-      summaryHost.innerHTML = `<strong>${result.fileName}</strong><span>${result.slicer}${sizeText} · ${result.lineCount.toLocaleString()} lines</span>`;
+      summaryHost.innerHTML = `<strong>${escapeHtml(result.fileName)}</strong><span>${escapeHtml(result.slicer)}${sizeText} · ${result.lineCount.toLocaleString()} ${escapeHtml(tr("lines"))}</span>`;
       const order = ["printerName", "material", "printHours", "filamentUsed", "sizeX", "sizeY", "sizeZ", "nozzle", "layerHeight", "walls", "infill", "nozzleTemp", "bedTemp", "supports", "raft", "brim", "adaptive"];
       fieldsHost.innerHTML = order.filter(key => result.values[key]).map(key => {
         const item = result.values[key];
         return `<label class="gcode-field">
           <input type="checkbox" data-field="${key}" ${item.confidence === "low" ? "" : "checked"}>
-          <span><strong>${tr(FIELD_LABELS[key])}</strong><b>${formatValue(key, item)}</b><small>${item.source}${item.note ? ` · ${item.note}` : ""}</small></span>
-          <em class="pill ${confidenceClass(item.confidence)}">${tr(item.confidence)}</em>
+          <span><strong>${escapeHtml(tr(FIELD_LABELS[key]))}</strong><b>${escapeHtml(formatValue(key, item))}</b><small>${escapeHtml(tr(item.source))}${item.note ? ` · ${escapeHtml(tr(item.note))}` : ""}</small></span>
+          <em class="pill ${confidenceClass(item.confidence)}">${escapeHtml(tr(item.confidence))}</em>
         </label>`;
       }).join("");
-      warningsHost.innerHTML = result.warnings.length ? `<h4>${tr("Check manually")}</h4><ul>${result.warnings.map(w => `<li>${tr(w)}</li>`).join("")}</ul>` : "";
+      warningsHost.innerHTML = result.warnings.length ? `<h4>${escapeHtml(tr("Check manually"))}</h4><ul>${result.warnings.map(w => `<li>${escapeHtml(tr(w))}</li>`).join("")}</ul>` : "";
       resultHost.classList.remove("hidden");
       setStatus(tr("Detected {count} usable fields. Review them before applying.",{count:Object.keys(result.values).length}), "ok");
     }
@@ -507,7 +508,7 @@
         const el = document.getElementById(id);
         if (!el) return false;
         if (el.type === "checkbox") el.checked = Boolean(value);
-        else el.value = value;
+        else {const previous=el.value;el.value=String(value);if(!el.checkValidity()){el.value=previous;return false;}}
         el.dispatchEvent(new Event("change", { bubbles: true }));
         return true;
       };
@@ -529,7 +530,7 @@
         walls: "walls", infill: "infill", supports: "supports", raft: "raft", brim: "brim", adaptive: "adaptive"
       };
       for (const [field, id] of Object.entries(directMap)) {
-        if (selected.includes(field) && values[field] && setValue(id, values[field].value)) applied.push(field);
+        if (selected.includes(field) && values[field]){if(setValue(id, values[field].value))applied.push(field);else skipped.push(`${field}: value outside the allowed range`);}
       }
 
       if (selected.includes("nozzle") && values.nozzle) {
@@ -542,7 +543,7 @@
         } else skipped.push(`${values.nozzle.value} mm nozzle is not enabled in the selected printer profile`);
       }
 
-      setStatus(`Applied ${applied.length} fields${skipped.length ? `. Skipped: ${skipped.join("; ")}.` : "."}`, skipped.length ? "working" : "ok");
+      setStatus(skipped.length?tr("Applied {count} fields. Some values need manual review: {details}",{count:applied.length,details:skipped.join("; ")}):tr("Applied {count} fields.",{count:applied.length}), skipped.length ? "working" : "ok");
       document.getElementById("auditForm").scrollIntoView({ behavior: "smooth", block: "start" });
       if (runAudit) setTimeout(() => document.getElementById("auditForm").requestSubmit(), 350);
     }
@@ -561,7 +562,7 @@
     reset();
   }
 
-  const api = { parseText, parseFile, normalizeMaterial, parseDuration, FIELD_LABELS };
+  const api = { parseText, parseFile, normalizeMaterial, parseDuration, escapeHtml, FIELD_LABELS };
   global.PrintWattGcode = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof document !== "undefined") {

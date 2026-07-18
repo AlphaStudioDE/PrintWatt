@@ -1,5 +1,12 @@
 # Roadmap After Handoff
 
+## Completed in v0.9 beta
+
+- Secured and integrated G-code/3MF import through the complete browser flow.
+- Added evidence-linked starter printer profiles and explicit uncertainty ranges.
+- Added owned-printer onboarding, currency, local applied-plan history and savings export.
+- Added Playwright end-to-end coverage, PWA update controls and a large social-preview card.
+
 ## P0 — repository health before public release
 
 - Run all tests in Codex and reconcile any stale docs.

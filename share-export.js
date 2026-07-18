@@ -15,15 +15,18 @@
   function safeName(){return `printwatt-report-${new Date().toISOString().slice(0,10)}`;}
   function reportText(a){
     if(!a)return "";
-    const lines=[tr("PrintWatt v0.8 beta — 3D Printing Energy Audit"),`${tr("Created:")} ${a.createdAt}`,""];
+    const estimate=(p,value,unit,digits=2)=>{if(p.key==="current")return `${value.toFixed(digits)} ${unit}`;const margin=p.key==="maximum"?.2:.15;return `${(value*(1-margin)).toFixed(digits)}–${(value*(1+margin)).toFixed(digits)} ${unit}`;};
+    const lines=[tr("PrintWatt v0.9 beta — 3D Printing Energy Audit"),`${tr("Created:")} ${a.createdAt}`,""];
     a.plans.forEach(p=>{
       lines.push(`${tr(p.label)}: ${p.material.name} · ${p.printer.name}`);
-      lines.push(`  ${tr("Energy")}: ${p.total.toFixed(2)} kWh`);
-      lines.push(`  ${tr("Time")}: ${p.hours.toFixed(2)} h`);
-      lines.push(`  ${tr("Material")}: ${Math.round(p.grams)} g`);
+      lines.push(`  ${tr("Energy")}: ${estimate(p,p.total,"kWh")}`);
+      lines.push(`  ${tr("Time")}: ${estimate(p,p.hours,"h")}`);
+      lines.push(`  ${tr("Material")}: ${estimate(p,p.grams,"g",0)}`);
       lines.push(`  ${tr("Power")}: ${p.power} W (${tr(p.powerSource)})`);
       lines.push(`  ${tr("Nozzle / layer")}: ${p.nozzle} / ${p.layer.toFixed(2)} mm`);
       lines.push(`  ${tr("Infill")}: ${p.infill}%`);
+      lines.push(`  ${tr("Walls")}: ${p.walls}`);
+      lines.push(`  ${tr("Cost")}: ${p.cost.toFixed(2)} ${a.state.currency==="OTHER"?tr("your currency"):a.state.currency}`);
       lines.push("");
     });
     lines.push(`${tr("Recommended now")}:`);
@@ -54,7 +57,7 @@
     if(!last){status("Analyze a print first.");return;}
     const url=shareUrl();
     try{
-      if(navigator.share)await navigator.share({title:"PrintWatt analysis",text:"Open this PrintWatt configuration and compare the print plans.",url});
+      if(navigator.share){await navigator.share({title:tr("PrintWatt analysis"),text:tr("Open this PrintWatt configuration and compare the print plans."),url});status("Analysis shared.");}
       else{await copyText(url);status("Share link copied.");}
     }catch(e){if(e&&e.name!=="AbortError"){await copyText(url);status("Share link copied.");}}
   }

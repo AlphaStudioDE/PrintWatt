@@ -6,7 +6,7 @@
   function makeState(config={}){
     const ps=profiles(),matId=config.material||"PLA",printerId=config.printer||"a1-mini",material=MATERIALS.find(m=>m.id===matId),printer=ps.find(p=>p.id===printerId);
     const c={part:"prototype",x:70,y:60,z:80,heat:"low",fine:false,strength:false,uv:false,flex:false,flame:false,chemical:false,material:matId,printer:printerId,
-      dryerHours:0,dryerPower:95,spools:1,chambers:1,storedDry:true,wet:false,nozzle:.4,layer:.2,infill:15,nozzleTemp:Math.round((material.nozzle[0]+material.nozzle[1])/2),bedTemp:Math.round((material.bed[0]+material.bed[1])/2),supports:false,raft:false,brim:false,adaptive:false,printHours:6,grams:100,price:.35,...config};
+      dryerHours:0,dryerPower:95,spools:1,chambers:1,storedDry:true,wet:false,nozzle:.4,layer:.2,walls:3,infill:15,nozzleTemp:Math.round((material.nozzle[0]+material.nozzle[1])/2),bedTemp:Math.round((material.bed[0]+material.bed[1])/2),supports:false,raft:false,brim:false,adaptive:false,printHours:6,grams:100,price:.35,...config};
     const m=MATERIALS.find(x=>x.id===c.material),p=ps.find(x=>x.id===c.printer),pd=core.measurementFor(p,m.id);
     return {...c,material:m,printer:p,printers:ps,avgPower:c.avgPower||pd.watts,powerSource:c.powerSource||pd.source};
   }

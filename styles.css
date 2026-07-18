@@ -238,12 +238,18 @@ html[dir="rtl"] .toc .sub{padding-left:.45rem;padding-right:1rem}
 }
 @media screen and (max-width:640px){
   body{font-size:15px}.topbar{position:sticky;display:flex;align-items:center;padding:.7rem 1rem;gap:.55rem}.brand{min-height:44px}.header-actions{display:block;width:100%}
-  .header-actions nav{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:.15rem;width:100%;overflow-x:auto;padding:.45rem 0 .05rem;scrollbar-width:none}.header-actions nav::-webkit-scrollbar{display:none}
+  .header-actions nav{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:.15rem;width:100%;overflow-x:auto;padding:.45rem 0 .3rem;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
   .header-actions nav a{flex:0 0 auto;font-size:.82rem;padding:.42rem .52rem}.language-picker{position:absolute;top:.72rem;right:1rem;margin:0}.language-picker select{min-width:136px}
   html[dir="rtl"] .language-picker{right:auto;left:1rem}.install-button:not(.hidden){display:inline-flex;margin:.45rem 0 0}
   .hero{padding-top:3.2rem;padding-bottom:3.5rem}.hero h1{font-size:clamp(2.65rem,13vw,4rem)}
   .section{padding-top:3.8rem;padding-bottom:3.8rem}.card{padding:1.05rem}.import-grid{gap:.8rem}
   .gcode-import-head{gap:.65rem}.gcode-drop{min-height:110px;padding:1rem}.audit-form{margin-top:1.4rem}
-  .audit-actions{position:sticky;bottom:.6rem;width:100%;display:grid;grid-template-columns:1fr;padding:.45rem}.audit-actions .button{justify-content:center;width:100%}
+  .audit-actions{position:sticky;bottom:.35rem;width:100%;display:flex;flex-wrap:nowrap;padding:.35rem}.audit-actions .button{justify-content:center;width:auto;padding:.62rem .7rem}.audit-actions .primary{flex:2}.audit-actions #loadExample{flex:1}
   .variant-card>p{min-height:0}.checks label{min-height:44px}
 }
+
+/* PrintWatt v0.9 — progressive setup, evidence and local impact */
+.onboarding-note{margin:.5rem 0 1rem;padding:.75rem .9rem;border-radius:12px;background:var(--accentSoft);color:var(--accent);font-weight:750}.onboarding-note.attention{background:var(--warnSoft);color:var(--warn)}
+.printer-catalog>summary,.advanced-settings>summary{cursor:pointer;font-weight:800;color:var(--text);padding:.65rem 0}.printer-catalog[open]>summary,.advanced-settings[open]>summary{margin-bottom:.7rem}.profile-evidence{font-size:.75rem;line-height:1.45;color:var(--muted);margin:.7rem 0 0}.profile-evidence a{font-weight:750}.form-status{min-height:1.4rem;color:var(--warn);font-weight:750}.advanced-settings{margin-top:.75rem;border-top:1px solid var(--border)}
+.comparison-table caption{text-align:left;padding:.8rem;font-weight:800;color:var(--text)}.apply-plan{width:100%;justify-content:center;margin-top:1rem}.history-section{padding-top:3.5rem}.history-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem}.history-metrics>div{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:1rem;box-shadow:var(--shadow-soft)}.history-metrics small,.history-metrics strong{display:block}.history-metrics small{color:var(--muted)}.history-metrics strong{font-size:1.25rem;margin-top:.25rem}.history-actions{display:flex;gap:.6rem;margin:1rem 0}.history-list{display:grid;gap:.55rem}.history-list article{display:flex;justify-content:space-between;gap:1rem;align-items:center;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:.8rem 1rem}.history-list small{display:block;color:var(--muted);margin-top:.15rem}.history-list span{font-weight:850;color:var(--accent)}.empty-state{color:var(--muted)}
+@media(max-width:700px){.history-metrics{grid-template-columns:1fr 1fr}.history-list article{align-items:flex-start}.profile-evidence{font-size:.78rem}}

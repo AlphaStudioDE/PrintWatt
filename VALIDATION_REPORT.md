@@ -1,4 +1,4 @@
-# PrintWatt v0.8.0-beta.1 Validation Report
+# PrintWatt v0.9.0-beta.1 Validation Report
 
 ## Result
 
@@ -13,6 +13,8 @@
 - Service-worker cache resource checks: passed
 - Chromium interaction smoke tests: passed
 - Complete Polish guide and dynamic interface translation checks: passed
+- Playwright end-to-end tests: **7/7 passed**
+- 3MF resource-limit and import-metadata escaping tests: passed
 
 The Chromium checks covered:
 
@@ -36,7 +38,7 @@ The Chromium checks covered:
 7. **Outdoor UV part in ABS** — required rules: material-suitability; required suggestions: material; classification: material=Experimental
 8. **Outdoor UV part in ASA** — forbidden rules: material-suitability, material
 9. **Model exceeds A1 mini volume** — required rules: fit
-10. **ABS on open unsupported large printer** — required rules: material-support, enclosure
+10. **ABS on an open large printer** — required rule: enclosure; manufacturer compatibility is retained but thermal-control risk remains hard-blocked
 11. **Ordinary PETG on A1 mini** — forbidden rules: fit, material-support, enclosure, material-suitability
 12. **Fine detail blocks larger-nozzle advice** — forbidden suggestions: nozzle
 13. **Simple part can consider 0.6 nozzle** — required suggestions: nozzle; classification: nozzle=Experimental
