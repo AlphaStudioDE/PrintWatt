@@ -50,13 +50,18 @@
   function buildPlans(s,options={}){
     const materials=options.materials||global.MATERIALS||[];const current=basePlan(s);let bestM=bestMaterial(s,materials);
     if(isBlocked(options,"material"))bestM=s.material;
-    const safeM=(!isBlocked(options,"material")&&isHighConfidenceMaterialSwap(s,bestM))?bestM:s.material;
-    const choosePrinter=material=>isBlocked(options,"printer")?s.printer:bestPrinter(s,material);
-    const safe={...current,key:"safe",label:"Safe optimisation",description:"Only high-confidence changes",material:safeM,printer:choosePrinter(safeM),
+    const safeM=(!isBlocked(options,"material")&&isHighConfidenceMaterialSwap(s,bestM)&&printerCompatible(s.printer,bestM,s))?bestM:s.material;
+    const chooseExperimentalPrinter=material=>isBlocked(options,"printer")?s.printer:bestPrinter(s,material);
+    const chooseMeasuredPrinter=material=>{
+      const target=chooseExperimentalPrinter(material);if(target.id===s.printer.id)return target;
+      const currentPower=powerData(s.printer,s.material,s),targetPower=powerData(target,material,s);
+      return currentPower.source==="measured"&&targetPower.source==="measured"?target:s.printer;
+    };
+    const safe={...current,key:"safe",label:"Safe optimisation",description:"Only high-confidence changes",material:safeM,printer:chooseMeasuredPrinter(safeM),
       layer:isBlocked(options,"layer")?s.layer:Math.max(s.layer,conservativeLayer(s)),walls:isBlocked(options,"walls")?s.walls:safeWalls(s),infill:isBlocked(options,"infill")?s.infill:safeInfill(s),
       chambers:isBlocked(options,"dryer-chambers")?normalizedChambers(s):suggestedChambers(s),confidence:"high"};
-    const same={...safe,key:"same",label:"Keep current material",description:`Keep current material: ${s.material.name}`,material:s.material,printer:choosePrinter(s.material),confidence:"high"};
-    const maxPrinter=choosePrinter(bestM);let maxNozzle=s.nozzle;
+    const same={...safe,key:"same",label:"Keep current material",description:`Keep current material: ${s.material.name}`,material:s.material,printer:chooseMeasuredPrinter(s.material),confidence:"high"};
+    const maxPrinter=chooseExperimentalPrinter(bestM);let maxNozzle=s.nozzle;
     if(!isBlocked(options,"nozzle")&&!s.fine&&s.nozzle<.6&&maxPrinter.nozzles.includes(.6))maxNozzle=.6;
     const maximum={...current,key:"maximum",label:"Maximum potential",description:"Includes testable Smart Suggestions",material:bestM,printer:maxPrinter,nozzle:maxNozzle,
       layer:isBlocked(options,"layer")?s.layer:Math.max(s.layer,maximumLayer(s,maxNozzle)),infill:isBlocked(options,"infill")?s.infill:maxInfill(s),

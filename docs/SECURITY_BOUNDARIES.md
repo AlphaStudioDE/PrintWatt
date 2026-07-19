@@ -16,6 +16,8 @@ Requirements:
 
 The 3MF reader enforces a 100 MB input/entry limit, 2,048-entry limit, 200 MB declared expanded-total limit and 200:1 compression-ratio limit. Streaming DEFLATE output is stopped when the entry limit is crossed. Import metadata is HTML-escaped before display.
 
+The G-code reader rejects files above 250 MB before reading them, parses accepted files in chunks, and supports user cancellation between chunks.
+
 ## Shared links
 
 Shared state is user-controlled input.
@@ -27,6 +29,8 @@ Requirements:
 - normalize numeric ranges;
 - do not let a shared link silently override hard safety policy;
 - never insert shared strings as raw HTML.
+
+Shared printer data requires confirmation before a new local profile is created or an existing unowned profile is marked as owned. A shared link never overwrites measurements or provenance on an existing local printer profile.
 
 ## Local storage
 

@@ -27,17 +27,17 @@ It has two complementary surfaces:
 
 ## State at handoff
 
-- Product version: **v0.9.1-beta.1**
+- Product version: **v0.9.1-beta.2**
 - Runtime: vanilla HTML/CSS/JavaScript
 - Backend: none
 - Build step: none
 - Hosting target: GitHub Pages
 - Local file parsing: `.gcode` and `.3mf`
 - Languages: 15 interface languages, Arabic RTL included
-- Validation: 30 advisor scenarios plus Playwright end-to-end flows
+- Validation: 30 advisor scenarios plus 11 Playwright end-to-end flows
 - PWA/offline: implemented
 - Sharing/export: implemented
-- Public deployment: **not yet performed and intentionally postponed by the user**
+- Public deployment: **active at https://alphastudiode.github.io/PrintWatt/**
 
 ## First commands
 
@@ -63,15 +63,6 @@ Then open:
 - `docs/SECURITY_BOUNDARIES.md`
 - `docs/DATA_MODEL.md`
 
-## Suggested first Codex task
+## Suggested next task
 
-Do not begin by redesigning the UI. First run all tests and perform a repository health review. Report:
-
-- whether the baseline is reproducible;
-- broken or stale documentation;
-- untested code paths;
-- risky assumptions in material/printer data;
-- accessibility/PWA gaps;
-- the smallest sensible v0.8 milestone.
-
-A ready-to-paste request is available in `CODEX_FIRST_PROMPT_PL.txt`.
+Expand the evidence layer for material claims and define a versioned import/export format for community measurements. Keep starter estimates visibly separate from measured values and preserve the current no-backend architecture.

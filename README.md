@@ -41,7 +41,7 @@ pnpm test:e2e
 - material-specific power measurements and source labels;
 - wall-meter energy-to-average-power calculation with local measurement provenance;
 - sourced dryer profiles, starting with Chitu Systems FilaPartner E1;
-- projected-versus-measured plan history with print outcomes and plan accuracy;
+- projected-versus-measured plan history with print outcomes and median energy error;
 - local text G-code import;
 - local 3MF import;
 - searchable 49-tip guide;

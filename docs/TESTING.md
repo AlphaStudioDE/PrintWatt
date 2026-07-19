@@ -16,7 +16,7 @@ This runs:
 - JavaScript syntax checks;
 - static project integrity checks.
 
-Install and run browser integration tests separately:
+Install and run the 11 browser integration tests separately:
 
 ```bash
 pnpm install
@@ -63,4 +63,4 @@ Verify:
 
 ## Browser coverage
 
-Committed Playwright tests cover fresh-user printer selection, both complete import-to-analysis paths, untrusted import metadata, dryer/measurement workflows, projected-versus-actual history, mobile Arabic RTL overflow and cached offline use.
+Committed Playwright tests cover fresh-user printer selection, both complete import-to-analysis paths, untrusted import and shared-link metadata, dryer/aggregated measurement workflows, projected-versus-actual history and duplicate prevention, currency persistence, edited-profile provenance, mobile Arabic RTL overflow and cached offline use.

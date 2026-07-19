@@ -11,21 +11,19 @@
 
 - Added an official-source Chitu Systems FilaPartner E1 dryer profile with chamber capacity and per-heater rating.
 - Added a wall-meter helper that derives and stores average printer power from measured job energy.
-- Reworked applied-plan history to keep projected savings separate from real meter/slicer results and show plan accuracy.
+- Reworked applied-plan history to keep projected savings separate from real meter/slicer results and show median energy error.
+- Secured shared printer imports so they require consent and cannot overwrite existing local measurements.
+- Limited G-code input to 250 MB, added cancellation, and expanded accessibility labels.
+- Aggregated wall-meter jobs by total energy and duration instead of replacing the latest value.
 
-## P0 — repository health before public release
+## Current reliability work
 
-- Run all tests in Codex and reconcile any stale docs.
-- Perform a full browser/PWA test on the actual target origin.
-- Verify shared links under a GitHub project-page subpath.
-- Review service-worker cache/update behavior.
-- Review all hard rules for false negatives and unsafe substitutions.
-- Make starter/placeholder power data impossible to mistake for measured data.
-- Review incomplete long-form translations and fallback notices.
 - Add sources/evidence records for material and printer claims before presenting them as authoritative.
-- Check mobile layout, Arabic RTL, keyboard navigation, and screen-reader labels.
+- Test the deployed GitHub Pages update path after each release.
+- Add automated keyboard and screen-reader checks beyond the current labels and dialog semantics.
+- Review incomplete long-form translations; Polish and English remain the release-quality languages.
 
-## Candidate v0.8
+## Next coherent milestone
 
 Recommended smallest coherent milestone:
 
@@ -38,7 +36,7 @@ Recommended smallest coherent milestone:
 - Preserve starter estimates but clearly separate them from evidence-backed values.
 - Add validation tests for data provenance.
 
-This milestone improves credibility without changing the core product model.
+This milestone improves credibility without changing the core product model or adding a backend.
 
 ## P1
 

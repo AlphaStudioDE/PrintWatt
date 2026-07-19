@@ -16,4 +16,14 @@ assert.equal(e1Plans[1].chambers,1,'two spools fit one rated E1 chamber');
 assert.equal(e1Plans[1].dryEnergy,.48,'one 120 W E1 chamber for four hours should use rated 0.48 kWh');
 const overloaded=state({spools:3,chambers:1,dryerSpoolsPerChamber:2,dryerMaxChambers:2}),overloadedPlans=core.buildPlans(overloaded,{materials:[overloaded.material]}).map(p=>core.estimatePlan(overloaded,p));
 assert(core.analyze(overloaded,overloadedPlans).rules.some(r=>r.id==='dryer-capacity'),'dryer capacity warning must use spools per chamber');
+
+const sourceGate=state();
+const starterAlternative={...printer(),id:'starter-alt',name:'Starter alternative',defaultPower:60,measurements:{PLA:{watts:60,source:'starter'}}};
+sourceGate.printers=[sourceGate.printer,starterAlternative];
+let sourcePlans=core.buildPlans(sourceGate,{materials:[sourceGate.material]});
+assert.equal(sourcePlans[1].printer.id,sourceGate.printer.id,'safe plan must not claim a starter estimate is a high-confidence printer saving');
+assert.equal(sourcePlans[3].printer.id,starterAlternative.id,'starter-only printer comparison may remain an experimental maximum-potential idea');
+starterAlternative.measurements.PLA.source='measured';
+sourcePlans=core.buildPlans(sourceGate,{materials:[sourceGate.material]});
+assert.equal(sourcePlans[1].printer.id,starterAlternative.id,'safe plan may switch printers when both values are measured');
 console.log('advisor v0.9.1 behavior: ok');

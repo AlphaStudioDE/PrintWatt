@@ -220,6 +220,13 @@
     "There are more spools than the active chambers are rated to hold. Confirm the dryer's rated spool capacity and airflow before starting.":"Liczba szpul przekracza znamionową pojemność aktywnych komór. Przed uruchomieniem sprawdź pojemność suszarki i przepływ powietrza."
   });
 
+  Object.assign(S["pl"],{
+    "Job name (optional)":"Nazwa zadania (opcjonalnie)","e.g. Camera bracket prototype":"np. prototyp uchwytu kamery","Median energy error":"Mediana błędu energii","Delete":"Usuń","Delete this history entry?":"Usunąć ten wpis historii?","History entry deleted.":"Usunięto wpis historii.","This plan is already in the history for the current analysis.":"Ten plan jest już zapisany w historii dla bieżącej analizy.",
+    "Add real result for {job}":"Dodaj rzeczywisty wynik dla: {job}","Edit real result for {job}":"Edytuj rzeczywisty wynik dla: {job}","Delete history entry for {job}":"Usuń wpis historii dla: {job}","Modified locally — manufacturer evidence no longer applies to this profile.":"Profil zmodyfikowano lokalnie — dane producenta nie odnoszą się już do tej wersji profilu.","1 measured job":"1 zmierzone zadanie","{count} measured jobs":"{count} zmierzone zadania",
+    "Calculated {watts} W average; the saved profile now uses {average} W based on {jobs}.":"Obliczono średnio {watts} W; zapisany profil używa teraz {average} W na podstawie: {jobs}.","This shared link includes the printer profile {printer} and a community power value of {watts} W. Add them to your local library?":"Udostępniony link zawiera profil drukarki {printer} oraz społecznościową wartość mocy {watts} W. Dodać je do lokalnej biblioteki?","This shared configuration uses {printer}. Mark this existing local profile as owned?":"Udostępniona konfiguracja korzysta z drukarki {printer}. Oznaczyć istniejący profil lokalny jako posiadany?",
+    "Cancel import":"Anuluj import","G-code import cancelled.":"Anulowano import G-code.","The G-code file exceeds the 250 MB safety limit.":"Plik G-code przekracza limit bezpieczeństwa 250 MB.","G-code import progress":"Postęp importu G-code","3MF import progress":"Postęp importu 3MF","Primary navigation":"Nawigacja główna"
+  });
+
   function translateDynamic(lang,source){
     if(lang!=="pl"||typeof source!=="string")return source;
     const patterns=[

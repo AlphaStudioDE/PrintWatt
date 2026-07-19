@@ -1,6 +1,8 @@
 (function (global) {
   "use strict";
 
+  const MAX_FILE_BYTES = 250 * 1024 * 1024;
+
   const DENSITY = {
     PLA: 1.24, PVB: 1.10, PETG: 1.27, ABS: 1.04, ASA: 1.07, TPU: 1.21,
     "ABS-GF": 1.18, "ABS-FR": 1.18, "PC-ABS": 1.15, PA: 1.14,
@@ -361,13 +363,15 @@
     return finalize(state, fileInfo || { name: "G-code text", size: String(text).length });
   }
 
-  async function parseFile(file, onProgress) {
+  async function parseFile(file, onProgress, options = {}) {
+    if (file.size > MAX_FILE_BYTES) throw new Error("The G-code file exceeds the 250 MB safety limit.");
     const state = createState();
     const decoder = new TextDecoder();
     const chunkSize = 1024 * 1024;
     let offset = 0;
     let carry = "";
     while (offset < file.size) {
+      if (options.signal && options.signal.aborted) { const error = new Error("G-code import cancelled."); error.name = "AbortError"; throw error; }
       const end = Math.min(file.size, offset + chunkSize);
       const buffer = await file.slice(offset, end).arrayBuffer();
       carry += decoder.decode(buffer, { stream: end < file.size });
@@ -412,9 +416,11 @@
     const applyButton = document.getElementById("applyGcode");
     const applyAnalyzeButton = document.getElementById("applyAnalyzeGcode");
     const clearButton = document.getElementById("clearGcode");
+    const cancelButton = document.getElementById("cancelGcode");
     if (!input || !zone) return;
 
     let currentResult = null;
+    let activeController = null;
 
     function setStatus(message, kind) {
       status.textContent = tr(message);
@@ -422,6 +428,9 @@
     }
 
     function reset() {
+      if (activeController) activeController.abort();
+      activeController = null;
+      if (cancelButton) cancelButton.classList.add("hidden");
       currentResult = null;
       input.value = "";
       resultHost.classList.add("hidden");
@@ -463,15 +472,27 @@
       resultHost.classList.add("hidden");
       setStatus("Reading the file locally…", "working");
       progress.value = 0;
+      if (activeController) activeController.abort();
+      const controller = new AbortController();
+      activeController = controller;
+      if (cancelButton) cancelButton.classList.remove("hidden");
       try {
         const result = await parseFile(file, ratio => {
           progress.value = Math.round(ratio * 100);
           setStatus(`Reading locally… ${Math.round(ratio * 100)}%`, "working");
-        });
+        }, { signal: controller.signal });
         render(result);
       } catch (error) {
-        console.error(error);
-        setStatus("The file could not be parsed. It may be binary, damaged or too unusual for this parser.", "bad");
+        if (error && error.name === "AbortError") setStatus("G-code import cancelled.", "working");
+        else {
+          console.error(error);
+          setStatus(error && /safety limit/.test(error.message) ? error.message : "The file could not be parsed. It may be binary, damaged or too unusual for this parser.", "bad");
+        }
+      } finally {
+        if (activeController === controller) {
+          activeController = null;
+          if (cancelButton) cancelButton.classList.add("hidden");
+        }
       }
     }
 
@@ -559,10 +580,11 @@
     applyButton.addEventListener("click", () => applySelected(false));
     applyAnalyzeButton.addEventListener("click", () => applySelected(true));
     clearButton.addEventListener("click", reset);
+    if (cancelButton) cancelButton.addEventListener("click", () => { if (activeController) activeController.abort(); });
     reset();
   }
 
-  const api = { parseText, parseFile, normalizeMaterial, parseDuration, escapeHtml, FIELD_LABELS };
+  const api = { parseText, parseFile, normalizeMaterial, parseDuration, escapeHtml, FIELD_LABELS, limits: { MAX_FILE_BYTES } };
   global.PrintWattGcode = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof document !== "undefined") {

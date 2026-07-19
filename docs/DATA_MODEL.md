@@ -41,7 +41,15 @@
   nozzles: [0.2, 0.4, 0.6, 0.8],
   materials: ["PLA", "PVB", "PETG", "TPU"],
   measurements: {
-    PLA: { watts: 95, source: "starter" }
+    PLA: {
+      watts: 95,
+      source: "starter",
+      sampleCount: 0,
+      totalEnergyKwh: 0,
+      totalHours: 0,
+      method: "",
+      updatedAt: null
+    }
   },
   compatibilityEvidence: { reviewed, url, note },
   powerEvidence: { quality: "starter", reviewed, note }
@@ -55,13 +63,15 @@ Sources currently rank:
 3. `community`
 4. `starter`
 
+Wall-meter jobs are aggregated as `totalEnergyKwh / totalHours`; they are not averaged as independent watt values. Manual average-power entries start a new measurement series because their underlying energy and duration are unknown.
+
 ## Advisor state
 
 Important fields:
 
 ```js
 {
-  part, x, y, z,
+  jobName, part, x, y, z,
   heat, fine, strength, uv, flex, flame, chemical,
   material,
   printer, printers,
@@ -115,7 +125,7 @@ Recommendation keys are durable behavior identifiers. Changing a key affects dis
 
 ## Applied-plan history
 
-An applied entry stores the date, selected plan/printer/material, baseline and applied estimates, and projected energy/time/material savings. An optional `actual` record stores wall-meter printer energy, dryer energy, time, material and outcome. Projected savings are never relabelled as measured savings. History remains local, is capped at 250 entries, and exports as versioned JSON.
+An applied entry stores a job name, audit identifier, date, selected plan/printer/material, baseline and applied estimates, and projected energy/time/material savings. The same plan cannot be added twice from one analysis. An optional `actual` record stores wall-meter printer energy, dryer energy, time, material and outcome. Projected savings are never relabelled as measured savings; the summary reports median absolute energy error for entries with actual results. Entries can be deleted individually. History remains local, is capped at 250 entries, and exports as versioned JSON.
 
 ## Dryer profile
 

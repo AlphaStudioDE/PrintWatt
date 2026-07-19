@@ -46,10 +46,13 @@ test('untrusted import metadata is rendered as text, not markup',async({page})=>
 
 test('applied plan history records local impact',async({page})=>{
   await page.locator('#loadExample').click();
+  await page.locator('#jobName').fill('Bracket prototype');
   await page.locator('#auditForm button[type=submit]').click();
+  await page.locator('.variant-safe .apply-plan').click();
   await page.locator('.variant-safe .apply-plan').click();
   await expect(page.locator('#historyMetrics')).toContainText('1');
   await expect(page.locator('#historyList article')).toHaveCount(1);
+  await expect(page.locator('#historyList')).toContainText('Bracket prototype');
   await page.locator('.add-actual-result').click();
   await page.locator('#actualPrintEnergy').fill('1.25');
   await page.locator('#actualDryEnergy').fill('0.30');
@@ -57,6 +60,7 @@ test('applied plan history records local impact',async({page})=>{
   await page.locator('#actualGrams').fill('150');
   await page.locator('#actualResultForm button[type=submit]').click();
   await expect(page.locator('#historyMetrics')).toContainText('Measured results');
+  await expect(page.locator('#historyMetrics')).toContainText('Median energy error');
   await expect(page.locator('#historyList .actual-result')).toContainText('1.55 kWh');
 });
 
@@ -71,7 +75,42 @@ test('Chitu E1 profile and wall-meter helper use sourced measured values',async(
   await page.locator('#calculatePower').click();
   await expect(page.locator('#avgPower')).toHaveValue('150.0');
   await expect(page.locator('#powerSource')).toHaveValue('measured');
-  await expect(page.locator('#meterStatus')).toContainText('measurement #1');
+  await expect(page.locator('#meterStatus')).toContainText('1 measured job');
+  await page.locator('#meterEnergy').fill('0.8');
+  await page.locator('#calculatePower').click();
+  await expect(page.locator('#avgPower')).toHaveValue('125.0');
+  await expect(page.locator('#meterStatus')).toContainText('2 measured jobs');
+});
+
+test('currency choice survives a reload',async({page})=>{
+  await page.locator('#currency').selectOption('USD');
+  await page.reload();
+  await expect(page.locator('#currency')).toHaveValue('USD');
+});
+
+test('shared links cannot overwrite an existing printer measurement or inject markup',async({page})=>{
+  await page.locator('#loadExample').click();
+  const result=await page.evaluate(()=>{
+    const before=JSON.parse(localStorage.getItem('printwatt-printer-profiles-v3')).find(profile=>profile.id==='kobra-3-max').measurements.ABS;
+    const shared=window.PrintWattApp.compactStateForSharing();
+    shared.printer.measurement={watts:1,source:'<img src=x onerror=alert(1)>'};
+    window.PrintWattApp.applySharedConfiguration(shared);
+    const after=JSON.parse(localStorage.getItem('printwatt-printer-profiles-v3')).find(profile=>profile.id==='kobra-3-max').measurements.ABS;
+    return {before,after};
+  });
+  expect(result.after.watts).toBe(result.before.watts);
+  expect(result.after.source).toBe(result.before.source);
+  await expect(page.locator('#selectedProfileStatus img')).toHaveCount(0);
+});
+
+test('editing a built-in printer removes manufacturer provenance',async({page})=>{
+  await page.locator('#loadExample').click();
+  const card=page.locator('.printer[data-id="kobra-3-max"]');
+  await card.locator('.edit-profile').click();
+  await page.locator('#profileX').fill('421');
+  await page.locator('#printerForm button[type=submit]').click();
+  await expect(card.locator('.profile-evidence.local-modified')).toBeVisible();
+  await expect(card.locator('.profile-evidence a')).toHaveCount(0);
 });
 
 test('mobile page and Arabic RTL do not overflow horizontally',async({page})=>{

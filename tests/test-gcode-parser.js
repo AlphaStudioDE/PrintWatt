@@ -65,4 +65,19 @@ assert.equal(parser.normalizeMaterial('ABS flame retardant'), 'ABS-FR');
 nearly(parser.parseDuration('1h 30m 30s'), 1.50833, 0.0001);
 assert.equal(parser.escapeHtml('<img src=x onerror=alert(1)>'), '&lt;img src=x onerror=alert(1)&gt;');
 
-console.log('G-code parser tests passed.');
+(async()=>{
+  let sliced=false;
+  await assert.rejects(
+    ()=>parser.parseFile({name:'oversized.gcode',size:parser.limits.MAX_FILE_BYTES+1,slice(){sliced=true;}}),
+    /250 MB/
+  );
+  assert.equal(sliced,false,'oversized files must be rejected before reading');
+
+  const controller=new AbortController();
+  controller.abort();
+  await assert.rejects(
+    ()=>parser.parseFile({name:'cancelled.gcode',size:1,slice(){return {arrayBuffer:async()=>new ArrayBuffer(1)};}},null,{signal:controller.signal}),
+    error=>error&&error.name==='AbortError'
+  );
+  console.log('G-code parser tests passed.');
+})().catch(error=>{console.error(error);process.exitCode=1;});

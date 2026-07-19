@@ -19,12 +19,12 @@
     "expect": {
       "rules": [
         "material",
-        "printer",
         "layer",
         "infill",
         "dryer-chambers"
       ],
       "ideas": [
+        "printer",
         "adaptive",
         "supports",
         "drying"
@@ -32,6 +32,7 @@
       "notRules": [],
       "notIdeas": [],
       "confidence": {
+        "printer": "Experimental",
         "adaptive": "Likely",
         "supports": "Experimental",
         "drying": "Experimental"
@@ -53,13 +54,17 @@
     },
     "expect": {
       "rules": [
+      ],
+      "ideas": [
         "printer"
       ],
-      "ideas": [],
       "notRules": [
         "material-suitability"
       ],
-      "notIdeas": []
+      "notIdeas": [],
+      "confidence": {
+        "printer": "Experimental"
+      }
     }
   },
   {
