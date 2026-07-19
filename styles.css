@@ -255,3 +255,33 @@ html[dir="rtl"] .toc .sub{padding-left:.45rem;padding-right:1rem}
 .dryer-evidence{margin:.45rem 0 .8rem}.measurement-helper{margin:.25rem 0 1rem;border:1px solid var(--border);border-radius:12px;padding:.7rem .85rem;background:color-mix(in srgb,var(--accentSoft) 45%,var(--panel))}.measurement-helper>summary{cursor:pointer;font-weight:800}.measurement-helper .two{margin-top:.7rem}.actual-dialog{width:min(680px,calc(100vw - 2rem))}.compact-warning{margin:.8rem 0}.actual-result-wrap{display:flex;align-items:flex-end;gap:.45rem;flex-direction:column}.actual-result{white-space:normal;text-align:end}.actual-result.failed{color:var(--danger,#b42318)}.actual-result.partial{color:var(--warn)}
 .import-progress-row{display:flex;align-items:center;gap:.7rem}.import-progress-row .gcode-progress{flex:1}.local-modified{color:var(--warn)}
 @media(max-width:700px){.history-metrics{grid-template-columns:1fr 1fr}.history-list article{align-items:flex-start;flex-direction:column}.actual-result-wrap{width:100%;align-items:stretch}.actual-result{text-align:start}.profile-evidence{font-size:.78rem}}
+
+/* PrintWatt v0.9.1 — restrained motion system */
+.button:active,.mini-button:active,.icon-button:active{transform:translateY(1px) scale(.985)}
+.mini-button,.icon-button{transition:transform .15s ease,border-color .15s ease,background-color .15s ease,box-shadow .15s ease}
+.mini-button:hover,.icon-button:hover{border-color:color-mix(in srgb,var(--accent) 38%,var(--border));box-shadow:0 5px 16px color-mix(in srgb,var(--text) 7%,transparent)}
+.variant-card,.rec,.guide-tip,.method-card,.history-list article{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+@media(hover:hover){
+  .variant-card:hover,.guide-tip:hover,.method-card:hover{transform:translateY(-2px);box-shadow:0 14px 36px color-mix(in srgb,var(--text) 8%,transparent)}
+}
+
+@keyframes pw-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pw-dialog{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes pw-soft-reveal{from{opacity:0}to{opacity:1}}
+
+@media screen and (prefers-reduced-motion:no-preference){
+  .hero .eyebrow,.guide-hero .eyebrow{animation:pw-rise .34s cubic-bezier(.22,1,.36,1) both}
+  .hero h1,.guide-hero h1{animation:pw-rise .42s .05s cubic-bezier(.22,1,.36,1) both}
+  .hero .lead,.guide-hero .lead{animation:pw-rise .42s .1s cubic-bezier(.22,1,.36,1) both}
+  .hero .actions{animation:pw-rise .42s .15s cubic-bezier(.22,1,.36,1) both}
+  .hero .how{animation:pw-rise .5s .12s cubic-bezier(.22,1,.36,1) both}
+  .results:not(.hidden)>.section-head,.results:not(.hidden)>.report-toolbar{animation:pw-rise .3s cubic-bezier(.22,1,.36,1) both}
+  .results:not(.hidden) .variant-card{animation:pw-rise .36s cubic-bezier(.22,1,.36,1) both}
+  .results:not(.hidden) .variant-card:nth-child(2){animation-delay:.045s}
+  .results:not(.hidden) .variant-card:nth-child(3){animation-delay:.09s}
+  .results:not(.hidden) .variant-card:nth-child(4){animation-delay:.135s}
+  .results:not(.hidden) .table-scroll,.results:not(.hidden) .recommendations-block,.gcode-detected:not(.hidden),.history-list article:first-child{animation:pw-rise .34s .08s cubic-bezier(.22,1,.36,1) both}
+  details[open]>*:not(summary){animation:pw-soft-reveal .22s ease both}
+  dialog[open]{animation:pw-dialog .22s cubic-bezier(.22,1,.36,1) both}
+  dialog[open]::backdrop{animation:pw-soft-reveal .2s ease both}
+}

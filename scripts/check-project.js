@@ -57,6 +57,13 @@ if (fs.existsSync(swPath)) {
   }
 }
 
+const stylesPath = path.join(root, "styles.css");
+if (fs.existsSync(stylesPath)) {
+  const styles = fs.readFileSync(stylesPath, "utf8");
+  if (!styles.includes("prefers-reduced-motion:reduce")) errors.push("styles.css: reduced-motion override missing");
+  if (styles.includes("@keyframes pw-") && !styles.includes("prefers-reduced-motion:no-preference")) errors.push("styles.css: motion animations must be opt-in for users without reduced-motion preference");
+}
+
 const forbidden = [
   /google-analytics/i,
   /googletagmanager/i,

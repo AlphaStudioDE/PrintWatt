@@ -1,4 +1,4 @@
-const CACHE="printwatt-v0.9.1-beta.2";
+const CACHE="printwatt-v0.9.1-beta.2-motion.1";
 const CORE=[
   "./","./index.html","./guide.html","./methodology.html","./validation.html","./offline.html","./styles.css","./i18n.js","./data.js","./dryer-data.js","./advisor-core.js","./app.js",
   "./validation-scenarios.js","./validation.js","./gcode-import.js","./3mf-import.js","./guide-data.js","./guide-i18n.js","./guide.js","./share-codec.js","./share-export.js","./pwa.js",

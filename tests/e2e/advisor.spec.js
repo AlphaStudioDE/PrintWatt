@@ -122,6 +122,15 @@ test('mobile page and Arabic RTL do not overflow horizontally',async({page})=>{
   expect(overflow).toBeLessThanOrEqual(1);
 });
 
+test('reduced-motion preference disables decorative animation',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.reload();
+  expect(await page.locator('.hero h1').evaluate(element=>getComputedStyle(element).animationName)).toBe('none');
+  await page.locator('#loadExample').click();
+  await page.locator('#auditForm button[type=submit]').click();
+  expect(await page.locator('.variant-card').first().evaluate(element=>getComputedStyle(element).animationName)).toBe('none');
+});
+
 test('cached advisor remains available offline',async({page,context})=>{
   await page.evaluate(()=>navigator.serviceWorker.ready);
   if(!await page.evaluate(()=>!!navigator.serviceWorker.controller))await page.reload();

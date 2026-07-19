@@ -34,7 +34,7 @@ It has two complementary surfaces:
 - Hosting target: GitHub Pages
 - Local file parsing: `.gcode` and `.3mf`
 - Languages: 15 interface languages, Arabic RTL included
-- Validation: 30 advisor scenarios plus 11 Playwright end-to-end flows
+- Validation: 30 advisor scenarios plus 12 Playwright end-to-end flows
 - PWA/offline: implemented
 - Sharing/export: implemented
 - Public deployment: **active at https://alphastudiode.github.io/PrintWatt/**

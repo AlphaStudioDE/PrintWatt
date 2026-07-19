@@ -2,13 +2,14 @@
 
 ## v0.9.1-beta.2 — 2026-07-19
 
+- Added a restrained motion system for page entry, results, dialogs, details and interactive cards, with full reduced-motion support.
 - Prevented shared links from overwriting existing printer measurements or injecting untrusted source markup.
 - Restricted high-confidence printer switching to comparisons backed by measured values; starter-only comparisons remain experimental.
 - Aggregated wall-meter jobs using total measured energy and duration.
 - Restored saved currency, added job names, duplicate prevention, individual history deletion and median energy error.
 - Removed manufacturer provenance from locally modified built-in profiles.
 - Added a 250 MB G-code limit, import cancellation and stronger navigation, progress and dialog labels.
-- Expanded Playwright coverage from 8 to 11 end-to-end flows.
+- Expanded Playwright coverage from 8 to 12 end-to-end flows, including reduced-motion behavior.
 
 ## v0.9.1-beta.1 — 2026-07-19
 

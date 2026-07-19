@@ -13,7 +13,7 @@
 - Service-worker cache resource checks: passed
 - Chromium interaction smoke tests: passed
 - Complete Polish guide and dynamic interface translation checks: passed
-- Playwright end-to-end tests: **11/11 passed**
+- Playwright end-to-end tests: **12/12 passed**
 - 3MF and G-code resource-limit, cancellation and import-metadata escaping tests: passed
 - Shared-link measurement overwrite and markup-injection regression tests: passed
 - Currency persistence, measurement aggregation and edited-profile provenance tests: passed
