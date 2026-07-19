@@ -36,8 +36,6 @@ Shared printer data requires confirmation before a new local profile is created 
 
 Printer storage uses a versioned v5 key with backward-compatible v4/v3/v2 loading and bounded normalization. Migration refreshes canonical fields of unchanged built-in profiles, appends new catalogue records as unowned, and preserves ownership and measurements; user-modified and custom profiles remain intact. Applied-plan history uses its own versioned key.
 
-Partner links are explicitly labelled and use `rel="sponsored noopener"`. Partnership status does not affect hard rules, confidence labels, calculations or local privacy boundaries.
-
 ## Measurement exchange
 
 Measurement JSON is untrusted local input. Imports are limited to 1 MB and 5,000 records, normalized and matched only to an existing printer/material pair. Imported records are always downgraded to `community` provenance and never overwrite a local `measured` record. Exports include only locally measured records, not starter estimates or imported community values.

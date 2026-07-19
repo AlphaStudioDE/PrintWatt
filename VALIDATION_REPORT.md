@@ -19,7 +19,7 @@
 - Currency persistence, measurement aggregation and edited-profile provenance tests: passed
 - Atomic PWA asset/cache version checks and v3/v4-to-v5 profile migration tests: passed
 - Polish dynamic-result, dialog-focus and community-measurement import tests: passed
-- Forty-one-profile catalogue integrity, search/filter and partner-disclosure tests: passed
+- Forty-one-profile catalogue integrity, search/filter and contextual E1 recommendation tests: passed
 
 The Chromium checks covered:
 

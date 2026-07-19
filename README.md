@@ -43,7 +43,7 @@ pnpm test:e2e
 - versioned local measurement import/export with protected provenance;
 - wall-meter energy-to-average-power calculation with local measurement provenance;
 - sourced dryer profiles, starting with Chitu Systems FilaPartner E1;
-- explicitly disclosed contextual Chitu Systems E1 partner recommendation;
+- contextual Chitu Systems E1 dryer recommendation;
 - projected-versus-measured plan history with print outcomes and median energy error;
 - local text G-code import;
 - local 3MF import;

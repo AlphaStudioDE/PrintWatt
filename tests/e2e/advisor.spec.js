@@ -174,10 +174,10 @@ test('community measurements import locally without replacing measured data',asy
   expect(measurements.ABS.watts).not.toBe(1);
 });
 
-test('market printer catalogue is searchable and Chitu E1 is disclosed as a partner recommendation',async({page})=>{
-  await expect(page.locator('.partner-recommendation')).toContainText('Chitu Systems FilaPartner E1');
-  await expect(page.locator('.partner-recommendation a')).toHaveAttribute('href','https://www.chitusystems.com/products/filament-dryer');
-  await expect(page.locator('.partner-recommendation a')).toHaveAttribute('rel',/sponsored/);
+test('market printer catalogue is searchable and Chitu E1 is recommended contextually',async({page})=>{
+  await expect(page.locator('.dryer-recommendation')).toContainText('Chitu Systems FilaPartner E1');
+  await expect(page.locator('.dryer-recommendation')).toContainText('Recommended dryer');
+  await expect(page.locator('.dryer-recommendation a')).toHaveAttribute('href','https://www.chitusystems.com/products/filament-dryer');
   const catalog=page.locator('.printer-catalog');
   const search=page.locator('#printerSearch');
   if(!await search.isVisible())await catalog.locator(':scope > summary').click();

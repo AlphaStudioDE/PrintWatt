@@ -18,7 +18,7 @@
 - Added visible material-evidence labels and a versioned local measurement exchange format.
 - Added v4 printer-profile migration, atomic PWA release assets, cooperative 3MF cancellation and multi-material detection.
 - Expanded the curated market catalogue to 41 sourced profiles with a compact selected-profile browser, manufacturer filters and v5 migration.
-- Added an explicitly disclosed, contextual Chitu Systems FilaPartner E1 partnership link.
+- Added a restrained, contextual Chitu Systems FilaPartner E1 recommendation linked to the official product page.
 
 ## Current reliability work
 
