@@ -17,6 +17,7 @@ const printerGrid = $("printerGrid");
 const selectedPrinter = $("selectedPrinter");
 const printerSearch = $("printerSearch");
 const printerManufacturer = $("printerManufacturer");
+const printerCatalogSelect = $("printerCatalogSelect");
 let profiles = loadProfiles();
 let lastAudit = null;
 let advisorPreferences=loadAdvisorPreferences();
@@ -152,7 +153,7 @@ function profileCard(profile){
       <button class="mini-button edit-profile" type="button">${escHtml(tr("Edit"))}</button>
     </div>
     <div class="compatibility ${support?"ok":"bad"}">${escHtml(tr(support?"{material} is listed as supported":"{material} is not listed in this profile",{material:materialSelect.value}))}</div>
-    <details class="profile-card-details"><summary>${escHtml(tr("Power, measurements and evidence"))}</summary>
+    <details class="profile-card-details" open><summary>${escHtml(tr("Power, measurements and evidence"))}</summary>
       <div class="power-editor">
         <label><span>${escHtml(tr("Power with {material} (W)",{material:materialSelect.value}))}</span><input class="printerPower" type="number" min="1" max="5000" step="any" value="${m.watts}"></label>
         <label><span>${escHtml(tr("Source"))}</span><select class="printerSource">${sourceOptions}</select></label>
@@ -162,13 +163,18 @@ function profileCard(profile){
 }
 function renderProfiles(){
   const previous=selectedPrinter.value;
+  const previousCatalog=printerCatalogSelect.value;
   const previousManufacturer=printerManufacturer.value;
   const manufacturers=[...new Set(profiles.map(profile=>profile.manufacturer||"Custom"))].sort((a,b)=>a.localeCompare(b));
   printerManufacturer.innerHTML=`<option value="">${escHtml(tr("All manufacturers"))}</option>${manufacturers.map(name=>`<option value="${escHtml(name)}">${escHtml(name)}</option>`).join("")}`;
   if(manufacturers.includes(previousManufacturer))printerManufacturer.value=previousManufacturer;
   const query=printerSearch.value.trim().toLocaleLowerCase(),manufacturer=printerManufacturer.value;
   const visible=profiles.filter(profile=>(!manufacturer||profile.manufacturer===manufacturer)&&(!query||`${profile.manufacturer} ${profile.name}`.toLocaleLowerCase().includes(query)));
-  printerGrid.innerHTML=visible.length?visible.map(profileCard).join(""):`<p class="empty-state">${escHtml(tr("No printers match this search."))}</p>`;
+  const catalogId=visible.some(profile=>profile.id===previousCatalog)?previousCatalog:(visible.find(profile=>profile.owned)||visible[0]||{}).id;
+  printerCatalogSelect.innerHTML=visible.map(profile=>`<option value="${escHtml(profile.id)}">${escHtml(profile.name)}${profile.owned?` · ${escHtml(tr("Owned"))}`:""}</option>`).join("");
+  if(catalogId)printerCatalogSelect.value=catalogId;
+  const catalogProfile=getProfile(catalogId);
+  printerGrid.innerHTML=catalogProfile?profileCard(catalogProfile):`<p class="empty-state">${escHtml(tr("No printers match this search."))}</p>`;
   $("printerCount").textContent=tr("Showing {visible} of {total} printer profiles.",{visible:visible.length,total:profiles.length});
   selectedPrinter.innerHTML=ownedProfiles().map(p=>`<option value="${escHtml(p.id)}">${escHtml(p.name)}</option>`).join("");
   if([...selectedPrinter.options].some(o=>o.value===previous))selectedPrinter.value=previous;
@@ -213,6 +219,7 @@ selectedPrinter.addEventListener("change",syncPower);
 materialSelect.addEventListener("change",()=>{renderProfiles();syncTemperatureDefaults();syncMaterialEvidence();});
 printerSearch.addEventListener("input",renderProfiles);
 printerManufacturer.addEventListener("change",renderProfiles);
+printerCatalogSelect.addEventListener("change",renderProfiles);
 
 function syncMaterialEvidence(){
   const material=MATERIALS.find(item=>item.id===materialSelect.value),host=$("materialEvidence");if(!material||!host)return;
@@ -434,7 +441,7 @@ $("auditForm").addEventListener("submit",e=>{
 $("loadExample").addEventListener("click",()=>{
   $("partType").value="decorative";$("sizeX").value=70;$("sizeY").value=60;$("sizeZ").value=160;$("heatExposure").value="low";
   $("fineDetail").checked=true;$("strength").checked=false;$("uv").checked=false;$("flexible").checked=false;$("flame").checked=false;$("chemical").checked=false;
-  materialSelect.value="ABS";const examplePrinter=getProfile("kobra-3-max");if(examplePrinter)examplePrinter.owned=true;saveProfiles();renderProfiles();if([...selectedPrinter.options].some(o=>o.value==="kobra-3-max"))selectedPrinter.value="kobra-3-max";syncPower();
+  materialSelect.value="ABS";const examplePrinter=getProfile("kobra-3-max");if(examplePrinter)examplePrinter.owned=true;saveProfiles();renderProfiles();if([...printerCatalogSelect.options].some(o=>o.value==="kobra-3-max")){printerCatalogSelect.value="kobra-3-max";renderProfiles();}if([...selectedPrinter.options].some(o=>o.value==="kobra-3-max"))selectedPrinter.value="kobra-3-max";syncPower();
   $("nozzle").value="0.4";$("layerHeight").value="0.12";$("walls").value=3;$("infill").value=25;$("nozzleTemp").value=245;$("bedTemp").value=100;
   $("supports").checked=true;$("raft").checked=false;$("adaptive").checked=false;$("printHours").value=9.7;$("filamentUsed").value=180;
   $("dryerHours").value=4;$("dryerChambers").value=2;$("spools").value=1;$("storedDry").checked=true;$("actuallyWet").checked=false;

@@ -226,7 +226,12 @@
               <label>Manufacturer<select id="printerManufacturer"><option value="">All manufacturers</option></select></label>
               <p id="printerCount" class="help" role="status" aria-live="polite"></p>
             </div>
-            <div id="printerGrid" class="printer-grid"></div>
+            <div class="printer-catalog-browser">
+              <label class="printer-catalog-selector">Choose a printer to view its profile
+                <select id="printerCatalogSelect" size="7" aria-describedby="printerCount"></select>
+              </label>
+              <div id="printerGrid" class="printer-grid"></div>
+            </div>
           </details>
           <div class="two selection-row">
             <label>Printer planned for this job

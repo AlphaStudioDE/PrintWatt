@@ -3,7 +3,7 @@
 ## v0.9.1-beta.4 — 2026-07-19
 
 - Expanded the built-in market catalogue from 7 to 41 printer profiles across 10 manufacturers, with official source links and conservative material subsets.
-- Added printer search, manufacturer filtering and a live result count so the larger catalogue remains manageable.
+- Added a compact two-stage printer browser with search, manufacturer filtering and a live result count; only the selected profile renders its editable details.
 - Added v5 printer-library migration that preserves existing ownership, custom profiles and measurements while adding newly published built-in profiles.
 - Added a contextual, explicitly disclosed Chitu Systems FilaPartner E1 partner recommendation and linked it to the official product page.
 - Added catalogue integrity, migration, filtering and partnership-disclosure regression coverage.

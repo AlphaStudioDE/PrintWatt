@@ -109,7 +109,6 @@ test('editing a built-in printer removes manufacturer provenance',async({page})=
   await card.locator('.edit-profile').click();
   await page.locator('#profileX').fill('421');
   await page.locator('#printerForm button[type=submit]').click();
-  await card.locator('.profile-card-details summary').click();
   await expect(card.locator('.profile-evidence.local-modified')).toBeVisible();
   await expect(card.locator('.profile-evidence a')).toHaveCount(0);
 });
@@ -183,11 +182,15 @@ test('market printer catalogue is searchable and Chitu E1 is disclosed as a part
   const search=page.locator('#printerSearch');
   if(!await search.isVisible())await catalog.locator(':scope > summary').click();
   await search.fill('QIDI');
-  await expect(page.locator('#printerGrid .printer')).toHaveCount(3);
+  await expect(page.locator('#printerCatalogSelect option')).toHaveCount(3);
+  await expect(page.locator('#printerGrid .printer')).toHaveCount(1);
   await expect(page.locator('#printerCount')).toContainText('3');
+  await page.locator('#printerCatalogSelect').selectOption('qidi-plus4');
+  await expect(page.locator('#printerGrid .printer')).toContainText('QIDI Plus4');
   await search.fill('');
   await page.locator('#printerManufacturer').selectOption({label:'Bambu Lab'});
-  await expect(page.locator('#printerGrid .printer')).toHaveCount(5);
+  await expect(page.locator('#printerCatalogSelect option')).toHaveCount(5);
+  await expect(page.locator('#printerGrid .printer')).toHaveCount(1);
 });
 
 test('mobile page and Arabic RTL do not overflow horizontally',async({page})=>{
