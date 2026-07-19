@@ -91,11 +91,11 @@ test('currency choice survives a reload',async({page})=>{
 test('shared links cannot overwrite an existing printer measurement or inject markup',async({page})=>{
   await page.locator('#loadExample').click();
   const result=await page.evaluate(()=>{
-    const before=JSON.parse(localStorage.getItem('printwatt-printer-profiles-v4')).find(profile=>profile.id==='kobra-3-max').measurements.ABS;
+    const before=JSON.parse(localStorage.getItem('printwatt-printer-profiles-v5')).find(profile=>profile.id==='kobra-3-max').measurements.ABS;
     const shared=window.PrintWattApp.compactStateForSharing();
     shared.printer.measurement={watts:1,source:'<img src=x onerror=alert(1)>'};
     window.PrintWattApp.applySharedConfiguration(shared);
-    const after=JSON.parse(localStorage.getItem('printwatt-printer-profiles-v4')).find(profile=>profile.id==='kobra-3-max').measurements.ABS;
+    const after=JSON.parse(localStorage.getItem('printwatt-printer-profiles-v5')).find(profile=>profile.id==='kobra-3-max').measurements.ABS;
     return {before,after};
   });
   expect(result.after.watts).toBe(result.before.watts);
@@ -122,7 +122,7 @@ test('printer dialog returns keyboard focus to its trigger',async({page})=>{
 
 test('v3 profile migration refreshes canonical safety data and preserves measurements',async({page})=>{
   await page.evaluate(()=>{
-    localStorage.removeItem('printwatt-printer-profiles-v4');
+    localStorage.removeItem('printwatt-printer-profiles-v5');
     localStorage.setItem('printwatt-printer-profiles-v3',JSON.stringify([{
       id:'u1',name:'Snapmaker U1',volume:[270,270,270],enclosure:true,nozzles:[.4],materials:['PLA','ABS'],defaultPower:175,owned:true,builtIn:true,
       measurements:{PLA:{watts:111,source:'measured',sampleCount:2,totalEnergyKwh:2.22,totalHours:20,method:'wall-meter-job-energy'}}
@@ -134,9 +134,11 @@ test('v3 profile migration refreshes canonical safety data and preserves measure
   await page.locator('#material').selectOption('ABS');
   await expect(card.locator('.compatibility')).toContainText('not listed');
   await expect(card.locator('.owned')).toBeChecked();
-  const migrated=await page.evaluate(()=>JSON.parse(localStorage.getItem('printwatt-printer-profiles-v4')).find(profile=>profile.id==='u1'));
+  const migratedState=await page.evaluate(()=>{const profiles=JSON.parse(localStorage.getItem('printwatt-printer-profiles-v5'));return {profile:profiles.find(item=>item.id==='u1'),count:profiles.length};});
+  const migrated=migratedState.profile;
   expect(migrated.measurements.PLA.watts).toBe(111);
   expect(migrated.measurements.PLA.sampleCount).toBe(2);
+  expect(migratedState.count).toBe(41);
 });
 
 test('Polish analysis results do not leak key English dynamic advice',async({page})=>{
@@ -166,11 +168,26 @@ test('community measurements import locally without replacing measured data',asy
   ]};
   await page.locator('#importMeasurements').setInputFiles({name:'measurements.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(payload))});
   await expect(page.locator('#measurementExchangeStatus')).toContainText('Imported 1');
-  const measurements=await page.evaluate(()=>JSON.parse(localStorage.getItem('printwatt-printer-profiles-v4')).find(profile=>profile.id==='kobra-3-max').measurements);
+  const measurements=await page.evaluate(()=>JSON.parse(localStorage.getItem('printwatt-printer-profiles-v5')).find(profile=>profile.id==='kobra-3-max').measurements);
   expect(measurements.PETG.watts).toBe(222);
   expect(measurements.PETG.source).toBe('community');
   expect(measurements.ABS.source).toBe('measured');
   expect(measurements.ABS.watts).not.toBe(1);
+});
+
+test('market printer catalogue is searchable and Chitu E1 is disclosed as a partner recommendation',async({page})=>{
+  await expect(page.locator('.partner-recommendation')).toContainText('Chitu Systems FilaPartner E1');
+  await expect(page.locator('.partner-recommendation a')).toHaveAttribute('href','https://www.chitusystems.com/products/filament-dryer');
+  await expect(page.locator('.partner-recommendation a')).toHaveAttribute('rel',/sponsored/);
+  const catalog=page.locator('.printer-catalog');
+  const search=page.locator('#printerSearch');
+  if(!await search.isVisible())await catalog.locator(':scope > summary').click();
+  await search.fill('QIDI');
+  await expect(page.locator('#printerGrid .printer')).toHaveCount(3);
+  await expect(page.locator('#printerCount')).toContainText('3');
+  await search.fill('');
+  await page.locator('#printerManufacturer').selectOption({label:'Bambu Lab'});
+  await expect(page.locator('#printerGrid .printer')).toHaveCount(5);
 });
 
 test('mobile page and Arabic RTL do not overflow horizontally',async({page})=>{

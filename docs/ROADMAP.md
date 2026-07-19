@@ -17,6 +17,8 @@
 - Aggregated wall-meter jobs by total energy and duration instead of replacing the latest value.
 - Added visible material-evidence labels and a versioned local measurement exchange format.
 - Added v4 printer-profile migration, atomic PWA release assets, cooperative 3MF cancellation and multi-material detection.
+- Expanded the curated market catalogue to 41 sourced profiles with search, manufacturer filters and v5 migration.
+- Added an explicitly disclosed, contextual Chitu Systems FilaPartner E1 partnership link.
 
 ## Current reliability work
 

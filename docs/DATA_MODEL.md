@@ -35,6 +35,7 @@ Each material also carries an evidence record labelled `starter-heuristic`, with
 ```js
 {
   id: "a1-mini",
+  manufacturer: "Bambu Lab",
   name: "Bambu Lab A1 mini",
   volume: [180, 180, 180],
   enclosure: false,
@@ -67,7 +68,7 @@ Sources currently rank:
 
 Wall-meter jobs are aggregated as `totalEnergyKwh / totalHours`; they are not averaged as independent watt values. Manual average-power entries start a new measurement series because their underlying energy and duration are unknown.
 
-Printer profiles are stored under the v4 key. The v3/v2 migration preserves custom/user-modified records and local measurements while refreshing canonical safety and compatibility fields for unchanged built-in profiles.
+Printer profiles are stored under the v5 key. The v4/v3/v2 migration preserves custom/user-modified records, ownership and local measurements while refreshing canonical safety and compatibility fields for unchanged built-in profiles. New built-in profiles are appended as unowned, so catalogue growth never marks equipment as belonging to the user.
 
 ## Measurement exchange v1
 

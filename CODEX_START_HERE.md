@@ -27,14 +27,15 @@ It has two complementary surfaces:
 
 ## State at handoff
 
-- Product version: **v0.9.1-beta.3**
+- Product version: **v0.9.1-beta.4**
 - Runtime: vanilla HTML/CSS/JavaScript
 - Backend: none
 - Build step: none
 - Hosting target: GitHub Pages
 - Local file parsing: `.gcode` and `.3mf`
 - Languages: 15 interface languages, Arabic RTL included
-- Validation: 30 advisor scenarios plus 16 Playwright end-to-end flows
+- Printer catalogue: 41 built-in profiles across 10 manufacturers, plus custom local profiles
+- Validation: 30 advisor scenarios plus 17 Playwright end-to-end flows
 - PWA/offline: implemented
 - Sharing/export: implemented
 - Public deployment: **active at https://alphastudiode.github.io/PrintWatt/**

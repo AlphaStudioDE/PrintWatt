@@ -3,8 +3,8 @@ const tr = (source, vars={}) => window.PrintWattI18n ? window.PrintWattI18n.t(so
 const fmt = n => Number(n).toFixed(2);
 const escHtml = value => String(value).replace(/[&<>"\']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","\'":"&#039;"}[c]));
 const clamp = (n,min,max) => Math.min(max,Math.max(min,n));
-const STORAGE_KEY = "printwatt-printer-profiles-v4";
-const LEGACY_STORAGE_KEYS = ["printwatt-printer-profiles-v3","printwatt-printer-profiles-v2"];
+const STORAGE_KEY = "printwatt-printer-profiles-v5";
+const LEGACY_STORAGE_KEYS = ["printwatt-printer-profiles-v4","printwatt-printer-profiles-v3","printwatt-printer-profiles-v2"];
 const ADVISOR_PREF_KEY = "printwatt-advisor-preferences-v1";
 const HISTORY_KEY = "printwatt-applied-plans-v2";
 const LEGACY_HISTORY_KEY = "printwatt-applied-plans-v1";
@@ -15,6 +15,8 @@ const MATERIAL_POWER_FACTOR = {PLA:.72,PVB:.75,PETG:.84,TPU:.82,ABS:1,ASA:1.03,"
 const materialSelect = $("material");
 const printerGrid = $("printerGrid");
 const selectedPrinter = $("selectedPrinter");
+const printerSearch = $("printerSearch");
+const printerManufacturer = $("printerManufacturer");
 let profiles = loadProfiles();
 let lastAudit = null;
 let advisorPreferences=loadAdvisorPreferences();
@@ -68,6 +70,7 @@ function normalizeProfile(p){
   const n={...p};
   n.id=String(p.id||`local-${Date.now()}`).slice(0,100);
   n.name=String(p.name||"Local printer").replace(/[<>]/g,"").slice(0,80);
+  n.manufacturer=String(p.manufacturer||"Custom").replace(/[<>]/g,"").slice(0,50);
   n.volume=(Array.isArray(p.volume)?p.volume:[200,200,200]).slice(0,3).map(v=>clamp(Number(v)||200,1,2000));
   while(n.volume.length<3)n.volume.push(200);
   n.size=p.size||sizeClass(n.volume);
@@ -93,6 +96,8 @@ function loadProfiles(){
         return normalizeProfile({...clone(canonical),owned:profile.owned===true,measurements:profile.measurements||starterMeasurements(canonical),userModified:false});
       });
       if(legacyEntry&&legacyEntry.key.endsWith("v2")&&normalized.every(p=>p.builtIn&&p.owned))normalized.forEach(p=>p.owned=false);
+      const known=new Set(normalized.map(profile=>profile.id));
+      DEFAULT_PRINTERS.filter(profile=>!known.has(profile.id)).forEach(profile=>normalized.push(normalizeProfile({...clone(profile),builtIn:true,owned:false,measurements:starterMeasurements(profile)})));
       try{localStorage.setItem(STORAGE_KEY,JSON.stringify(normalized));}catch(e){}return normalized;
     }
   }catch(e){}
@@ -157,7 +162,14 @@ function profileCard(profile){
 }
 function renderProfiles(){
   const previous=selectedPrinter.value;
-  printerGrid.innerHTML=profiles.map(profileCard).join("");
+  const previousManufacturer=printerManufacturer.value;
+  const manufacturers=[...new Set(profiles.map(profile=>profile.manufacturer||"Custom"))].sort((a,b)=>a.localeCompare(b));
+  printerManufacturer.innerHTML=`<option value="">${escHtml(tr("All manufacturers"))}</option>${manufacturers.map(name=>`<option value="${escHtml(name)}">${escHtml(name)}</option>`).join("")}`;
+  if(manufacturers.includes(previousManufacturer))printerManufacturer.value=previousManufacturer;
+  const query=printerSearch.value.trim().toLocaleLowerCase(),manufacturer=printerManufacturer.value;
+  const visible=profiles.filter(profile=>(!manufacturer||profile.manufacturer===manufacturer)&&(!query||`${profile.manufacturer} ${profile.name}`.toLocaleLowerCase().includes(query)));
+  printerGrid.innerHTML=visible.length?visible.map(profileCard).join(""):`<p class="empty-state">${escHtml(tr("No printers match this search."))}</p>`;
+  $("printerCount").textContent=tr("Showing {visible} of {total} printer profiles.",{visible:visible.length,total:profiles.length});
   selectedPrinter.innerHTML=ownedProfiles().map(p=>`<option value="${escHtml(p.id)}">${escHtml(p.name)}</option>`).join("");
   if([...selectedPrinter.options].some(o=>o.value===previous))selectedPrinter.value=previous;
   else if([...selectedPrinter.options].some(o=>o.value==="kobra-3-max"))selectedPrinter.value="kobra-3-max";
@@ -199,6 +211,8 @@ printerGrid.addEventListener("change",e=>{
 printerGrid.addEventListener("click",e=>{if(e.target.classList.contains("edit-profile"))openProfileDialog(e.target.closest(".printer").dataset.id);});
 selectedPrinter.addEventListener("change",syncPower);
 materialSelect.addEventListener("change",()=>{renderProfiles();syncTemperatureDefaults();syncMaterialEvidence();});
+printerSearch.addEventListener("input",renderProfiles);
+printerManufacturer.addEventListener("change",renderProfiles);
 
 function syncMaterialEvidence(){
   const material=MATERIALS.find(item=>item.id===materialSelect.value),host=$("materialEvidence");if(!material||!host)return;
@@ -410,7 +424,7 @@ $("auditForm").addEventListener("submit",e=>{
   const s=getState();if(!s.printer){status.textContent=tr("Select at least one printer you own.");$("printerOnboarding").scrollIntoView({behavior:"smooth",block:"center"});return;}
   if(!Object.values(s).filter(v=>typeof v==="number").every(Number.isFinite)){status.textContent=tr("All numeric values must be finite numbers.");return;}
   const plans=buildPlans(s).map(p=>estimatePlan(s,p));const result=analyze(s,plans);
-  lastAudit={version:"0.9.1-beta.3",createdAt:new Date().toISOString(),state:s,plans,result};
+  lastAudit={version:"0.9.1-beta.4",createdAt:new Date().toISOString(),state:s,plans,result};
   renderPlans(plans,s);$("rules").innerHTML=result.rules.map(recHtml).join("");$("suggestions").innerHTML=result.ideas.map(recHtml).join("");
   $("keepList").innerHTML=`<ul>${result.keep.map(x=>`<li>${escHtml(tr(x))}</li>`).join("")}</ul>`;renderDismissedSummary();$("results").classList.remove("hidden");
   window.dispatchEvent(new CustomEvent("printwatt:audit",{detail:lastAudit}));

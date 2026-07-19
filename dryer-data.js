@@ -21,11 +21,12 @@
       spoolsPerChamber: 2,
       wattsPerChamber: 120,
       source: "manufacturer",
+      featured: true,
       temperature: [0, 70],
       evidence: {
         reviewed: DRYER_DATA_VERSION,
         note: "Manufacturer rating: two independent 120 W PTC heaters; up to four spools total. Actual cycling power can be lower and should be measured for confirmed results.",
-        url: "https://support.chitusystems.com/en-US/docs/e1/latest/description"
+        url: "https://www.chitusystems.com/products/filament-dryer"
       }
     }
   ];

@@ -20,7 +20,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/printwatt.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/printwatt-180.png">
-  <link rel="stylesheet" href="styles.css?v=0.9.1-beta.3">
+  <link rel="stylesheet" href="styles.css?v=0.9.1-beta.4">
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to main content</a>
@@ -184,6 +184,12 @@
             <select id="dryerProfile"></select>
           </label>
           <p id="dryerEvidence" class="profile-evidence dryer-evidence"></p>
+          <aside class="partner-recommendation" aria-label="Partner recommendation">
+            <div><span class="source-badge source-manufacturer">Partner recommendation</span><strong>Chitu Systems FilaPartner E1</strong></div>
+            <p>Two independently controlled 120 W chambers can dry up to four spools while letting you power only the chamber the job needs.</p>
+            <a href="https://www.chitusystems.com/products/filament-dryer" target="_blank" rel="sponsored noopener">See the official E1 dryer</a>
+            <small>Partner mention. Choose hardware for your real workflow; PrintWatt does not receive purchase or project data.</small>
+          </aside>
           <div class="two">
             <label>Drying time (h)<input id="dryerHours" type="number" min="0" step="any" required value="0"></label>
             <label>Power per chamber (W)<input id="dryerPower" type="number" min="0" step="any" required value="95"></label>
@@ -215,6 +221,11 @@
           <div id="printerOnboarding" class="onboarding-note" role="status"></div>
           <details class="printer-catalog">
             <summary>Choose printers you own</summary>
+            <div class="printer-catalog-tools">
+              <label>Search printer<input id="printerSearch" type="search" placeholder="Model or manufacturer" autocomplete="off"></label>
+              <label>Manufacturer<select id="printerManufacturer"><option value="">All manufacturers</option></select></label>
+              <p id="printerCount" class="help" role="status" aria-live="polite"></p>
+            </div>
             <div id="printerGrid" class="printer-grid"></div>
           </details>
           <div class="two selection-row">
@@ -417,16 +428,16 @@
   </form>
 </dialog>
 
-<script src="i18n.js?v=0.9.1-beta.3"></script>
-<script src="data.js?v=0.9.1-beta.3"></script>
-<script src="dryer-data.js?v=0.9.1-beta.3"></script>
-<script src="measurement-exchange.js?v=0.9.1-beta.3"></script>
-<script src="advisor-core.js?v=0.9.1-beta.3"></script>
-<script src="app.js?v=0.9.1-beta.3"></script>
-<script src="gcode-import.js?v=0.9.1-beta.3"></script>
-<script src="3mf-import.js?v=0.9.1-beta.3"></script>
-<script src="share-codec.js?v=0.9.1-beta.3"></script>
-<script src="share-export.js?v=0.9.1-beta.3"></script>
-<script src="pwa.js?v=0.9.1-beta.3"></script>
+<script src="i18n.js?v=0.9.1-beta.4"></script>
+<script src="data.js?v=0.9.1-beta.4"></script>
+<script src="dryer-data.js?v=0.9.1-beta.4"></script>
+<script src="measurement-exchange.js?v=0.9.1-beta.4"></script>
+<script src="advisor-core.js?v=0.9.1-beta.4"></script>
+<script src="app.js?v=0.9.1-beta.4"></script>
+<script src="gcode-import.js?v=0.9.1-beta.4"></script>
+<script src="3mf-import.js?v=0.9.1-beta.4"></script>
+<script src="share-codec.js?v=0.9.1-beta.4"></script>
+<script src="share-export.js?v=0.9.1-beta.4"></script>
+<script src="pwa.js?v=0.9.1-beta.4"></script>
 </body>
 </html>

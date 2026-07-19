@@ -7,5 +7,6 @@ assert.equal(e1.chambers,2);
 assert.equal(e1.spoolsPerChamber,2);
 assert.equal(e1.wattsPerChamber,120);
 assert.equal(e1.source,"manufacturer");
-assert(/^https:\/\/support\.chitusystems\.com\//.test(e1.evidence.url));
+assert.equal(e1.featured,true);
+assert.equal(e1.evidence.url,"https://www.chitusystems.com/products/filament-dryer");
 console.log("dryer profile data: ok");

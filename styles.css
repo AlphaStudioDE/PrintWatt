@@ -256,7 +256,10 @@ html[dir="rtl"] .toc .sub{padding-left:.45rem;padding-right:1rem}
 .import-progress-row{display:flex;align-items:center;gap:.7rem}.import-progress-row .gcode-progress{flex:1}.local-modified{color:var(--warn)}
 .profile-card-details{margin-top:.55rem;border-top:1px solid color-mix(in srgb,var(--border) 75%,transparent);padding-top:.25rem}.profile-card-details>summary{cursor:pointer;padding:.45rem 0;color:var(--muted);font-size:.78rem;font-weight:800}.profile-card-details[open]>summary{color:var(--text);margin-bottom:.55rem}
 .file-button{position:relative}.file-button:focus-within{outline:3px solid var(--accent);outline-offset:3px}
+.printer-catalog-tools{display:grid;grid-template-columns:minmax(220px,1fr) minmax(180px,.55fr) auto;gap:.7rem;align-items:end;margin:.25rem 0 1rem}.printer-catalog-tools .help{margin:0 0 .75rem;white-space:nowrap}.printer-grid>.empty-state{grid-column:1/-1}
+.partner-recommendation{display:grid;gap:.45rem;margin:.65rem 0 1rem;padding:.85rem 1rem;border:1px solid color-mix(in srgb,var(--accent) 24%,var(--border));border-radius:13px;background:linear-gradient(135deg,color-mix(in srgb,var(--accentSoft) 45%,var(--panel)),var(--panel))}.partner-recommendation>div{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap}.partner-recommendation strong{font-size:.92rem}.partner-recommendation p,.partner-recommendation small{margin:0;color:var(--muted);line-height:1.5}.partner-recommendation a{width:max-content;font-weight:800}.partner-recommendation small{font-size:.72rem}
 @media(max-width:700px){.history-metrics{grid-template-columns:1fr 1fr}.history-list article{align-items:flex-start;flex-direction:column}.actual-result-wrap{width:100%;align-items:stretch}.actual-result{text-align:start}.profile-evidence{font-size:.78rem}}
+@media(max-width:700px){.printer-catalog-tools{grid-template-columns:1fr}.printer-catalog-tools .help{margin:0;white-space:normal}}
 
 /* PrintWatt v0.9.1 — restrained motion system */
 .button:active,.mini-button:active,.icon-button:active{transform:translateY(1px) scale(.985)}

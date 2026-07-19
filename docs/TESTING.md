@@ -10,13 +10,14 @@ This runs:
 
 - parser tests;
 - guide/i18n tests;
+- printer-catalogue integrity and source checks;
 - 30 Advisor scenarios;
 - dismissal/next-best recalculation;
 - share codec tests;
 - JavaScript syntax checks;
 - static project integrity checks.
 
-Install and run the 16 browser integration tests separately:
+Install and run the 17 browser integration tests separately:
 
 ```bash
 pnpm install

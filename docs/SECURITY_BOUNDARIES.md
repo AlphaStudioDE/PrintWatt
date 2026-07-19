@@ -34,7 +34,9 @@ Shared printer data requires confirmation before a new local profile is created 
 
 ## Local storage
 
-Printer storage uses a versioned v4 key with backward-compatible v3/v2 loading and bounded normalization. Migration refreshes canonical fields of unchanged built-in profiles but preserves ownership and measurements; user-modified and custom profiles remain intact. Applied-plan history uses its own versioned key.
+Printer storage uses a versioned v5 key with backward-compatible v4/v3/v2 loading and bounded normalization. Migration refreshes canonical fields of unchanged built-in profiles, appends new catalogue records as unowned, and preserves ownership and measurements; user-modified and custom profiles remain intact. Applied-plan history uses its own versioned key.
+
+Partner links are explicitly labelled and use `rel="sponsored noopener"`. Partnership status does not affect hard rules, confidence labels, calculations or local privacy boundaries.
 
 ## Measurement exchange
 
