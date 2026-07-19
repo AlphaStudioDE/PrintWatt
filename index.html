@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="PrintWatt helps 3D-printing users reduce energy, print time and material waste.">
-  <title>PrintWatt Advisor v0.9 beta</title>
+  <title>PrintWatt Advisor v0.9.1 beta</title>
   <meta name="theme-color" content="#087e58">
   <meta name="color-scheme" content="light dark">
   <meta property="og:type" content="website">
@@ -45,7 +45,7 @@
 <main id="mainContent">
   <section class="hero">
     <div>
-      <p class="eyebrow">VERSION 0.9 BETA · RULE-TESTED ADVISOR · EXPLAINABLE · USER-CONTROLLED</p>
+      <p class="eyebrow">VERSION 0.9.1 BETA · MEASURED RESULTS · EXPLAINABLE · USER-CONTROLLED</p>
       <h1>Show us your print. We’ll look for a better plan.</h1>
       <p class="lead">Describe the part, material, printers and slicer settings. PrintWatt checks hard suitability rules, builds alternative print plans and ranks additional ways to save energy, time and filament.</p>
       <div class="actions">
@@ -178,6 +178,10 @@
           <label>Planned material
             <select id="material"></select>
           </label>
+          <label>Filament dryer
+            <select id="dryerProfile"></select>
+          </label>
+          <p id="dryerEvidence" class="profile-evidence dryer-evidence"></p>
           <div class="two">
             <label>Drying time (h)<input id="dryerHours" type="number" min="0" step="any" required value="0"></label>
             <label>Power per chamber (W)<input id="dryerPower" type="number" min="0" step="any" required value="95"></label>
@@ -249,6 +253,16 @@
             <label>Print time (h)<input id="printHours" type="number" min="0.01" step="any" required value="9.7"></label>
             <label>Filament used (g)<input id="filamentUsed" type="number" min="0" step="any" required value="180"></label>
           </div>
+          <details class="measurement-helper">
+            <summary>Calculate average power from an energy meter</summary>
+            <p class="help">Enter the energy used by this print and its measured duration. PrintWatt will calculate average wall power without uploading anything.</p>
+            <div class="two">
+              <label>Meter energy (kWh)<input id="meterEnergy" type="number" min="0.001" step="any" placeholder="e.g. 1.42"></label>
+              <label>Meter duration (h)<input id="meterHours" type="number" min="0.01" step="any" placeholder="e.g. 9.7"></label>
+            </div>
+            <button class="button" type="button" id="calculatePower">Calculate and use measured power</button>
+            <p id="meterStatus" class="help" role="status" aria-live="polite"></p>
+          </details>
           <div class="two">
             <label>Average printer power (W)<input id="avgPower" type="number" min="1" step="any" required value="180"></label>
             <label>Power data source
@@ -324,7 +338,7 @@
     </section>
 
     <section id="savingsHistory" class="section history-section">
-      <div class="section-head compact"><p class="eyebrow">LOCAL IMPACT</p><h2>Your applied savings</h2><p>Mark a plan as applied after you choose it. The history stays only in this browser and can be exported.</p></div>
+      <div class="section-head compact"><p class="eyebrow">LOCAL IMPACT</p><h2>Plan versus real result</h2><p>Mark a plan as applied, then add the meter and slicer result after printing. Projected savings and measured outcomes are always kept separate.</p></div>
       <div id="historyMetrics" class="history-metrics"></div>
       <div class="history-actions"><button id="exportHistory" class="button" type="button">Export history</button><button id="clearHistory" class="button danger-text" type="button">Clear history</button></div>
       <div id="historyList" class="history-list"></div>
@@ -345,7 +359,7 @@
 </main>
 
 <footer>
-  <strong>PrintWatt v0.9 beta</strong>
+  <strong>PrintWatt v0.9.1 beta</strong>
   <span>Open 3D-printing energy advisor and guide.</span>
 </footer>
 
@@ -376,8 +390,31 @@
   </form>
 </dialog>
 
+<dialog id="actualResultDialog" class="profile-dialog actual-dialog">
+  <form method="dialog" id="actualResultForm">
+    <input type="hidden" id="actualEntryId">
+    <div class="dialog-head">
+      <div><p class="eyebrow">MEASURED RESULT</p><h2>Add the real print result</h2></div>
+      <button class="icon-button close-actual-dialog" type="button" aria-label="Close">×</button>
+    </div>
+    <p id="actualPlanSummary" class="help"></p>
+    <div class="dialog-grid">
+      <label>Printer energy (kWh)<input id="actualPrintEnergy" type="number" min="0" step="any" required></label>
+      <label>Dryer energy (kWh)<input id="actualDryEnergy" type="number" min="0" step="any" required value="0"></label>
+      <label>Actual print time (h)<input id="actualHours" type="number" min="0.01" step="any" required></label>
+      <label>Actual filament used (g)<input id="actualGrams" type="number" min="0" step="any" required></label>
+      <label class="wide-field">Print outcome
+        <select id="actualOutcome"><option value="success">Successful</option><option value="partial">Usable with defects</option><option value="failed">Failed print</option></select>
+      </label>
+    </div>
+    <p class="warning compact-warning">Use readings from the wall meter when possible. A failed print is recorded honestly and never counted as a saving.</p>
+    <div class="dialog-actions"><button class="button primary" type="submit">Save measured result</button><button class="button close-actual-dialog" type="button">Cancel</button></div>
+  </form>
+</dialog>
+
 <script src="i18n.js"></script>
 <script src="data.js"></script>
+<script src="dryer-data.js"></script>
 <script src="advisor-core.js"></script>
 <script src="app.js"></script>
 <script src="gcode-import.js"></script>

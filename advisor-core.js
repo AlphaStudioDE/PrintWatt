@@ -38,7 +38,7 @@
     const candidates=s.printers.filter(p=>printerCompatible(p,material,s));
     return candidates.sort((a,b)=>{const pa=powerData(a,material,s).watts,pb=powerData(b,material,s).watts;return (pa+(a.size||1)*4)-(pb+(b.size||1)*4);})[0]||s.printer;
   }
-  function normalizedChambers(s){if(s.spools<=0||s.dryerHours<=0)return 0;return clamp(Number(s.chambers)||0,0,2);}
+  function normalizedChambers(s){if(s.spools<=0||s.dryerHours<=0)return 0;return clamp(Number(s.chambers)||0,0,Number(s.dryerMaxChambers)||2);}
   function basePlan(s){return {key:"current",label:"Current plan",description:"Exactly as entered",material:s.material,printer:s.printer,nozzle:s.nozzle,layer:s.layer,walls:Number(s.walls)||3,brim:!!s.brim,infill:s.infill,adaptive:s.adaptive,supportFraction:s.supports?1:0,raft:s.raft,dryerHours:s.spools>0?s.dryerHours:0,chambers:normalizedChambers(s),confidence:s.powerSource};}
   const conservativeLayer=s=>Number((s.fine?Math.min(s.nozzle*.45,.2):Math.min(s.nozzle*.6,.28)).toFixed(2));
   const maximumLayer=(s,nozzle)=>Number((s.fine?Math.min(nozzle*.5,.24):Math.min(nozzle*.7,.32)).toFixed(2));
@@ -46,7 +46,7 @@
   function maxInfill(s){if(s.strength)return s.infill;if(["decorative","prototype","lamp"].includes(s.part))return Math.min(s.infill,8);return Math.min(s.infill,15);}
   function safeWalls(s){const walls=Number(s.walls)||3;return s.strength?walls:Math.min(walls,3);}
   function maxWalls(s){const walls=Number(s.walls)||3;return s.strength?walls:Math.min(walls,2);}
-  function suggestedChambers(s){if(s.spools<=0||s.dryerHours<=0)return 0;return Math.min(2,Math.max(1,s.spools));}
+  function suggestedChambers(s){if(s.spools<=0||s.dryerHours<=0)return 0;return Math.min(Number(s.dryerMaxChambers)||2,Math.max(1,Math.ceil(s.spools/(Number(s.dryerSpoolsPerChamber)||1))));}
   function buildPlans(s,options={}){
     const materials=options.materials||global.MATERIALS||[];const current=basePlan(s);let bestM=bestMaterial(s,materials);
     if(isBlocked(options,"material"))bestM=s.material;
@@ -128,7 +128,7 @@
     if(s.bedTemp>s.material.bed[1])R(rules,"bed-temperature-high","The bed temperature is above the starter range",`The entered ${s.bedTemp}°C is above the ${s.material.bed[0]}–${s.material.bed[1]}°C starter range. Confirm the plate and filament profile.`,"High confidence",["temperature","adhesion"],{risk:risks["bed-temperature"]});
     if(s.material.bed[0]>0&&s.bedTemp<s.material.bed[0])R(rules,"bed-temperature-low","The bed temperature is below the starter range",`The entered ${s.bedTemp}°C is below the ${s.material.bed[0]}–${s.material.bed[1]}°C starter range. Verify first-layer adhesion.`,"High confidence",["temperature","adhesion"],{risk:risks["bed-temperature"]});
     if(s.dryerHours>0&&s.spools===0)R(rules,"dryer-empty","Turn off empty drying","Drying time was entered with zero spools. Empty chambers add energy without drying benefit.","High confidence",["dryer","free"],{dismissible:false});
-    if(s.dryerHours>0&&s.spools>s.chambers)R(rules,"dryer-capacity","Verify dryer capacity","There are more spools than active chambers. Confirm the dryer's rated spool capacity and airflow before starting.","Hard rule",["dryer","manufacturer data"]);
+    if(s.dryerHours>0&&s.spools>s.chambers*(Number(s.dryerSpoolsPerChamber)||1))R(rules,"dryer-capacity","Verify dryer capacity","There are more spools than the active chambers are rated to hold. Confirm the dryer's rated spool capacity and airflow before starting.","Hard rule",["dryer","manufacturer data"]);
 
     const safeDiff=diffList(current,safe);
     if(safe.material.id!==current.material.id)R(rules,"material",`Use ${safe.material.name} instead of ${current.material.name}`,"The part is indoor, non-structural and has no special heat, UV, flexibility, chemical or flame requirement.","High confidence",["material","less heat"],{why:`The selected use is ${s.part}, heat exposure is ${s.heat}, and no special functional requirement blocks the lower-demand material.`});

@@ -1,4 +1,4 @@
-# Translation coverage — v0.9 beta
+# Translation coverage — v0.9.1 beta
 
 | Language | Core interface | Advisor plan labels | Guide categories | Preflight titles/summaries | Preflight detailed steps | Older long-form tips |
 |---|---|---|---|---|---|---|

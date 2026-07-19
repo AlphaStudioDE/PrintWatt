@@ -115,4 +115,18 @@ Recommendation keys are durable behavior identifiers. Changing a key affects dis
 
 ## Applied-plan history
 
-An applied entry stores the date, selected plan/printer/material, baseline and applied energy estimates, and derived energy/time/material savings. It remains local and is capped at 250 entries. Export uses versioned JSON.
+An applied entry stores the date, selected plan/printer/material, baseline and applied estimates, and projected energy/time/material savings. An optional `actual` record stores wall-meter printer energy, dryer energy, time, material and outcome. Projected savings are never relabelled as measured savings. History remains local, is capped at 250 entries, and exports as versioned JSON.
+
+## Dryer profile
+
+```js
+{
+  id, name,
+  chambers, spoolsPerChamber,
+  wattsPerChamber,
+  source,
+  evidence: { reviewed, note, url }
+}
+```
+
+`wattsPerChamber` is a rated or editable input. Actual energy can differ when a thermostatic heater cycles.

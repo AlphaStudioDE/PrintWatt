@@ -1,4 +1,4 @@
-# PrintWatt v0.9 beta
+# PrintWatt v0.9.1 beta
 
 PrintWatt is a static, privacy-friendly, multilingual 3D-printing energy advisor and searchable energy-saving guide. It runs on GitHub Pages without a backend, user account, tracker, or upload service.
 
@@ -39,6 +39,9 @@ pnpm test:e2e
 - dismissible optional optimisations with next-best recalculation;
 - editable local printer profiles;
 - material-specific power measurements and source labels;
+- wall-meter energy-to-average-power calculation with local measurement provenance;
+- sourced dryer profiles, starting with Chitu Systems FilaPartner E1;
+- projected-versus-measured plan history with print outcomes and plan accuracy;
 - local text G-code import;
 - local 3MF import;
 - searchable 49-tip guide;

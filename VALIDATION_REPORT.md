@@ -1,4 +1,4 @@
-# PrintWatt v0.9.0-beta.1 Validation Report
+# PrintWatt v0.9.1-beta.1 Validation Report
 
 ## Result
 
@@ -13,7 +13,7 @@
 - Service-worker cache resource checks: passed
 - Chromium interaction smoke tests: passed
 - Complete Polish guide and dynamic interface translation checks: passed
-- Playwright end-to-end tests: **7/7 passed**
+- Playwright end-to-end tests: **8/8 passed**
 - 3MF resource-limit and import-metadata escaping tests: passed
 
 The Chromium checks covered:

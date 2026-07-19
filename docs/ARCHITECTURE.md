@@ -95,6 +95,7 @@ Local browser storage currently holds:
 - dismissed recommendation keys/reasons;
 - possibly PWA cache state through the browser.
 - applied-plan history and cumulative local savings.
+- dryer selection and plan-versus-measured result history.
 
 Printer profiles use the normalized `printwatt-printer-profiles-v3` schema with backward-compatible v2 loading. Other persisted features use independent versioned keys.
 

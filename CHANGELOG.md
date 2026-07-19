@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.9.1-beta.1 — 2026-07-19
+
+- Added dryer profiles with an official-source Chitu Systems FilaPartner E1 record: two independent 120 W heaters and two spools per chamber.
+- Added an in-browser wall-meter calculator that derives average printer power from measured kWh and duration and stores measurement provenance/sample count.
+- Upgraded local applied-plan history to a versioned projected-versus-actual model with real printer/dryer energy, time, material and outcome.
+- Added plan accuracy and measured-result counters without presenting projected savings as confirmed savings.
+- Preserved migration from v1 history and v3 printer profiles.
+
 ## v0.9.0-beta.1
 
 - Fixed full G-code and 3MF apply-and-analyze flows for decimal slicer values

@@ -44,7 +44,8 @@ Outputs:
 - next-best recalculation;
 - report export and shareable configuration.
 - explicit currency context;
-- local history of plans the user marks as applied, with exportable cumulative savings.
+- local history of applied plans with projected savings kept separate from real meter/slicer results;
+- sourced dryer profiles with rated chamber capacity and editable power.
 
 ### Guide
 

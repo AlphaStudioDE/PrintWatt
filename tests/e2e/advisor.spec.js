@@ -50,6 +50,28 @@ test('applied plan history records local impact',async({page})=>{
   await page.locator('.variant-safe .apply-plan').click();
   await expect(page.locator('#historyMetrics')).toContainText('1');
   await expect(page.locator('#historyList article')).toHaveCount(1);
+  await page.locator('.add-actual-result').click();
+  await page.locator('#actualPrintEnergy').fill('1.25');
+  await page.locator('#actualDryEnergy').fill('0.30');
+  await page.locator('#actualHours').fill('8.5');
+  await page.locator('#actualGrams').fill('150');
+  await page.locator('#actualResultForm button[type=submit]').click();
+  await expect(page.locator('#historyMetrics')).toContainText('Measured results');
+  await expect(page.locator('#historyList .actual-result')).toContainText('1.55 kWh');
+});
+
+test('Chitu E1 profile and wall-meter helper use sourced measured values',async({page})=>{
+  await page.locator('#dryerProfile').selectOption('chitu-e1');
+  await expect(page.locator('#dryerPower')).toHaveValue('120');
+  await expect(page.locator('#dryerEvidence')).toContainText('two independent 120 W');
+  await page.locator('#loadExample').click();
+  await page.locator('.measurement-helper summary').click();
+  await page.locator('#meterEnergy').fill('1.2');
+  await page.locator('#meterHours').fill('8');
+  await page.locator('#calculatePower').click();
+  await expect(page.locator('#avgPower')).toHaveValue('150.0');
+  await expect(page.locator('#powerSource')).toHaveValue('measured');
+  await expect(page.locator('#meterStatus')).toContainText('measurement #1');
 });
 
 test('mobile page and Arabic RTL do not overflow horizontally',async({page})=>{
@@ -66,7 +88,7 @@ test('cached advisor remains available offline',async({page,context})=>{
   if(!await page.evaluate(()=>!!navigator.serviceWorker.controller))await page.reload();
   await context.setOffline(true);
   await page.reload();
-  await expect(page).toHaveTitle(/PrintWatt Advisor v0\.9 beta/);
+  await expect(page).toHaveTitle(/PrintWatt Advisor v0\.9\.1 beta/);
   await expect(page.locator('#connectionStatus')).toContainText(/Offline|Pamięć offline/);
   await context.setOffline(false);
 });

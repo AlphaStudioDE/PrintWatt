@@ -16,7 +16,7 @@
   function reportText(a){
     if(!a)return "";
     const estimate=(p,value,unit,digits=2)=>{if(p.key==="current")return `${value.toFixed(digits)} ${unit}`;const margin=p.key==="maximum"?.2:.15;return `${(value*(1-margin)).toFixed(digits)}–${(value*(1+margin)).toFixed(digits)} ${unit}`;};
-    const lines=[tr("PrintWatt v0.9 beta — 3D Printing Energy Audit"),`${tr("Created:")} ${a.createdAt}`,""];
+    const lines=[tr("PrintWatt v0.9.1 beta — 3D Printing Energy Audit"),`${tr("Created:")} ${a.createdAt}`,""];
     a.plans.forEach(p=>{
       lines.push(`${tr(p.label)}: ${p.material.name} · ${p.printer.name}`);
       lines.push(`  ${tr("Energy")}: ${estimate(p,p.total,"kWh")}`);

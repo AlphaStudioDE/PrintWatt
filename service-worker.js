@@ -1,6 +1,6 @@
-const CACHE="printwatt-v0.9.0-beta.1";
+const CACHE="printwatt-v0.9.1-beta.1";
 const CORE=[
-  "./","./index.html","./guide.html","./methodology.html","./validation.html","./offline.html","./styles.css","./i18n.js","./data.js","./advisor-core.js","./app.js",
+  "./","./index.html","./guide.html","./methodology.html","./validation.html","./offline.html","./styles.css","./i18n.js","./data.js","./dryer-data.js","./advisor-core.js","./app.js",
   "./validation-scenarios.js","./validation.js","./gcode-import.js","./3mf-import.js","./guide-data.js","./guide-i18n.js","./guide.js","./share-codec.js","./share-export.js","./pwa.js",
   "./manifest.webmanifest","./icons/printwatt.svg","./icons/printwatt-192.png","./icons/printwatt-512.png","./icons/printwatt-180.png","./icons/printwatt-social.png"
 ];

@@ -7,6 +7,12 @@
 - Added owned-printer onboarding, currency, local applied-plan history and savings export.
 - Added Playwright end-to-end coverage, PWA update controls and a large social-preview card.
 
+## Completed in v0.9.1 beta
+
+- Added an official-source Chitu Systems FilaPartner E1 dryer profile with chamber capacity and per-heater rating.
+- Added a wall-meter helper that derives and stores average printer power from measured job energy.
+- Reworked applied-plan history to keep projected savings separate from real meter/slicer results and show plan accuracy.
+
 ## P0 — repository health before public release
 
 - Run all tests in Codex and reconcile any stale docs.

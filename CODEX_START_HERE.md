@@ -1,4 +1,4 @@
-# Codex Start Here — PrintWatt v0.9 beta
+# Codex Start Here — PrintWatt v0.9.1 beta
 
 This folder is the complete handoff of PrintWatt from the original ChatGPT development thread to Codex.
 
@@ -27,7 +27,7 @@ It has two complementary surfaces:
 
 ## State at handoff
 
-- Product version: **v0.9.0-beta.1**
+- Product version: **v0.9.1-beta.1**
 - Runtime: vanilla HTML/CSS/JavaScript
 - Backend: none
 - Build step: none

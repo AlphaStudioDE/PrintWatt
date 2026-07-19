@@ -63,4 +63,4 @@ Verify:
 
 ## Browser coverage
 
-Committed Playwright tests cover fresh-user printer selection, both complete import-to-analysis paths, untrusted import metadata, local applied-plan history and mobile Arabic RTL overflow. PWA update/offline behavior still receives a manual smoke test because it depends on service-worker lifecycle timing.
+Committed Playwright tests cover fresh-user printer selection, both complete import-to-analysis paths, untrusted import metadata, dryer/measurement workflows, projected-versus-actual history, mobile Arabic RTL overflow and cached offline use.

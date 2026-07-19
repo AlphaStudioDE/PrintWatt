@@ -11,4 +11,9 @@ assert(plans[3].grams<plans[0].grams,'wall/brim changes should affect material e
 assert.equal(plans[1].chambers,1,'one spool should not heat two independent chambers');
 const empty=state({spools:0,chambers:2}),emptyPlans=core.buildPlans(empty,{materials:[empty.material]}).map(p=>core.estimatePlan(empty,p));
 assert(emptyPlans.every(p=>p.chambers===0&&p.dryEnergy===0),'zero spools must produce zero dryer energy');
-console.log('advisor v0.9 behavior: ok');
+const e1=state({spools:2,chambers:2,dryerSpoolsPerChamber:2,dryerMaxChambers:2,dryerPower:120}),e1Plans=core.buildPlans(e1,{materials:[e1.material]}).map(p=>core.estimatePlan(e1,p));
+assert.equal(e1Plans[1].chambers,1,'two spools fit one rated E1 chamber');
+assert.equal(e1Plans[1].dryEnergy,.48,'one 120 W E1 chamber for four hours should use rated 0.48 kWh');
+const overloaded=state({spools:3,chambers:1,dryerSpoolsPerChamber:2,dryerMaxChambers:2}),overloadedPlans=core.buildPlans(overloaded,{materials:[overloaded.material]}).map(p=>core.estimatePlan(overloaded,p));
+assert(core.analyze(overloaded,overloadedPlans).rules.some(r=>r.id==='dryer-capacity'),'dryer capacity warning must use spools per chamber');
+console.log('advisor v0.9.1 behavior: ok');
