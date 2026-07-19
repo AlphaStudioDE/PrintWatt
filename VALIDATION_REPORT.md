@@ -1,4 +1,4 @@
-# PrintWatt v0.9.1-beta.2 Validation Report
+# PrintWatt v0.9.1-beta.3 Validation Report
 
 ## Result
 
@@ -13,10 +13,12 @@
 - Service-worker cache resource checks: passed
 - Chromium interaction smoke tests: passed
 - Complete Polish guide and dynamic interface translation checks: passed
-- Playwright end-to-end tests: **12/12 passed**
+- Playwright end-to-end tests: **16/16 passed**
 - 3MF and G-code resource-limit, cancellation and import-metadata escaping tests: passed
 - Shared-link measurement overwrite and markup-injection regression tests: passed
 - Currency persistence, measurement aggregation and edited-profile provenance tests: passed
+- Atomic PWA asset/cache version checks and v3-to-v4 profile migration tests: passed
+- Polish dynamic-result, dialog-focus and community-measurement import tests: passed
 
 The Chromium checks covered:
 

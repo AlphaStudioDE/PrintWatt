@@ -39,17 +39,19 @@ pnpm test:e2e
 - dismissible optional optimisations with next-best recalculation;
 - editable local printer profiles;
 - material-specific power measurements and source labels;
+- versioned local measurement import/export with protected provenance;
 - wall-meter energy-to-average-power calculation with local measurement provenance;
 - sourced dryer profiles, starting with Chitu Systems FilaPartner E1;
 - projected-versus-measured plan history with print outcomes and median energy error;
 - local text G-code import;
 - local 3MF import;
+- cooperative import cancellation and safe multi-material detection;
 - searchable 49-tip guide;
 - 15 interface languages and Arabic RTL;
 - PWA/offline cache;
 - TXT/JSON/print report export;
 - private shareable configuration links;
-- live and automated 30-scenario validation.
+- live and automated 30-scenario validation;
 - local applied-plan history and cumulative savings export;
 - automated end-to-end coverage for the complete import-to-analysis path.
 

@@ -71,6 +71,10 @@
     if (/\bABS\b/.test(raw)) return "ABS";
     return null;
   }
+  function normalizeMaterialList(value){
+    const raw=Array.isArray(value)?value:String(value??"").split(/[;,|]/);
+    return [...new Set(raw.map(normalizeMaterial).filter(Boolean))];
+  }
 
   function decodeEntities(value) {
     return String(value ?? "")
@@ -90,7 +94,7 @@
     return {
       fileName: fileInfo.name || "3MF project", fileSize: fileInfo.size ?? null,
       slicer: "Generic 3MF", values: {}, warnings: [], settingsFiles: [], modelFiles: [],
-      archiveEntries: 0, rawSettings: {}, application: "", geometrySource: ""
+      archiveEntries: 0, rawSettings: {}, application: "", geometrySource: "", materialsDetected: []
     };
   }
 
@@ -129,7 +133,8 @@
     state.rawSettings[k] = value;
 
     if (/(?:^|_)(filament_type|material_type|material|filament_settings_id|material_name)$/.test(k)) {
-      const material = normalizeMaterial(value);
+      const detected=normalizeMaterialList(inputValue);state.materialsDetected=[...new Set([...state.materialsDetected,...detected])];
+      const material = detected[0]||normalizeMaterial(value);
       if (material) put(state, "material", material, "high", source);
     }
     if (/(?:^|_)(printer_model|printer_settings_id|machine_name|printer_name|printer_model_name)$/.test(k)) {
@@ -419,29 +424,33 @@
     (result.warnings||[]).forEach(w=>state.warnings.push(`Embedded G-code: ${w}`));
   }
 
-  async function parseBuffer(arrayBuffer,fileInfo,onProgress){
+  function abortIfNeeded(options){if(options&&options.signal&&options.signal.aborted){const error=new Error("3MF import cancelled.");error.name="AbortError";throw error;}}
+  async function parseBuffer(arrayBuffer,fileInfo,onProgress,options={}){
+    abortIfNeeded(options);
     const state=createState(fileInfo||{name:"3MF project",size:arrayBuffer.byteLength});
     if(onProgress)onProgress(.03,"Opening the 3MF package…");
-    const entries=await readZip(arrayBuffer,r=>onProgress&&onProgress(.03+r*.22,"Reading the ZIP directory…"));
+    const entries=await readZip(arrayBuffer,r=>onProgress&&onProgress(.03+r*.22,"Reading the ZIP directory…"));abortIfNeeded(options);
     state.archiveEntries=entries.size;
     const names=[...entries.keys()];
     detectSlicer(state,names.join(" "),"");
     const settings=names.filter(shouldParseSettings);state.settingsFiles=settings;
     let done=0;
     for(const name of settings){
+      abortIfNeeded(options);
       const entry=entries.get(name);if(entry.uncompressedSize>20*1024*1024){state.warnings.push(`${name} was skipped because its settings file is unusually large.`);continue;}
       try{parseSettingsText(state,await entry.text(),name);}catch(e){state.warnings.push(`Could not read settings from ${name}.`);}
       done++;if(onProgress)onProgress(.25+(done/Math.max(1,settings.length))*.3,`Reading project settings… ${done}/${settings.length}`);
     }
     if(onProgress)onProgress(.57,"Reading 3MF geometry…");
-    await parseGeometry(state,entries);
+    await parseGeometry(state,entries);abortIfNeeded(options);
     if(onProgress)onProgress(.86,"Checking for embedded G-code…");
     const embedded=names.find(n=>/\.gcode$/i.test(n));
-    if(embedded&&global.PrintWattGcode){
+    if(embedded&&global.PrintWattGcode){abortIfNeeded(options);
       const entry=entries.get(embedded);
       if(entry.uncompressedSize<=60*1024*1024){try{mergeGcode(state,global.PrintWattGcode.parseText(await entry.text(),{name:embedded,size:entry.uncompressedSize}));}catch(e){state.warnings.push("The embedded G-code could not be analyzed.");}}
       else state.warnings.push("Embedded G-code is larger than 60 MB and was skipped to protect browser memory.");
     }
+    if(state.materialsDetected.length>1){delete state.values.material;state.warnings.push(`Multiple materials were detected (${state.materialsDetected.join(", ")}). Select the material manually and audit each material path separately.`);}
     if(!settings.length)state.warnings.push("This appears to be a geometry-only 3MF file. Slicer settings may not be present.");
     if(!state.values.printHours)state.warnings.push("No reliable print-time estimate was found. Slice the project or import its G-code for time and energy calculations.");
     if(!state.values.filamentUsed)state.warnings.push("No reliable filament weight was found. Slice the project or enter the value manually.");
@@ -449,7 +458,7 @@
     return state;
   }
 
-  async function parseFile(file,onProgress){if(file.size>MAX_FILE_BYTES)throw new Error("The 3MF file exceeds the 100 MB safety limit.");return parseBuffer(await file.arrayBuffer(),{name:file.name,size:file.size},onProgress);}
+  async function parseFile(file,onProgress,options={}){if(file.size>MAX_FILE_BYTES)throw new Error("The 3MF file exceeds the 100 MB safety limit.");abortIfNeeded(options);const buffer=await file.arrayBuffer();abortIfNeeded(options);return parseBuffer(buffer,{name:file.name,size:file.size},onProgress,options);}
 
   function formatValue(key,item,translate=value=>value){
     const value=item.value;if(typeof value==="boolean")return translate(value?"Yes":"No");
@@ -463,12 +472,12 @@
   function initUi(){
     const tr=(source,vars={})=>window.PrintWattI18n?window.PrintWattI18n.t(source,vars):source;
     const input=document.getElementById("threeMfFile"),zone=document.getElementById("threeMfDropZone");if(!input||!zone)return;
-    const status=document.getElementById("threeMfStatus"),progress=document.getElementById("threeMfProgress"),detected=document.getElementById("threeMfDetected");
+    const status=document.getElementById("threeMfStatus"),progress=document.getElementById("threeMfProgress"),detected=document.getElementById("threeMfDetected"),cancelButton=document.getElementById("cancelThreeMf");
     const summary=document.getElementById("threeMfSummary"),fields=document.getElementById("threeMfFields"),warnings=document.getElementById("threeMfWarnings");
-    let current=null;
+    let current=null,activeController=null;
     function setStatus(message,kind){status.textContent=tr(message);status.className=`gcode-status ${kind||""}`;}
     function displaySource(source){const value=String(source||"");return value.startsWith("Metadata/")?`${tr("3MF project metadata")} · ${value.split("/").pop()}`:tr(value);}
-    function reset(){current=null;input.value="";progress.value=0;detected.classList.add("hidden");fields.innerHTML="";warnings.innerHTML="";setStatus("No 3MF project selected.");}
+    function reset(){if(activeController)activeController.abort();activeController=null;cancelButton?.classList.add("hidden");current=null;input.value="";progress.value=0;detected.classList.add("hidden");fields.innerHTML="";warnings.innerHTML="";setStatus("No 3MF project selected.");}
     function render(result){
       current=result;summary.innerHTML=`<strong>${escapeHtml(result.fileName)}</strong><span>${escapeHtml(result.slicer)} · ${(result.fileSize/1024/1024).toFixed(1)} MB · ${result.archiveEntries} ${escapeHtml(tr("package files"))}</span>`;
       const order=["printerName","material","printHours","filamentUsed","sizeX","sizeY","sizeZ","nozzle","layerHeight","walls","infill","nozzleTemp","bedTemp","supports","raft","brim","adaptive"];
@@ -478,9 +487,11 @@
     }
     async function handle(file){
       if(!file)return;if(!/\.3mf$/i.test(file.name)){setStatus("Choose a .3mf project file.","bad");return;}
+      if(activeController)activeController.abort();const controller=new AbortController();activeController=controller;cancelButton?.classList.remove("hidden");
       detected.classList.add("hidden");progress.value=0;setStatus("Reading the 3MF project locally…","working");
-      try{render(await parseFile(file,(ratio,msg)=>{progress.value=Math.round(ratio*100);setStatus(`${msg} ${Math.round(ratio*100)}%`,"working");}));}
-      catch(error){console.error(error);setStatus(`The 3MF project could not be read: ${error.message}`,"bad");}
+      try{render(await parseFile(file,(ratio,msg)=>{progress.value=Math.round(ratio*100);setStatus(`${msg} ${Math.round(ratio*100)}%`,"working");},{signal:controller.signal}));}
+      catch(error){if(error&&error.name==="AbortError")setStatus("3MF import cancelled.","working");else{console.error(error);setStatus(`The 3MF project could not be read: ${error.message}`,"bad");}}
+      finally{if(activeController===controller){activeController=null;cancelButton?.classList.add("hidden");}}
     }
     function choosePrinter(name){
       if(!name)return false;const norm=String(name).toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
@@ -498,10 +509,10 @@
       setStatus(skipped.length?tr("Applied {count} fields. Some values need manual review: {details}",{count:applied.length,details:skipped.join("; ")}):tr("Applied {count} fields.",{count:applied.length}),skipped.length?"working":"ok");document.getElementById("auditForm").scrollIntoView({behavior:"smooth",block:"start"});if(runAudit)setTimeout(()=>document.getElementById("auditForm").requestSubmit(),350);
     }
     input.addEventListener("change",()=>handle(input.files[0]));zone.addEventListener("dragover",e=>{e.preventDefault();zone.classList.add("dragging");});zone.addEventListener("dragleave",()=>zone.classList.remove("dragging"));zone.addEventListener("drop",e=>{e.preventDefault();zone.classList.remove("dragging");handle(e.dataTransfer.files[0]);});
-    document.getElementById("applyThreeMf").addEventListener("click",()=>apply(false));document.getElementById("applyAnalyzeThreeMf").addEventListener("click",()=>apply(true));document.getElementById("clearThreeMf").addEventListener("click",reset);reset();
+    document.getElementById("applyThreeMf").addEventListener("click",()=>apply(false));document.getElementById("applyAnalyzeThreeMf").addEventListener("click",()=>apply(true));document.getElementById("clearThreeMf").addEventListener("click",reset);cancelButton?.addEventListener("click",()=>activeController?.abort());reset();
   }
 
-  const api={parseBuffer,parseFile,readZip,parseSettingsText,parseModelXml,normalizeMaterial,escapeHtml,limits:{MAX_FILE_BYTES,MAX_ENTRY_COUNT,MAX_ENTRY_BYTES,MAX_TOTAL_BYTES,MAX_COMPRESSION_RATIO},FIELD_LABELS};
+  const api={parseBuffer,parseFile,readZip,parseSettingsText,parseModelXml,normalizeMaterial,normalizeMaterialList,escapeHtml,limits:{MAX_FILE_BYTES,MAX_ENTRY_COUNT,MAX_ENTRY_BYTES,MAX_TOTAL_BYTES,MAX_COMPRESSION_RATIO},FIELD_LABELS};
   global.PrintWatt3mf=api;if(typeof module!=="undefined"&&module.exports)module.exports=api;
   if(typeof document!=="undefined"){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initUi);else initUi();}
 })(typeof window!=="undefined"?window:globalThis);

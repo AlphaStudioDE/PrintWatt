@@ -28,6 +28,8 @@
 
 `ok` is a heuristic suitability score used by the rule engine. It must not be treated as certification.
 
+Each material also carries an evidence record labelled `starter-heuristic`, with a review date and a methodology link. These family-level values are starting points, not filament certification; the exact manufacturer's current data sheet remains authoritative.
+
 ## Printer profile
 
 ```js
@@ -64,6 +66,21 @@ Sources currently rank:
 4. `starter`
 
 Wall-meter jobs are aggregated as `totalEnergyKwh / totalHours`; they are not averaged as independent watt values. Manual average-power entries start a new measurement series because their underlying energy and duration are unknown.
+
+Printer profiles are stored under the v4 key. The v3/v2 migration preserves custom/user-modified records and local measurements while refreshing canonical safety and compatibility fields for unchanged built-in profiles.
+
+## Measurement exchange v1
+
+```js
+{
+  format: "printwatt-printer-measurements",
+  version: 1,
+  exportedAt: "2026-07-19T00:00:00.000Z",
+  records: [{ printerId, materialId, watts, sampleCount, method, updatedAt }]
+}
+```
+
+Only `measured` local records are exported. Valid imported records are stored as `community`, are limited to known local printer/material pairs and cannot replace an existing local measurement.
 
 ## Advisor state
 

@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.9.1-beta.3 — 2026-07-19
+
+- Made PWA releases atomic by versioning browser assets and matching the service-worker cache to the same release identifier.
+- Completed key Polish dynamic advice translations and added browser regression coverage for Polish results.
+- Added a safe v3-to-v4 printer-library migration that refreshes unchanged built-in safety data while preserving ownership and measurements.
+- Reduced printer-catalog overload with collapsed evidence details and clearer material-data provenance.
+- Added a versioned, size-limited local measurement exchange format; imported values are labelled as community data and never replace local measurements.
+- Added cooperative 3MF cancellation, multi-material detection with explicit manual-review guidance, and clearer binary `.bgcode` rejection.
+- Restored keyboard focus after dialogs and added import, migration, language, PWA-version and measurement-provenance regression tests.
+- Updated GitHub Actions runtimes to their current supported major releases.
+
 ## v0.9.1-beta.2 — 2026-07-19
 
 - Added a restrained motion system for page entry, results, dialogs, details and interactive cards, with full reduced-motion support.

@@ -26,8 +26,11 @@ async function run(name, expected) {
   const orca = await run('sample-orca-bambu.3mf', {material:'PETG', nozzle:0.4, layerHeight:0.16, walls:4, infill:12, nozzleTemp:245, bedTemp:75, supports:true, adaptive:true, printHours:5420/3600, filamentUsed:31.8});
   assert(/Bambu Studio/.test(orca.slicer));
   assert.equal(parser.escapeHtml('<svg onload=alert(1)>'), '&lt;svg onload=alert(1)&gt;');
+  assert.deepStrictEqual(parser.normalizeMaterialList('PLA; PETG; PLA'),['PLA','PETG']);
   let arrayBufferCalled=false;
   await assert.rejects(()=>parser.parseFile({name:'oversized.3mf',size:parser.limits.MAX_FILE_BYTES+1,arrayBuffer(){arrayBufferCalled=true;return new ArrayBuffer(0);}}),/100 MB safety limit/);
   assert.equal(arrayBufferCalled,false,'oversized file must be rejected before reading');
+  const controller=new AbortController();controller.abort();
+  await assert.rejects(()=>parser.parseFile({name:'cancelled.3mf',size:1,arrayBuffer(){throw new Error('must not read');}},null,{signal:controller.signal}),error=>error&&error.name==='AbortError');
   console.log('3MF parser tests passed');
 })().catch(err=>{console.error(err);process.exit(1)});

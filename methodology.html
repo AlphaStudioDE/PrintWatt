@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#087e58"><meta name="color-scheme" content="light dark">
   <title>PrintWatt Methodology and Privacy</title>
   <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/printwatt.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icons/printwatt-180.png"><link rel="stylesheet" href="styles.css">
+  <link rel="apple-touch-icon" href="icons/printwatt-180.png"><link rel="stylesheet" href="styles.css?v=0.9.1-beta.3">
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to main content</a><div id="appStatus" class="app-status" role="status" aria-live="polite"></div>
@@ -27,6 +27,7 @@
 <li><strong>Test required:</strong> a potentially useful change that must be validated before a long or critical print.</li></ol></article>
 <article class="method-card"><h2>What the calculations include</h2><p>Printer energy is estimated from average power multiplied by print time. Dryer energy is estimated from chamber power, active chambers and drying time.</p>
 <p>Alternative print times use conservative scaling for layer height, nozzle size, walls, infill, brim, supports and rafts. The interface shows uncertainty ranges of ±15% for conservative alternatives and ±20% for the maximum-potential plan.</p></article>
+<article class="method-card" id="material-data"><h2>Material starter data</h2><p>Material temperature ranges, drying demand and suitability scores are conservative family-level heuristics. They are not certification and cannot represent every filament formulation. The exact filament maker's current technical data sheet, printer limits and physical testing remain authoritative.</p><p>PrintWatt records the review date and labels these values as starter heuristics. Functional, electrical, flame, chemical, heat and structural requirements always block an unsupported automatic substitution.</p></article>
 <article class="method-card"><h2>What PrintWatt does not know</h2><ul>
 <li>The exact geometry-specific speed limits and acceleration behaviour of every printer.</li>
 <li>Whether a particular part is safe enough for a real load or regulated use.</li>
@@ -42,5 +43,5 @@
 <p><a href="guide.html"><strong>Return to the complete guide →</strong></a></p></article>
 </div></section></main>
 <footer><strong>PrintWatt v0.9.1 beta</strong><span>Transparent estimates. Local processing. No hidden server.</span></footer>
-<script src="i18n.js"></script><script src="pwa.js"></script>
+<script src="i18n.js?v=0.9.1-beta.3"></script><script src="pwa.js?v=0.9.1-beta.3"></script>
 </body></html>

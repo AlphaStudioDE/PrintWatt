@@ -13,6 +13,12 @@ assert.strictEqual(api.t('Reading locally… 42%'),'Odczytywanie lokalne… 42%'
 assert.strictEqual(api.t('Applied 4 fields.'),'Zastosowano 4 pola.');
 assert.strictEqual(api.t('Report downloaded.'),'Pobrano raport.');
 assert.strictEqual(api.t('Fine visible detail prevents an automatic jump to a very large nozzle.'),'Drobne widoczne detale blokują automatyczną zmianę na bardzo dużą dyszę.');
+assert.strictEqual(api.t('ABS commonly benefits from an enclosure. Failure prevention matters more than a small heater saving.'),'ABS zwykle wymaga kontrolowanego środowiska termicznego. Zapobieganie nieudanemu wydrukowi jest ważniejsze niż niewielka oszczędność ogrzewania.');
+assert.strictEqual(api.t('walls 3 → 2'),'ściany 3 → 2');
+assert.strictEqual(api.t('2 → 1 dryer chamber'),'komory suszarki 2 → 1');
+assert.strictEqual(api.t('ABS is not enabled in the local Test profile. Confirm hot-end, bed, enclosure and manufacturer limits.'),'Materiał ABS nie jest włączony w lokalnym profilu drukarki Test. Sprawdź ograniczenia hotendu, stołu, obudowy i producenta.');
+assert.strictEqual(api.t('The entered 270°C is above the 190–250°C starter range. Check the exact filament data sheet.'),'Podane 270°C przekracza startowy zakres 190–250°C. Sprawdź kartę techniczną konkretnego filamentu.');
+assert.strictEqual(api.t('Multiple materials were detected (PLA, PETG). Select the material manually and audit each material path separately.'),'Wykryto wiele materiałów (PLA, PETG). Wybierz materiał ręcznie i przeanalizuj osobno każdą ścieżkę materiałową.');
 const ar=load('ar');assert.strictEqual(ar.language,'ar');assert.strictEqual(ar.languages.ar.dir,'rtl');assert.notStrictEqual(ar.t('Advisor'),'Advisor');
 assert.strictEqual(ar.usesEnglishFallback,true);
 const zh=load('zh-CN');assert.notStrictEqual(zh.t('Energy-Saving Guide'),'Energy-Saving Guide');

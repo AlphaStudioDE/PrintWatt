@@ -3,8 +3,8 @@ const tr = (source, vars={}) => window.PrintWattI18n ? window.PrintWattI18n.t(so
 const fmt = n => Number(n).toFixed(2);
 const escHtml = value => String(value).replace(/[&<>"\']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","\'":"&#039;"}[c]));
 const clamp = (n,min,max) => Math.min(max,Math.max(min,n));
-const STORAGE_KEY = "printwatt-printer-profiles-v3";
-const LEGACY_STORAGE_KEY = "printwatt-printer-profiles-v2";
+const STORAGE_KEY = "printwatt-printer-profiles-v4";
+const LEGACY_STORAGE_KEYS = ["printwatt-printer-profiles-v3","printwatt-printer-profiles-v2"];
 const ADVISOR_PREF_KEY = "printwatt-advisor-preferences-v1";
 const HISTORY_KEY = "printwatt-applied-plans-v2";
 const LEGACY_HISTORY_KEY = "printwatt-applied-plans-v1";
@@ -84,9 +84,17 @@ function normalizeProfile(p){
 }
 function loadProfiles(){
   try{
-    const current=localStorage.getItem(STORAGE_KEY),legacy=!current&&localStorage.getItem(LEGACY_STORAGE_KEY),raw=current||legacy;
+    const current=localStorage.getItem(STORAGE_KEY),legacyEntry=!current&&LEGACY_STORAGE_KEYS.map(key=>({key,value:localStorage.getItem(key)})).find(item=>item.value),raw=current||(legacyEntry&&legacyEntry.value);
     const saved=JSON.parse(raw);
-    if(Array.isArray(saved)&&saved.length){const normalized=saved.map(normalizeProfile);if(legacy&&normalized.every(p=>p.builtIn&&p.owned))normalized.forEach(p=>p.owned=false);try{localStorage.setItem(STORAGE_KEY,JSON.stringify(normalized));}catch(e){}return normalized;}
+    if(Array.isArray(saved)&&saved.length){
+      const normalized=saved.map(profile=>{
+        const canonical=DEFAULT_PRINTERS.find(item=>item.id===profile.id);
+        if(!canonical||profile.userModified===true)return normalizeProfile(profile);
+        return normalizeProfile({...clone(canonical),owned:profile.owned===true,measurements:profile.measurements||starterMeasurements(canonical),userModified:false});
+      });
+      if(legacyEntry&&legacyEntry.key.endsWith("v2")&&normalized.every(p=>p.builtIn&&p.owned))normalized.forEach(p=>p.owned=false);
+      try{localStorage.setItem(STORAGE_KEY,JSON.stringify(normalized));}catch(e){}return normalized;
+    }
   }catch(e){}
   return defaultProfiles();
 }
@@ -139,10 +147,12 @@ function profileCard(profile){
       <button class="mini-button edit-profile" type="button">${escHtml(tr("Edit"))}</button>
     </div>
     <div class="compatibility ${support?"ok":"bad"}">${escHtml(tr(support?"{material} is listed as supported":"{material} is not listed in this profile",{material:materialSelect.value}))}</div>
-    <div class="power-editor">
-      <label><span>${escHtml(tr("Power with {material} (W)",{material:materialSelect.value}))}</span><input class="printerPower" type="number" min="1" max="5000" step="any" value="${m.watts}"></label>
-      <label><span>${escHtml(tr("Source"))}</span><select class="printerSource">${sourceOptions}</select></label>
-    </div>${evidence}
+    <details class="profile-card-details"><summary>${escHtml(tr("Power, measurements and evidence"))}</summary>
+      <div class="power-editor">
+        <label><span>${escHtml(tr("Power with {material} (W)",{material:materialSelect.value}))}</span><input class="printerPower" type="number" min="1" max="5000" step="any" value="${m.watts}"></label>
+        <label><span>${escHtml(tr("Source"))}</span><select class="printerSource">${sourceOptions}</select></label>
+      </div>${evidence}
+    </details>
   </article>`;
 }
 function renderProfiles(){
@@ -154,6 +164,7 @@ function renderProfiles(){
   else if(selectedPrinter.options.length)selectedPrinter.selectedIndex=0;
   const onboarding=$("printerOnboarding");
   if(onboarding){onboarding.textContent=ownedProfiles().length?tr("Only checked printers can be recommended for this job."):tr("Start by checking at least one printer you own, or add your own profile.");onboarding.classList.toggle("attention",!ownedProfiles().length);}
+  const catalog=document.querySelector(".printer-catalog");if(catalog&&!ownedProfiles().length)catalog.open=true;
   syncPower();
 }
 function syncPower(){
@@ -172,6 +183,7 @@ function syncPower(){
   if(!profile.nozzles.includes(current))$("nozzle").value=String(profile.nozzles[0]||.4);
 }
 renderProfiles();
+syncMaterialEvidence();
 
 printerGrid.addEventListener("change",e=>{
   const card=e.target.closest(".printer");if(!card)return;
@@ -186,7 +198,13 @@ printerGrid.addEventListener("change",e=>{
 });
 printerGrid.addEventListener("click",e=>{if(e.target.classList.contains("edit-profile"))openProfileDialog(e.target.closest(".printer").dataset.id);});
 selectedPrinter.addEventListener("change",syncPower);
-materialSelect.addEventListener("change",()=>{renderProfiles();syncTemperatureDefaults();});
+materialSelect.addEventListener("change",()=>{renderProfiles();syncTemperatureDefaults();syncMaterialEvidence();});
+
+function syncMaterialEvidence(){
+  const material=MATERIALS.find(item=>item.id===materialSelect.value),host=$("materialEvidence");if(!material||!host)return;
+  const evidence=material.evidence||{};
+  host.innerHTML=`${escHtml(tr("Starter heuristic — not a material certification."))} ${escHtml(tr(evidence.basis||"Verify the exact filament data sheet."))} <a href="${escHtml(evidence.url||"methodology.html#material-data")}">${escHtml(tr("Method and limits"))}</a> · ${escHtml(evidence.reviewed||"")}`;
+}
 
 function syncTemperatureDefaults(){
   const m=MATERIALS.find(x=>x.id===materialSelect.value);if(!m)return;
@@ -216,7 +234,9 @@ function setupDialogOptions(){
   $("profileMaterials").innerHTML=MATERIALS.map(m=>`<label><input type="checkbox" value="${m.id}"> ${m.name}</label>`).join("");
 }
 setupDialogOptions();
+let printerReturnFocus=null,actualReturnFocus=null;
 function openProfileDialog(id=null){
+  printerReturnFocus=document.activeElement;
   const p=id?getProfile(id):null;
   $("profileId").value=p?p.id:"";
   $("profileDialogTitle").textContent=p?"Edit printer":"Add a printer";
@@ -230,6 +250,7 @@ function openProfileDialog(id=null){
 }
 $("addPrinter").addEventListener("click",()=>openProfileDialog());
 document.querySelectorAll(".close-dialog").forEach(button=>button.addEventListener("click",()=>$("printerDialog").close()));
+$("printerDialog").addEventListener("close",()=>{const target=printerReturnFocus&&printerReturnFocus.isConnected?printerReturnFocus:$("addPrinter");target?.focus();printerReturnFocus=null;});
 $("printerForm").addEventListener("submit",e=>{
   e.preventDefault();
   const id=$("profileId").value;
@@ -253,6 +274,27 @@ $("deleteProfile").addEventListener("click",()=>{
 });
 $("resetProfiles").addEventListener("click",()=>{
   if(confirm(tr("Reset all local printer profiles and measurements?"))){profiles=defaultProfiles();saveProfiles();renderProfiles();}
+});
+
+$("exportMeasurements").addEventListener("click",()=>{
+  const exchange=window.PrintWattMeasurementExchange,status=$("measurementExchangeStatus");if(!exchange)return;
+  const payload=exchange.exportProfiles(profiles),blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),anchor=document.createElement("a");
+  anchor.href=url;anchor.download="printwatt-measurements-v1.json";anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  status.textContent=tr("Exported {count} measured record(s).",{count:payload.records.length});
+});
+$("importMeasurements").addEventListener("change",async event=>{
+  const input=event.currentTarget,file=input.files&&input.files[0],status=$("measurementExchangeStatus"),exchange=window.PrintWattMeasurementExchange;if(!file||!exchange)return;
+  try{
+    if(file.size>exchange.limits.MAX_IMPORT_BYTES)throw new Error("Measurement file exceeds the 1 MB safety limit.");
+    const payload=exchange.parseText(await file.text());let imported=0,skipped=payload.rejected||0;
+    for(const record of payload.records){
+      const profile=getProfile(record.printerId);if(!profile||!profile.materials.includes(record.materialId)){skipped++;continue;}
+      const existing=profile.measurements&&profile.measurements[record.materialId];if(existing&&existing.source==="measured"){skipped++;continue;}
+      profile.measurements=profile.measurements||{};profile.measurements[record.materialId]={...record};imported++;
+    }
+    saveProfiles();renderProfiles();status.textContent=tr("Imported {imported} community record(s); skipped {skipped} unmatched or locally measured record(s).",{imported,skipped});
+  }catch(error){status.textContent=tr(error.message||"Measurement file could not be imported.");}
+  finally{input.value="";}
 });
 
 function getState(){
@@ -345,7 +387,8 @@ renderDismissedSummary();
 renderHistory();
 $("exportHistory").addEventListener("click",downloadHistory);
 $("clearHistory").addEventListener("click",()=>{if(confirm(tr("Clear the local applied-plan history?"))){appliedHistory=[];saveHistory();renderHistory();$("historyStatus").textContent=tr("Applied-plan history cleared.");}});
-$("historyList").addEventListener("click",e=>{const button=e.target.closest(".add-actual-result");if(!button)return;const entry=appliedHistory.find(item=>item.id===button.dataset.entryId);if(!entry)return;const actual=entry.actual||{};$("actualEntryId").value=entry.id;$("actualPlanSummary").textContent=`${entry.planLabel} · ${entry.printer} · ${tr("planned")} ${Number(entry.appliedEnergy).toFixed(2)} kWh`;$("actualPrintEnergy").value=actual.printEnergy??Number(entry.plannedPrintEnergy||entry.appliedEnergy||0).toFixed(3);$("actualDryEnergy").value=actual.dryEnergy??Number(entry.plannedDryEnergy||0).toFixed(3);$("actualHours").value=actual.hours??Number(entry.plannedHours||0).toFixed(2);$("actualGrams").value=actual.grams??Number(entry.plannedGrams||0).toFixed(1);$("actualOutcome").value=actual.outcome||"success";$("actualResultDialog").showModal();});
+$("historyList").addEventListener("click",e=>{const button=e.target.closest(".add-actual-result");if(!button)return;const entry=appliedHistory.find(item=>item.id===button.dataset.entryId);if(!entry)return;actualReturnFocus=button;const actual=entry.actual||{};$("actualEntryId").value=entry.id;$("actualPlanSummary").textContent=`${entry.planLabel} · ${entry.printer} · ${tr("planned")} ${Number(entry.appliedEnergy).toFixed(2)} kWh`;$("actualPrintEnergy").value=actual.printEnergy??Number(entry.plannedPrintEnergy||entry.appliedEnergy||0).toFixed(3);$("actualDryEnergy").value=actual.dryEnergy??Number(entry.plannedDryEnergy||0).toFixed(3);$("actualHours").value=actual.hours??Number(entry.plannedHours||0).toFixed(2);$("actualGrams").value=actual.grams??Number(entry.plannedGrams||0).toFixed(1);$("actualOutcome").value=actual.outcome||"success";$("actualResultDialog").showModal();});
+$("actualResultDialog").addEventListener("close",()=>{const replacement=document.querySelector(`.add-actual-result[data-entry-id="${CSS.escape($("actualEntryId").value)}"]`),target=actualReturnFocus&&actualReturnFocus.isConnected?actualReturnFocus:replacement;target?.focus();actualReturnFocus=null;});
 $("historyList").addEventListener("click",e=>{const button=e.target.closest(".delete-history-entry");if(!button)return;const entry=appliedHistory.find(item=>item.id===button.dataset.entryId);if(!entry||!confirm(tr("Delete this history entry?")))return;appliedHistory=appliedHistory.filter(item=>item.id!==entry.id);saveHistory();renderHistory();$("historyStatus").textContent=tr("History entry deleted.");});
 document.querySelectorAll(".close-actual-dialog").forEach(button=>button.addEventListener("click",()=>$("actualResultDialog").close()));
 $("actualResultForm").addEventListener("submit",e=>{
@@ -367,7 +410,7 @@ $("auditForm").addEventListener("submit",e=>{
   const s=getState();if(!s.printer){status.textContent=tr("Select at least one printer you own.");$("printerOnboarding").scrollIntoView({behavior:"smooth",block:"center"});return;}
   if(!Object.values(s).filter(v=>typeof v==="number").every(Number.isFinite)){status.textContent=tr("All numeric values must be finite numbers.");return;}
   const plans=buildPlans(s).map(p=>estimatePlan(s,p));const result=analyze(s,plans);
-  lastAudit={version:"0.9.1-beta.2",createdAt:new Date().toISOString(),state:s,plans,result};
+  lastAudit={version:"0.9.1-beta.3",createdAt:new Date().toISOString(),state:s,plans,result};
   renderPlans(plans,s);$("rules").innerHTML=result.rules.map(recHtml).join("");$("suggestions").innerHTML=result.ideas.map(recHtml).join("");
   $("keepList").innerHTML=`<ul>${result.keep.map(x=>`<li>${escHtml(tr(x))}</li>`).join("")}</ul>`;renderDismissedSummary();$("results").classList.remove("hidden");
   window.dispatchEvent(new CustomEvent("printwatt:audit",{detail:lastAudit}));

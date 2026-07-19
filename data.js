@@ -13,7 +13,7 @@ const MATERIALS = [
   {id:"PET-CF",name:"PET-CF",energy:2.55,nozzle:[250,290],bed:[75,100],enclosure:true,dry:"high",ok:{decorative:.1,prototype:.1,enclosure:.8,mechanical:1,outdoor:.6,heat:1,flexible:0,lamp:.1,electrical:.5}}
 ];
 const DATA_VERSION="2026-07-18";
-MATERIALS.forEach(material=>{material.evidence={quality:"starter",reviewed:DATA_VERSION,basis:"Conservative generic FDM ranges and suitability heuristics; verify the exact filament manufacturer's technical data sheet."};});
+MATERIALS.forEach(material=>{material.evidence={quality:"starter-heuristic",reviewed:DATA_VERSION,url:"methodology.html#material-data",basis:"Conservative generic FDM ranges and suitability heuristics; verify the exact filament manufacturer's technical data sheet."};});
 
 const COMMON = MATERIALS.map(m=>m.id);
 const LOW_TEMP = ["PLA","PVB","PETG","TPU"];

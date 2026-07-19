@@ -49,12 +49,30 @@ if (fs.existsSync(swPath)) {
     errors.push("service-worker.js: CORE cache list not found");
   } else {
     for (const match of coreMatch[1].matchAll(/"([^"]+)"/g)) {
-      const rel = match[1].replace(/^\.\//, "");
+      const rel = match[1].replace(/^\.\//, "").split("?")[0];
       if (rel && rel !== "." && !fs.existsSync(path.join(root, rel))) {
         errors.push(`Service-worker cached file missing: ${rel}`);
       }
     }
   }
+}
+
+const versionedAssetRefs=[];
+for(const name of fs.readdirSync(root).filter(x=>x.endsWith(".html"))){
+  const html=fs.readFileSync(path.join(root,name),"utf8");
+  for(const match of html.matchAll(/(?:src|href)="([^"]+\.(?:js|css)\?v=([^"]+))"/g))versionedAssetRefs.push({file:name,asset:match[1],version:match[2]});
+}
+const assetVersions=new Set(versionedAssetRefs.map(item=>item.version));
+if(assetVersions.size!==1)errors.push(`HTML asset versions are inconsistent: ${[...assetVersions].join(", ")||"none"}`);
+for(const page of ["index.html","guide.html","methodology.html","validation.html"]){
+  if(!versionedAssetRefs.some(item=>item.file===page))errors.push(`${page}: versioned JS/CSS references missing`);
+}
+if(fs.existsSync(swPath)&&assetVersions.size===1){
+  const version=[...assetVersions][0];
+  const sw=fs.readFileSync(swPath,"utf8");
+  const swVersions=new Set([...sw.matchAll(/\.\w+\?v=([^"']+)/g)].map(match=>match[1]));
+  if(swVersions.size!==1||!swVersions.has(version))errors.push(`Service-worker asset version does not match HTML version ${version}`);
+  if(!sw.includes(`const CACHE="printwatt-v${version}"`))errors.push(`Service-worker cache name does not match asset version ${version}`);
 }
 
 const stylesPath = path.join(root, "styles.css");

@@ -27,14 +27,14 @@ It has two complementary surfaces:
 
 ## State at handoff
 
-- Product version: **v0.9.1-beta.2**
+- Product version: **v0.9.1-beta.3**
 - Runtime: vanilla HTML/CSS/JavaScript
 - Backend: none
 - Build step: none
 - Hosting target: GitHub Pages
 - Local file parsing: `.gcode` and `.3mf`
 - Languages: 15 interface languages, Arabic RTL included
-- Validation: 30 advisor scenarios plus 12 Playwright end-to-end flows
+- Validation: 30 advisor scenarios plus 16 Playwright end-to-end flows
 - PWA/offline: implemented
 - Sharing/export: implemented
 - Public deployment: **active at https://alphastudiode.github.io/PrintWatt/**
@@ -65,4 +65,4 @@ Then open:
 
 ## Suggested next task
 
-Expand the evidence layer for material claims and define a versioned import/export format for community measurements. Keep starter estimates visibly separate from measured values and preserve the current no-backend architecture.
+Add full per-material-path modelling for multi-material projects and broader slicer metadata coverage. Keep the current safe manual-review fallback whenever an imported project cannot be represented without guessing.

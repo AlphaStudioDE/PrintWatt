@@ -14,7 +14,7 @@ Requirements:
 - keep parser errors recoverable;
 - add malicious/truncated fixture tests when parser behavior changes.
 
-The 3MF reader enforces a 100 MB input/entry limit, 2,048-entry limit, 200 MB declared expanded-total limit and 200:1 compression-ratio limit. Streaming DEFLATE output is stopped when the entry limit is crossed. Import metadata is HTML-escaped before display.
+The 3MF reader enforces a 100 MB input/entry limit, 2,048-entry limit, 200 MB declared expanded-total limit and 200:1 compression-ratio limit. Streaming DEFLATE output is stopped when the entry limit is crossed. Import metadata is HTML-escaped before display. Cancellation is cooperative between file, archive, settings, geometry and embedded-G-code stages; browser file reads and synchronous decompression cannot be interrupted mid-operation.
 
 The G-code reader rejects files above 250 MB before reading them, parses accepted files in chunks, and supports user cancellation between chunks.
 
@@ -34,7 +34,11 @@ Shared printer data requires confirmation before a new local profile is created 
 
 ## Local storage
 
-Printer storage uses a versioned v3 key with backward-compatible v2 loading and bounded normalization. Applied-plan history uses its own versioned key.
+Printer storage uses a versioned v4 key with backward-compatible v3/v2 loading and bounded normalization. Migration refreshes canonical fields of unchanged built-in profiles but preserves ownership and measurements; user-modified and custom profiles remain intact. Applied-plan history uses its own versioned key.
+
+## Measurement exchange
+
+Measurement JSON is untrusted local input. Imports are limited to 1 MB and 5,000 records, normalized and matched only to an existing printer/material pair. Imported records are always downgraded to `community` provenance and never overwrite a local `measured` record. Exports include only locally measured records, not starter estimates or imported community values.
 
 Treat stored profiles and dismissed reasons as untrusted data after reload. Normalize before use. Future schema changes need a version and migration path.
 
@@ -55,7 +59,7 @@ The interface must direct users to manufacturer documentation and physical testi
 
 ## PWA
 
-Service-worker changes can strand users on stale versions. Increment cache versions deliberately and test updates under the final GitHub Pages path.
+Service-worker changes can strand users on stale versions. HTML asset query versions, cached asset query versions and the cache name must share one release identifier; static checks enforce this relationship. Test updates under the final GitHub Pages path.
 
 ## No telemetry
 

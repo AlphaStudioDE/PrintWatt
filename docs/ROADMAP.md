@@ -15,10 +15,11 @@
 - Secured shared printer imports so they require consent and cannot overwrite existing local measurements.
 - Limited G-code input to 250 MB, added cancellation, and expanded accessibility labels.
 - Aggregated wall-meter jobs by total energy and duration instead of replacing the latest value.
+- Added visible material-evidence labels and a versioned local measurement exchange format.
+- Added v4 printer-profile migration, atomic PWA release assets, cooperative 3MF cancellation and multi-material detection.
 
 ## Current reliability work
 
-- Add sources/evidence records for material and printer claims before presenting them as authoritative.
 - Test the deployed GitHub Pages update path after each release.
 - Add automated keyboard and screen-reader checks beyond the current labels and dialog semantics.
 - Review incomplete long-form translations; Polish and English remain the release-quality languages.
@@ -27,26 +28,25 @@
 
 Recommended smallest coherent milestone:
 
-**Evidence-backed data layer and measurement contributions**
+**Reliable multi-material project modelling**
 
-- Give each material/printer/rule record an evidence/source field.
-- Define a versioned community measurement JSON format.
-- Add import/export for measurement submissions without a backend.
-- Display sample size and source quality.
-- Preserve starter estimates but clearly separate them from evidence-backed values.
-- Add validation tests for data provenance.
+- Represent distinct material paths without collapsing them into one material.
+- Map slicer metadata to each path only when the association is reliable.
+- Calculate drying and printing demand per path while preserving shared machine time.
+- Keep explicit manual review when metadata is incomplete or ambiguous.
+- Add fixtures from multiple slicers and negative tests for unsafe inference.
 
 This milestone improves credibility without changing the core product model or adding a backend.
 
 ## P1
 
 - User-defined material profiles.
-- Better multiple-object/multiple-material 3MF handling.
+- Full multiple-object/multiple-material 3MF calculations (detection and safe fallback already exist).
 - Broader slicer metadata coverage.
 - Exportable visual result card.
 - Full long-form guide translations.
 - Optional Playwright accessibility/RTL test suite.
-- Storage schema versioning and migration.
+- Binary `.bgcode` parsing, once a maintained and testable parser path is available.
 
 ## P2
 

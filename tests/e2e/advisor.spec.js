@@ -91,11 +91,11 @@ test('currency choice survives a reload',async({page})=>{
 test('shared links cannot overwrite an existing printer measurement or inject markup',async({page})=>{
   await page.locator('#loadExample').click();
   const result=await page.evaluate(()=>{
-    const before=JSON.parse(localStorage.getItem('printwatt-printer-profiles-v3')).find(profile=>profile.id==='kobra-3-max').measurements.ABS;
+    const before=JSON.parse(localStorage.getItem('printwatt-printer-profiles-v4')).find(profile=>profile.id==='kobra-3-max').measurements.ABS;
     const shared=window.PrintWattApp.compactStateForSharing();
     shared.printer.measurement={watts:1,source:'<img src=x onerror=alert(1)>'};
     window.PrintWattApp.applySharedConfiguration(shared);
-    const after=JSON.parse(localStorage.getItem('printwatt-printer-profiles-v3')).find(profile=>profile.id==='kobra-3-max').measurements.ABS;
+    const after=JSON.parse(localStorage.getItem('printwatt-printer-profiles-v4')).find(profile=>profile.id==='kobra-3-max').measurements.ABS;
     return {before,after};
   });
   expect(result.after.watts).toBe(result.before.watts);
@@ -109,8 +109,68 @@ test('editing a built-in printer removes manufacturer provenance',async({page})=
   await card.locator('.edit-profile').click();
   await page.locator('#profileX').fill('421');
   await page.locator('#printerForm button[type=submit]').click();
+  await card.locator('.profile-card-details summary').click();
   await expect(card.locator('.profile-evidence.local-modified')).toBeVisible();
   await expect(card.locator('.profile-evidence a')).toHaveCount(0);
+});
+
+test('printer dialog returns keyboard focus to its trigger',async({page})=>{
+  await page.locator('#addPrinter').click();
+  await page.locator('#printerDialog').getByRole('button',{name:'Close'}).click();
+  expect(await page.evaluate(()=>document.activeElement&&document.activeElement.id)).toBe('addPrinter');
+});
+
+test('v3 profile migration refreshes canonical safety data and preserves measurements',async({page})=>{
+  await page.evaluate(()=>{
+    localStorage.removeItem('printwatt-printer-profiles-v4');
+    localStorage.setItem('printwatt-printer-profiles-v3',JSON.stringify([{
+      id:'u1',name:'Snapmaker U1',volume:[270,270,270],enclosure:true,nozzles:[.4],materials:['PLA','ABS'],defaultPower:175,owned:true,builtIn:true,
+      measurements:{PLA:{watts:111,source:'measured',sampleCount:2,totalEnergyKwh:2.22,totalHours:20,method:'wall-meter-job-energy'}}
+    }]));
+  });
+  await page.reload();
+  const card=page.locator('.printer[data-id="u1"]');
+  await expect(card).toContainText('open');
+  await page.locator('#material').selectOption('ABS');
+  await expect(card.locator('.compatibility')).toContainText('not listed');
+  await expect(card.locator('.owned')).toBeChecked();
+  const migrated=await page.evaluate(()=>JSON.parse(localStorage.getItem('printwatt-printer-profiles-v4')).find(profile=>profile.id==='u1'));
+  expect(migrated.measurements.PLA.watts).toBe(111);
+  expect(migrated.measurements.PLA.sampleCount).toBe(2);
+});
+
+test('Polish analysis results do not leak key English dynamic advice',async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('printwatt-language','pl'));
+  await page.reload();
+  await page.locator('#loadExample').click();
+  await page.locator('#auditForm button[type=submit]').click();
+  const results=page.locator('#results');
+  await expect(results).toContainText('kontrolowanego środowiska termicznego');
+  await expect(results).toContainText('Ściany: 3 → 2');
+  await expect(results).not.toContainText('commonly benefits from an enclosure');
+  await expect(results).not.toContainText('walls 3');
+  await expect(results).not.toContainText('Printing a warp-prone material');
+  await expect(results).not.toContainText('PrintWatt scales the current slicer time');
+  await expect(results).not.toContainText('use is decorative');
+});
+
+test('community measurements import locally without replacing measured data',async({page})=>{
+  await page.locator('#loadExample').click();
+  await page.locator('.measurement-helper summary').click();
+  await page.locator('#meterEnergy').fill('1.2');
+  await page.locator('#meterHours').fill('8');
+  await page.locator('#calculatePower').click();
+  const payload={format:'printwatt-printer-measurements',version:1,exportedAt:'2026-07-19T00:00:00.000Z',records:[
+    {printerId:'kobra-3-max',material:'PETG',watts:222,sampleCount:3,method:'wall-meter-job-energy'},
+    {printerId:'kobra-3-max',material:'ABS',watts:1,sampleCount:1,method:'wall-meter-job-energy'}
+  ]};
+  await page.locator('#importMeasurements').setInputFiles({name:'measurements.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(payload))});
+  await expect(page.locator('#measurementExchangeStatus')).toContainText('Imported 1');
+  const measurements=await page.evaluate(()=>JSON.parse(localStorage.getItem('printwatt-printer-profiles-v4')).find(profile=>profile.id==='kobra-3-max').measurements);
+  expect(measurements.PETG.watts).toBe(222);
+  expect(measurements.PETG.source).toBe('community');
+  expect(measurements.ABS.source).toBe('measured');
+  expect(measurements.ABS.watts).not.toBe(1);
 });
 
 test('mobile page and Arabic RTL do not overflow horizontally',async({page})=>{
