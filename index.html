@@ -20,7 +20,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/printwatt.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/printwatt-180.png">
-  <link rel="stylesheet" href="styles.css?v=0.9.1-beta.4">
+  <link rel="stylesheet" href="styles.css?v=0.9.1-beta.5">
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to main content</a>
@@ -226,12 +226,8 @@
               <label>Manufacturer<select id="printerManufacturer"><option value="">All manufacturers</option></select></label>
               <p id="printerCount" class="help" role="status" aria-live="polite"></p>
             </div>
-            <div class="printer-catalog-browser">
-              <label class="printer-catalog-selector">Choose a printer to view its profile
-                <select id="printerCatalogSelect" size="7" aria-describedby="printerCount"></select>
-              </label>
-              <div id="printerGrid" class="printer-grid"></div>
-            </div>
+            <p class="printer-catalog-hint">Check a printer you own to expand its settings.</p>
+            <div id="printerGrid" class="printer-grid"></div>
           </details>
           <div class="two selection-row">
             <label>Printer planned for this job
@@ -433,16 +429,16 @@
   </form>
 </dialog>
 
-<script src="i18n.js?v=0.9.1-beta.4"></script>
-<script src="data.js?v=0.9.1-beta.4"></script>
-<script src="dryer-data.js?v=0.9.1-beta.4"></script>
-<script src="measurement-exchange.js?v=0.9.1-beta.4"></script>
-<script src="advisor-core.js?v=0.9.1-beta.4"></script>
-<script src="app.js?v=0.9.1-beta.4"></script>
-<script src="gcode-import.js?v=0.9.1-beta.4"></script>
-<script src="3mf-import.js?v=0.9.1-beta.4"></script>
-<script src="share-codec.js?v=0.9.1-beta.4"></script>
-<script src="share-export.js?v=0.9.1-beta.4"></script>
-<script src="pwa.js?v=0.9.1-beta.4"></script>
+<script src="i18n.js?v=0.9.1-beta.5"></script>
+<script src="data.js?v=0.9.1-beta.5"></script>
+<script src="dryer-data.js?v=0.9.1-beta.5"></script>
+<script src="measurement-exchange.js?v=0.9.1-beta.5"></script>
+<script src="advisor-core.js?v=0.9.1-beta.5"></script>
+<script src="app.js?v=0.9.1-beta.5"></script>
+<script src="gcode-import.js?v=0.9.1-beta.5"></script>
+<script src="3mf-import.js?v=0.9.1-beta.5"></script>
+<script src="share-codec.js?v=0.9.1-beta.5"></script>
+<script src="share-export.js?v=0.9.1-beta.5"></script>
+<script src="pwa.js?v=0.9.1-beta.5"></script>
 </body>
 </html>

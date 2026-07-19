@@ -182,15 +182,17 @@ test('market printer catalogue is searchable and Chitu E1 is recommended context
   const search=page.locator('#printerSearch');
   if(!await search.isVisible())await catalog.locator(':scope > summary').click();
   await search.fill('QIDI');
-  await expect(page.locator('#printerCatalogSelect option')).toHaveCount(3);
-  await expect(page.locator('#printerGrid .printer')).toHaveCount(1);
+  await expect(page.locator('#printerGrid .printer')).toHaveCount(3);
   await expect(page.locator('#printerCount')).toContainText('3');
-  await page.locator('#printerCatalogSelect').selectOption('qidi-plus4');
-  await expect(page.locator('#printerGrid .printer')).toContainText('QIDI Plus4');
+  const plus4=page.locator('#printerGrid .printer[data-id="qidi-plus4"]');
+  await expect(plus4.locator('.profile-card-body')).toBeHidden();
+  await plus4.locator('.owned').check();
+  await expect(plus4.locator('.profile-card-body')).toBeVisible();
+  await expect(plus4.locator('.printerPower')).toBeVisible();
+  await expect(page.locator('#printerGrid .printer.active')).toHaveCount(1);
   await search.fill('');
   await page.locator('#printerManufacturer').selectOption({label:'Bambu Lab'});
-  await expect(page.locator('#printerCatalogSelect option')).toHaveCount(5);
-  await expect(page.locator('#printerGrid .printer')).toHaveCount(1);
+  await expect(page.locator('#printerGrid .printer')).toHaveCount(5);
 });
 
 test('mobile page and Arabic RTL do not overflow horizontally',async({page})=>{

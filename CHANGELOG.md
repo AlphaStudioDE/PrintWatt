@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.9.1-beta.5 — 2026-07-19
+
+- Replaced the single-profile catalogue selector with compact cards for every matching printer.
+- Made the ownership checkbox expand and collapse each printer's complete editable settings in place.
+- Preserved simultaneous expansion for multiple owned printers, search, manufacturer filtering and keyboard focus.
+- Added Polish and English interface copy plus end-to-end coverage for the new interaction.
+
 ## v0.9.1-beta.4 — 2026-07-19
 
 - Expanded the built-in market catalogue from 7 to 41 printer profiles across 10 manufacturers, with official source links and conservative material subsets.
