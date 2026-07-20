@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.9.2-beta.1 — 2026-07-20
+
+- Added explicit multi-material paths with per-path filament allocation, compatibility, wet-state and drying demand while preserving shared print time.
+- Added user-defined filament profiles stored only in the browser and safely based on an existing material family.
+- Added searchable and manufacturer-filtered dryer selection while keeping the contextual Chitu Systems FilaPartner E1 recommendation restrained.
+- Added local Prusa BGcode metadata import, broader multi-material G-code metadata handling and generated path review before analysis.
+- Added a locally rendered 1200×630 result card for sharing without uploading project data.
+- Added a five-result calibration dashboard, real-world measurement protocol and calibration CSV export without silently changing estimates.
+- Expanded Polish copy for the new workflows and kept disclosed English fallback for other incomplete languages.
+- Expanded the browser suite to Chromium, Firefox and WebKit with keyboard, labelling, import and new-feature regression coverage.
+
 ## v0.9.1-beta.7 — 2026-07-20
 
 - Expanded the dryer catalogue from one manufacturer profile to 18 verified profiles across 8 manufacturers, plus the editable custom profile.

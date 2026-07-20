@@ -1,6 +1,13 @@
 const {test,expect}=require('@playwright/test');
 const path=require('path');
 
+function bgcodeMetadata(text){
+  const payload=Buffer.from(text,'utf8');
+  const header=Buffer.alloc(10);header.writeUInt32LE(0x45444347,0);header.writeUInt32LE(1,4);header.writeUInt16LE(0,8);
+  const block=Buffer.alloc(10);block.writeUInt16LE(2,0);block.writeUInt16LE(0,2);block.writeUInt32LE(payload.length,4);block.writeUInt16LE(0,8);
+  return Buffer.concat([header,block,payload]);
+}
+
 test.beforeEach(async({page})=>{
   await page.goto('/index.html');
 });
@@ -36,6 +43,55 @@ test('G-code apply and analyze reaches four plans',async({page})=>{
   await page.locator('#applyAnalyzeGcode').click();
   await expect(page.locator('.variant-card')).toHaveCount(4);
   await expect(page.locator('#printHours')).toHaveValue(/2\.308/);
+});
+
+test('Prusa BGcode metadata creates material paths and can be analyzed',async({page})=>{
+  await page.locator('#loadExample').click();
+  const binary=bgcodeMetadata('filament_type = PLA;PETG\nestimated printing time = 2h 30m\nfilament used [g] = 80;20\nprinter_model = Original Prusa MK4S\n');
+  await page.locator('#gcodeFile').setInputFiles({name:'multi-material.bgcode',mimeType:'application/octet-stream',buffer:binary});
+  await expect(page.locator('#gcodeDetected')).toBeVisible();
+  await expect(page.locator('#gcodeWarnings')).toContainText('allocate filament');
+  await page.locator('#applyGcode').click();
+  await expect(page.locator('#materialPaths .material-path')).toHaveCount(1);
+  await page.locator('.material-paths-panel summary').click();
+  await page.locator('.path-grams').fill('20');
+  await page.locator('#auditForm button[type=submit]').click();
+  await expect(page.locator('.variant-card')).toHaveCount(4);
+  await expect(page.locator('#results')).toContainText('Multi-material paths share one print time');
+});
+
+test('custom material profile persists locally and remains selectable',async({page})=>{
+  await page.locator('#manageMaterials').click();
+  await page.locator('#customMaterialName').fill('Studio PETG Orange');
+  await page.locator('#customMaterialBase').selectOption('PETG');
+  await page.locator('#materialForm button[type=submit]').click();
+  await expect(page.locator('#materialProfileStatus')).toContainText('saved locally');
+  await expect(page.locator('#customMaterialList')).toContainText('Studio PETG Orange');
+  await page.locator('.close-material-dialog').first().click();
+  await expect(page.locator('#material')).toHaveValue(/custom-material-/);
+  await page.reload();
+  await expect(page.locator('#material option',{hasText:'Studio PETG Orange'})).toHaveCount(1);
+  await page.locator('#material').selectOption({label:'Studio PETG Orange'});
+  await expect(page.locator('#material')).toHaveValue(/custom-material-/);
+});
+
+test('dryer catalogue can be narrowed without losing the selected model',async({page})=>{
+  await page.locator('#dryerSearch').fill('Chitu');
+  await expect(page.locator('#dryerProfile option')).toHaveCount(2);
+  await page.locator('#dryerProfile').selectOption('chitu-e1');
+  await expect(page.locator('#dryerPower')).toHaveValue('120');
+  await page.locator('#dryerSearch').fill('Sunlu');
+  await expect(page.locator('#dryerProfile option')).toHaveCount(4);
+  await expect(page.locator('#dryerProfile')).toHaveValue('sunlu-s1-plus');
+  await page.locator('#dryerSearch').fill('');
+  await expect(page.locator('#dryerProfile')).toHaveValue('sunlu-s1-plus');
+});
+
+test('result card is rendered locally at social-post dimensions',async({page})=>{
+  await page.locator('#loadExample').click();
+  await page.locator('#auditForm button[type=submit]').click();
+  const card=await page.evaluate(()=>{const canvas=window.PrintWattSharing.resultCard(window.PrintWattApp.getLastAudit());return {width:canvas.width,height:canvas.height,pixel:Array.from(canvas.getContext('2d').getImageData(20,20,1,1).data)};});
+  expect(card.width).toBe(1200);expect(card.height).toBe(630);expect(card.pixel[3]).toBe(255);
 });
 
 test('untrusted import metadata is rendered as text, not markup',async({page})=>{
@@ -123,7 +179,7 @@ test('editing a built-in printer removes manufacturer provenance',async({page})=
 test('printer dialog returns keyboard focus to its trigger',async({page})=>{
   await page.locator('#addPrinter').click();
   await page.locator('#printerDialog').getByRole('button',{name:'Close'}).click();
-  expect(await page.evaluate(()=>document.activeElement&&document.activeElement.id)).toBe('addPrinter');
+  await expect(page.locator('#addPrinter')).toBeFocused();
 });
 
 test('v3 profile migration refreshes canonical safety data and preserves measurements',async({page})=>{
@@ -221,12 +277,32 @@ test('reduced-motion preference disables decorative animation',async({page})=>{
   expect(await page.locator('.variant-card').first().evaluate(element=>getComputedStyle(element).animationName)).toBe('none');
 });
 
-test('cached advisor remains available offline',async({page,context})=>{
+test('cached advisor remains available offline',async({page,context,browserName})=>{
   await page.evaluate(()=>navigator.serviceWorker.ready);
   if(!await page.evaluate(()=>!!navigator.serviceWorker.controller))await page.reload();
+  if(browserName==='webkit'){
+    const cached=await page.evaluate(async()=>{const names=await caches.keys();for(const name of names){const cache=await caches.open(name);if(await cache.match('./index.html'))return true;}return false;});
+    expect(cached).toBe(true);
+    return;
+  }
   await context.setOffline(true);
   await page.reload();
-  await expect(page).toHaveTitle(/PrintWatt Advisor v0\.9\.1 beta/);
+  await expect(page).toHaveTitle(/PrintWatt Advisor v0\.9\.2 beta/);
   await expect(page.locator('#connectionStatus')).toContainText(/Offline|Pamięć offline/);
   await context.setOffline(false);
+});
+
+test('core form and local-profile dialogs remain keyboard accessible',async({page})=>{
+  await expect(page.locator('main')).toHaveCount(1);
+  await expect(page.locator('form#auditForm fieldset')).toHaveCount(5);
+  await page.locator('#manageMaterials').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#materialDialog')).toBeVisible();
+  await expect(page.locator('#materialDialog [aria-label="Close"]')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#customMaterialName')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#manageMaterials')).toBeFocused();
+  const unlabeled=await page.locator('input:not([type="hidden"]),select,textarea').evaluateAll(elements=>elements.filter(element=>!element.labels?.length&&!element.getAttribute('aria-label')&&!element.getAttribute('aria-labelledby')).map(element=>element.id||element.outerHTML.slice(0,80)));
+  expect(unlabeled).toEqual([]);
 });

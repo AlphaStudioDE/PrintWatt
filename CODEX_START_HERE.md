@@ -1,4 +1,4 @@
-# Codex Start Here — PrintWatt v0.9.1 beta
+# Codex Start Here — PrintWatt v0.9.2 beta
 
 This folder is the complete handoff of PrintWatt from the original ChatGPT development thread to Codex.
 
@@ -27,16 +27,16 @@ It has two complementary surfaces:
 
 ## State at handoff
 
-- Product version: **v0.9.1-beta.7**
+- Product version: **v0.9.2-beta.1**
 - Runtime: vanilla HTML/CSS/JavaScript
 - Backend: none
 - Build step: none
 - Hosting target: GitHub Pages
-- Local file parsing: `.gcode` and `.3mf`
+- Local file parsing: `.gcode`, Prusa `.bgcode` metadata and `.3mf`
 - Languages: 15 interface languages, Arabic RTL included
 - Printer catalogue: 41 built-in profiles across 10 manufacturers, plus custom local profiles
 - Dryer catalogue: 18 verified manufacturer profiles across 8 manufacturers, plus a custom editable profile
-- Validation: 30 advisor scenarios plus 17 Playwright end-to-end flows
+- Validation: 30 advisor scenarios plus 22 Playwright end-to-end flows across Chromium, Firefox and WebKit
 - PWA/offline: implemented
 - Sharing/export: implemented
 - Public deployment: **active at https://alphastudiode.github.io/PrintWatt/**
@@ -67,4 +67,4 @@ Then open:
 
 ## Suggested next task
 
-Add full per-material-path modelling for multi-material projects and broader slicer metadata coverage. Keep the current safe manual-review fallback whenever an imported project cannot be represented without guessing.
+Collect at least five comparable wall-meter results for one printer/material workflow, review the displayed calibration factor, and add BGcode fixtures from additional PrusaSlicer releases. Keep the safe manual-review fallback whenever imported metadata cannot be represented without guessing.

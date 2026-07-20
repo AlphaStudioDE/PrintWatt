@@ -16,7 +16,7 @@
   function reportText(a){
     if(!a)return "";
     const estimate=(p,value,unit,digits=2)=>{if(p.key==="current")return `${value.toFixed(digits)} ${unit}`;const margin=p.key==="maximum"?.2:.15;return `${(value*(1-margin)).toFixed(digits)}–${(value*(1+margin)).toFixed(digits)} ${unit}`;};
-    const lines=[tr("PrintWatt v0.9.1 beta — 3D Printing Energy Audit"),`${tr("Created:")} ${a.createdAt}`,""];
+    const lines=[tr("PrintWatt v0.9.2 beta — 3D Printing Energy Audit"),`${tr("Created:")} ${a.createdAt}`,""];
     a.plans.forEach(p=>{
       lines.push(`${tr(p.label)}: ${p.material.name} · ${p.printer.name}`);
       lines.push(`  ${tr("Energy")}: ${estimate(p,p.total,"kWh")}`);
@@ -42,6 +42,23 @@
     const url=URL.createObjectURL(new Blob([contents],{type}));
     const a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
+  function roundedRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
+  function resultCard(a){
+    if(!a)return null;const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=630;const ctx=canvas.getContext("2d");
+    const current=a.plans[0],recommended=a.plans.find(plan=>plan.key==="safe")||a.plans[1]||current,saving=Math.max(0,current.total-recommended.total),percent=current.total>0?saving/current.total*100:0;
+    const gradient=ctx.createLinearGradient(0,0,1200,630);gradient.addColorStop(0,"#071a15");gradient.addColorStop(1,"#0c2a20");ctx.fillStyle=gradient;ctx.fillRect(0,0,1200,630);
+    ctx.fillStyle="#16c784";ctx.beginPath();ctx.arc(82,78,31,0,Math.PI*2);ctx.fill();ctx.fillStyle="#071a15";ctx.font="800 28px system-ui";ctx.textAlign="center";ctx.fillText("W",82,88);ctx.textAlign="left";
+    ctx.fillStyle="#f4fbf8";ctx.font="800 34px system-ui";ctx.fillText("PrintWatt",130,90);ctx.fillStyle="#8fb9a9";ctx.font="600 20px system-ui";ctx.fillText(tr("3D printing energy audit"),130,122);
+    ctx.fillStyle="#f4fbf8";ctx.font="800 54px system-ui";ctx.fillText(String(a.state.jobName||tr("Print plan")).slice(0,34),70,210);
+    ctx.fillStyle="#a9c8bc";ctx.font="600 24px system-ui";ctx.fillText(`${recommended.material.name} · ${recommended.printer.name}`.slice(0,72),72,252);
+    const metrics=[[tr("Estimated energy"),`${recommended.total.toFixed(2)} kWh`],[tr("Potential saving"),`${saving.toFixed(2)} kWh`],[tr("Estimated reduction"),`${percent.toFixed(0)}%`]];
+    metrics.forEach(([label,value],index)=>{const x=70+index*360;ctx.fillStyle="rgba(255,255,255,.065)";roundedRect(ctx,x,310,320,150,22);ctx.fillStyle="#94b8aa";ctx.font="650 20px system-ui";ctx.fillText(label,x+25,352);ctx.fillStyle=index===1?"#45dfa2":"#f4fbf8";ctx.font="800 40px system-ui";ctx.fillText(value,x+25,414);});
+    ctx.fillStyle="#8fb9a9";ctx.font="500 18px system-ui";ctx.fillText(tr("Estimate — verify safety, material and machine limits."),70,530);ctx.fillStyle="#45dfa2";ctx.font="700 20px system-ui";ctx.fillText("alphastudiode.github.io/PrintWatt",70,570);
+    ctx.fillStyle="#6f9989";ctx.font="600 16px system-ui";ctx.textAlign="right";ctx.fillText("v0.9.2 beta",1130,570);ctx.textAlign="left";return canvas;
+  }
+  async function downloadResultCard(){
+    if(!last){status("Analyze a print first.");return;}if(document.fonts&&document.fonts.ready)await document.fonts.ready;const canvas=resultCard(last);canvas.toBlob(blob=>{if(!blob)return status("Result card could not be created.");const url=URL.createObjectURL(blob),anchor=document.createElement("a");anchor.href=url;anchor.download=safeName()+".png";anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Result card downloaded.");},"image/png");
+  }
   async function copyText(text){
     if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);return;}
     const area=document.createElement("textarea");area.value=text;area.style.position="fixed";area.style.opacity="0";document.body.appendChild(area);area.select();
@@ -65,6 +82,7 @@
   $("copyReport")?.addEventListener("click",async()=>{if(!last)return status("Analyze a print first.");await copyText(reportText(last));status("Report copied.");});
   $("downloadReport")?.addEventListener("click",()=>{if(!last)return status("Analyze a print first.");download(reportText(last),"text/plain;charset=utf-8",safeName()+".txt");status("Report downloaded.");});
   $("downloadData")?.addEventListener("click",()=>{if(!last)return status("Analyze a print first.");download(JSON.stringify(last,null,2),"application/json",safeName()+".json");status("Data downloaded.");});
+  $("downloadCard")?.addEventListener("click",downloadResultCard);
   $("printReport")?.addEventListener("click",()=>{if(!last)return status("Analyze a print first.");window.print();});
   $("shareAnalysis")?.addEventListener("click",share);
 
@@ -76,6 +94,6 @@
       if(data.autoAnalyze)setTimeout(()=>app.requestAnalysis(),50);
     }catch(e){status("The shared configuration could not be loaded.");console.warn(e);}
   }
-  window.PrintWattSharing={reportText,shareUrl,payload};
+  window.PrintWattSharing={reportText,shareUrl,payload,resultCard};
   loadShared();
 })();

@@ -2,7 +2,7 @@
 
 ## Untrusted files
 
-G-code and 3MF files are untrusted input.
+G-code, BGcode and 3MF files are untrusted input.
 
 Requirements:
 
@@ -17,6 +17,8 @@ Requirements:
 The 3MF reader enforces a 100 MB input/entry limit, 2,048-entry limit, 200 MB declared expanded-total limit and 200:1 compression-ratio limit. Streaming DEFLATE output is stopped when the entry limit is crossed. Import metadata is HTML-escaped before display. Cancellation is cooperative between file, archive, settings, geometry and embedded-G-code stages; browser file reads and synchronous decompression cannot be interrupted mid-operation.
 
 The G-code reader rejects files above 250 MB before reading them, parses accepted files in chunks, and supports user cancellation between chunks.
+
+The BGcode reader accepts only the official v1 `GCDE` container, limits block count, stored/expanded size and compression ratio, and extracts INI-style metadata blocks only. Unsupported encodings/compressions are skipped with an explicit warning. It does not expand MeatPack toolpaths or infer geometry from binary motion blocks.
 
 ## Shared links
 
@@ -34,7 +36,7 @@ Shared printer data requires confirmation before a new local profile is created 
 
 ## Local storage
 
-Printer storage uses a versioned v5 key with backward-compatible v4/v3/v2 loading and bounded normalization. Migration refreshes canonical fields of unchanged built-in profiles, appends new catalogue records as unowned, and preserves ownership and measurements; user-modified and custom profiles remain intact. Applied-plan history uses its own versioned key.
+Printer storage uses a versioned v5 key with backward-compatible v4/v3/v2 loading and bounded normalization. Migration refreshes canonical fields of unchanged built-in profiles, appends new catalogue records as unowned, and preserves ownership and measurements; user-modified and custom profiles remain intact. Custom materials use a separate bounded v1 key and inherit safety suitability from a built-in family. Applied-plan history uses its own versioned key.
 
 ## Measurement exchange
 

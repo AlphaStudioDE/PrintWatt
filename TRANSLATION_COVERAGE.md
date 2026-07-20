@@ -1,4 +1,4 @@
-# Translation coverage — v0.9.1 beta
+# Translation coverage — v0.9.2 beta
 
 | Language | Core interface | Advisor plan labels | Guide categories | Preflight titles/summaries | Preflight detailed steps | Older long-form tips |
 |---|---|---|---|---|---|---|
@@ -18,4 +18,4 @@
 | Japanese | Core | Core | Full | Full | English fallback | English fallback |
 | Korean | Core | Core | Full | Full | English fallback | English fallback |
 
-“Full core” means the main navigation, form controls, common choices, plan metrics, language selector, guide controls and principal status labels. Recommendation paragraphs containing printer- or material-specific values can still fall back to English until template-by-template translations are completed.
+“Full core” means the main navigation, form controls, common choices, plan metrics, language selector, guide controls and principal status labels. Polish and English include the v0.9.2 material-path, custom-material, BGcode, dryer-filter, result-card and calibration workflows. Recommendation paragraphs containing printer- or material-specific values can still fall back to English in other languages until template-by-template translations are completed.

@@ -17,11 +17,11 @@ This runs:
 - JavaScript syntax checks;
 - static project integrity checks.
 
-Install and run the 17 browser integration tests separately:
+Install and run the 22 browser integration tests across Chromium, Firefox and WebKit separately:
 
 ```bash
 pnpm install
-pnpm exec playwright install chromium
+pnpm exec playwright install chromium firefox webkit
 pnpm test:e2e
 ```
 
@@ -53,6 +53,9 @@ Verify:
 11. Guide search and anchors work.
 12. Offline cache works after first load on a supported origin.
 13. Validation page reports 30/30.
+14. BGcode metadata import creates reviewable material paths.
+15. Custom materials persist and the dryer catalogue filters correctly.
+16. The 1200×630 result card renders without a remote dependency.
 
 ## Test philosophy
 
@@ -64,4 +67,4 @@ Verify:
 
 ## Browser coverage
 
-Committed Playwright tests cover fresh-user printer selection, both complete import-to-analysis paths, untrusted import and shared-link metadata, dryer/aggregated measurement workflows, projected-versus-actual history and duplicate prevention, currency persistence, edited-profile provenance, v3-to-v4 migration, Polish dynamic output, dialog focus restoration, community measurement import, reduced-motion behavior, mobile Arabic RTL overflow and cached offline use.
+Committed Playwright tests cover fresh-user printer selection, G-code/3MF/BGcode import-to-analysis paths, multi-material review, custom materials, dryer filtering, local result-card rendering, untrusted import and shared-link metadata, dryer/aggregated measurement workflows, projected-versus-actual history and duplicate prevention, currency persistence, edited-profile provenance, profile migration, Polish dynamic output, keyboard labels/focus restoration, community measurement import, reduced-motion behavior, mobile Arabic RTL overflow and cached offline use. The same suite runs against Chromium, Firefox and WebKit.

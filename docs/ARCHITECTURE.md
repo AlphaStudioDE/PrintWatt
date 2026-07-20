@@ -39,7 +39,7 @@ Treat this file as the most important behavioral contract. UI-specific behavior 
 
 ### `app.js`
 
-DOM orchestration, local printer profiles, state collection, rendering, dismissal storage, and report integration.
+DOM orchestration, local printer/material profiles, material paths, state collection, rendering, calibration history, dismissal storage, and report integration.
 
 ### `data.js`
 
@@ -48,7 +48,10 @@ Built-in material and printer starter records. Values are not a certified databa
 ### Imports
 
 - `gcode-import.js` — chunked text G-code parser.
+- `bgcode-import.js` — bounded parser for metadata blocks from Prusa's BGcode v1 container; toolpath geometry is intentionally not expanded.
 - `3mf-import.js` — dependency-free ZIP/3MF parser and slicer metadata extraction.
+- `material-profiles.js` — normalized local custom-material storage.
+- `material-paths.js` — bounded per-path project-state normalization.
 
 Import flow:
 
@@ -67,7 +70,7 @@ Import flow:
 ### Sharing and reports
 
 - `share-codec.js` — compact URL-safe JSON codec.
-- `share-export.js` — share links, TXT/JSON export, print/PDF flow.
+- `share-export.js` — share links, TXT/JSON export, print/PDF flow and local canvas result cards.
 
 ### PWA
 
@@ -91,13 +94,15 @@ Do not duplicate advisor rules inside tests or validation UI.
 Local browser storage currently holds:
 
 - printer profiles and material-specific power measurements;
+- user-defined material profiles;
 - language preference;
 - dismissed recommendation keys/reasons;
 - possibly PWA cache state through the browser.
 - applied-plan history and cumulative local savings.
 - dryer selection and plan-versus-measured result history.
+- material paths in shared configurations and a measurement-derived calibration summary.
 
-Printer profiles use the normalized `printwatt-printer-profiles-v3` schema with backward-compatible v2 loading. Other persisted features use independent versioned keys.
+Printer profiles use the normalized v5 schema with backward-compatible migration. Other persisted features use independent, bounded versioned keys.
 
 Playwright is a development-only dependency used for end-to-end browser tests; the production site remains dependency-free.
 

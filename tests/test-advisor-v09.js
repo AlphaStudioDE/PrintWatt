@@ -16,6 +16,20 @@ assert.equal(e1Plans[1].chambers,1,'two spools fit one rated E1 chamber');
 assert.equal(e1Plans[1].dryEnergy,.48,'one 120 W E1 chamber for four hours should use rated 0.48 kWh');
 const overloaded=state({spools:3,chambers:1,dryerSpoolsPerChamber:2,dryerMaxChambers:2}),overloadedPlans=core.buildPlans(overloaded,{materials:[overloaded.material]}).map(p=>core.estimatePlan(overloaded,p));
 assert(core.analyze(overloaded,overloadedPlans).rules.some(r=>r.id==='dryer-capacity'),'dryer capacity warning must use spools per chamber');
+const petg={id:'PETG',name:'PETG',energy:.84,nozzle:[220,260],bed:[65,85],enclosure:false,ok:{decorative:1}};
+const multi=state({grams:100,materialPaths:[{material:state().material,grams:40,spools:1,dryerHours:0,storedDry:true,wet:false},{material:petg,grams:60,spools:1,dryerHours:3,storedDry:false,wet:true}]});
+multi.printer.materials.push('PETG');multi.printer.measurements.PETG={watts:220,source:'measured'};
+const primaryOnlyAlternative={...printer(),id:'primary-only',name:'Primary only',defaultPower:50,measurements:{PLA:{watts:50,source:'measured'}}};multi.printers.push(primaryOnlyAlternative);
+const multiPlans=core.buildPlans(multi,{materials:[multi.material,petg]}).map(p=>core.estimatePlan(multi,p)),multiResult=core.analyze(multi,multiPlans);
+assert(multiPlans[0].dryEnergy>.39,'additional material-path drying must contribute energy');
+assert(multiResult.keep.some(text=>text.includes('Multi-material paths')),'multi-material audit must disclose shared print-time modelling');
+assert(multiPlans.every(plan=>plan.material.id==='PLA'),'multi-material plans must not silently replace the primary material');
+assert(multiPlans.every(plan=>plan.printer.id!=='primary-only'),'alternative printers must support every material path');
+assert.equal(multiPlans[0].power,180,'multi-material print power must be weighted by explicit filament allocation');
+const incompleteMulti=state({grams:100,materialPaths:[{material:state().material,grams:100,spools:1,dryerHours:0,storedDry:true,wet:false},{material:petg,grams:0,spools:1,dryerHours:0,storedDry:true,wet:false}]});
+incompleteMulti.printer.materials.push('PETG');
+const incompletePlans=core.buildPlans(incompleteMulti,{materials:[incompleteMulti.material,petg]}).map(p=>core.estimatePlan(incompleteMulti,p));
+assert(core.analyze(incompleteMulti,incompletePlans).rules.some(r=>r.id==='material-path-empty'),'every selected material path must require a positive allocation');
 
 const sourceGate=state();
 const starterAlternative={...printer(),id:'starter-alt',name:'Starter alternative',defaultPower:60,measurements:{PLA:{watts:60,source:'starter'}}};
@@ -26,4 +40,4 @@ assert.equal(sourcePlans[3].printer.id,starterAlternative.id,'starter-only print
 starterAlternative.measurements.PLA.source='measured';
 sourcePlans=core.buildPlans(sourceGate,{materials:[sourceGate.material]});
 assert.equal(sourcePlans[1].printer.id,starterAlternative.id,'safe plan may switch printers when both values are measured');
-console.log('advisor v0.9.1 behavior: ok');
+console.log('advisor v0.9.2 behavior: ok');

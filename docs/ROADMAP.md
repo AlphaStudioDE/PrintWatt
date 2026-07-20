@@ -21,35 +21,40 @@
 - Added a restrained, contextual Chitu Systems FilaPartner E1 recommendation linked to the official product page.
 - Expanded dryer selection to 18 verified manufacturer profiles across 8 brands, grouped by manufacturer and backed by official power/capacity evidence.
 
+## Completed in v0.9.2 beta
+
+- Added reliable multi-material project paths with explicit allocations, per-path compatibility and drying checks, and shared print time.
+- Added bounded local custom-material profiles based on built-in safety families.
+- Added dryer search/manufacturer filters, a local 1200×630 result card and broader multi-material slicer metadata.
+- Added Prusa BGcode v1 metadata parsing without expanding toolpaths.
+- Added a measured-result calibration factor, real-world collection protocol and CSV export.
+- Expanded keyboard/labelling checks and configured Chromium, Firefox and WebKit coverage.
+- Completed Polish and English copy for the new workflows; other incomplete languages keep disclosed English fallback.
+
 ## Current reliability work
 
 - Test the deployed GitHub Pages update path after each release.
-- Add automated keyboard and screen-reader checks beyond the current labels and dialog semantics.
+- Collect real wall-meter datasets; software can support the protocol but cannot manufacture physical evidence.
+- Add more real BGcode and multi-material fixtures as slicer variants become available.
 - Review incomplete long-form translations; Polish and English remain the release-quality languages.
 
 ## Next coherent milestone
 
 Recommended smallest coherent milestone:
 
-**Reliable multi-material project modelling**
+**Evidence-backed calibration dataset**
 
-- Represent distinct material paths without collapsing them into one material.
-- Map slicer metadata to each path only when the association is reliable.
-- Calculate drying and printing demand per path while preserving shared machine time.
-- Keep explicit manual review when metadata is incomplete or ambiguous.
-- Add fixtures from multiple slicers and negative tests for unsafe inference.
-
-This milestone improves credibility without changing the core product model or adding a backend.
+- Gather at least five comparable wall-meter jobs for each initial printer/material workflow.
+- Keep successful, defective and failed prints in the dataset.
+- Compare planned and measured energy, time and filament without silently auto-correcting user profiles.
+- Publish the measurement protocol before publishing aggregate claims.
 
 ## P1
 
-- User-defined material profiles.
-- Full multiple-object/multiple-material 3MF calculations (detection and safe fallback already exist).
-- Broader slicer metadata coverage.
-- Exportable visual result card.
-- Full long-form guide translations.
-- Optional Playwright accessibility/RTL test suite.
-- Binary `.bgcode` parsing, once a maintained and testable parser path is available.
+- Full multiple-object 3MF object-to-path association where metadata is unambiguous.
+- Full long-form guide translations beyond Polish and English.
+- Deeper automated screen-reader semantics beyond current keyboard, label and RTL coverage.
+- Additional real BGcode fixture coverage, including checksum-bearing and compressed metadata blocks.
 
 ## P2
 

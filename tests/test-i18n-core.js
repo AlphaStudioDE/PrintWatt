@@ -19,6 +19,7 @@ assert.strictEqual(api.t('2 → 1 dryer chamber'),'komory suszarki 2 → 1');
 assert.strictEqual(api.t('ABS is not enabled in the local Test profile. Confirm hot-end, bed, enclosure and manufacturer limits.'),'Materiał ABS nie jest włączony w lokalnym profilu drukarki Test. Sprawdź ograniczenia hotendu, stołu, obudowy i producenta.');
 assert.strictEqual(api.t('The entered 270°C is above the 190–250°C starter range. Check the exact filament data sheet.'),'Podane 270°C przekracza startowy zakres 190–250°C. Sprawdź kartę techniczną konkretnego filamentu.');
 assert.strictEqual(api.t('Multiple materials were detected (PLA, PETG). Select the material manually and audit each material path separately.'),'Wykryto wiele materiałów (PLA, PETG). Wybierz materiał ręcznie i przeanalizuj osobno każdą ścieżkę materiałową.');
+assert.strictEqual(api.t('Multiple materials were detected (PLA, PETG). Review the generated material paths and allocate filament before analysis.'),'Wykryto wiele materiałów (PLA, PETG). Przed analizą sprawdź utworzone ścieżki materiałowe i przydziel filament.');
 const ar=load('ar');assert.strictEqual(ar.language,'ar');assert.strictEqual(ar.languages.ar.dir,'rtl');assert.notStrictEqual(ar.t('Advisor'),'Advisor');
 assert.strictEqual(ar.usesEnglishFallback,true);
 const zh=load('zh-CN');assert.notStrictEqual(zh.t('Energy-Saving Guide'),'Energy-Saving Guide');

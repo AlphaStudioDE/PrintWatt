@@ -1,4 +1,4 @@
-# PrintWatt v0.9.1 beta
+# PrintWatt v0.9.2 beta
 
 PrintWatt is a static, privacy-friendly, multilingual 3D-printing energy advisor and searchable energy-saving guide. It runs on GitHub Pages without a backend, user account, tracker, or upload service.
 
@@ -27,7 +27,7 @@ The production site has no runtime dependencies. Browser tests use a development
 
 ```bash
 pnpm install
-pnpm exec playwright install chromium
+pnpm exec playwright install chromium firefox webkit
 pnpm test:e2e
 ```
 
@@ -42,16 +42,18 @@ pnpm test:e2e
 - material-specific power measurements and source labels;
 - versioned local measurement import/export with protected provenance;
 - wall-meter energy-to-average-power calculation with local measurement provenance;
-- sourced dryer profiles, starting with Chitu Systems FilaPartner E1;
+- searchable sourced dryer catalogue and a contextual Chitu Systems FilaPartner E1 recommendation;
+- local custom material profiles and explicit multi-material paths;
 - contextual Chitu Systems E1 dryer recommendation;
 - projected-versus-measured plan history with print outcomes and median energy error;
-- local text G-code import;
+- local text G-code and Prusa BGcode metadata import;
 - local 3MF import;
 - cooperative import cancellation and safe multi-material detection;
 - searchable 49-tip guide;
 - 15 interface languages and Arabic RTL;
 - PWA/offline cache;
-- TXT/JSON/print report export;
+- TXT/JSON/print report export plus a local 1200×630 result card;
+- real-world result calibration summary and CSV export;
 - private shareable configuration links;
 - live and automated 30-scenario validation;
 - local applied-plan history and cumulative savings export;
@@ -62,7 +64,7 @@ pnpm test:e2e
 - `advisor-core.js` — shared rule engine;
 - `app.js` — Advisor UI/state;
 - `data.js` — starter materials and printers;
-- `gcode-import.js`, `3mf-import.js` — local parsers;
+- `gcode-import.js`, `bgcode-import.js`, `3mf-import.js` — local parsers;
 - `guide-data.js` — canonical guide;
 - `i18n.js`, `guide-i18n.js` — translations;
 - `validation-scenarios.js` — behavioral specification;

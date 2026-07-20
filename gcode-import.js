@@ -95,12 +95,14 @@
     if (/\bABS\b/.test(raw)) return "ABS";
     return null;
   }
+  function normalizeMaterialList(value){return [...new Set(String(value??"").split(/[;,|]/).map(normalizeMaterial).filter(Boolean))];}
 
   function createState() {
     return {
       slicer: "Unknown slicer",
       values: {},
       warnings: [],
+      materialsDetected: [],
       raw: {},
       lineCount: 0,
       filamentDiameter: 1.75,
@@ -184,7 +186,8 @@
     }
 
     if ((match = text.match(/(?:filament_type|material_type|filament type|material)\s*[:=]\s*(.+)$/i))) {
-      const material = normalizeMaterial(match[1]);
+      const detected=normalizeMaterialList(match[1]);state.materialsDetected=[...new Set([...state.materialsDetected,...detected])];
+      const material = detected[0]||normalizeMaterial(match[1]);
       if (material) put(state, "material", material, "high", "Slicer material metadata", match[1].trim());
     }
 
@@ -344,7 +347,8 @@
 
     if (!state.values.printHours) state.warnings.push("No reliable total print time was found. Enter the slicer's estimate manually.");
     if (!state.values.filamentUsed) state.warnings.push("No filament weight or usable length metadata was found.");
-    if (!state.values.material) state.warnings.push("Material type was not recognized. Select it manually.");
+    if(state.materialsDetected.length>1){delete state.values.material;state.warnings.push(`Multiple materials were detected (${state.materialsDetected.join(", ")}). Review the generated material paths and allocate filament before analysis.`);}
+    else if (!state.values.material) state.warnings.push("Material type was not recognized. Select it manually.");
     if (state.slicer === "Unknown slicer") state.warnings.push("The slicer was not identified, so fewer metadata fields may be available.");
 
     return {
@@ -353,7 +357,8 @@
       slicer: state.slicer,
       lineCount: state.lineCount,
       values: state.values,
-      warnings: [...new Set(state.warnings)]
+      warnings: [...new Set(state.warnings)],
+      materialsDetected:state.materialsDetected
     };
   }
 
@@ -462,7 +467,11 @@
       if (!file) return;
       const lower = file.name.toLowerCase();
       if (lower.endsWith(".bgcode")) {
-        setStatus("Binary .bgcode is not supported yet. Export ordinary text G-code from the slicer.", "bad");
+        if(!global.PrintWattBgcode){setStatus("Binary G-code metadata parser is unavailable.","bad");return;}
+        resultHost.classList.add("hidden");setStatus("Reading the binary G-code metadata locally…","working");progress.value=0;if(activeController)activeController.abort();const controller=new AbortController();activeController=controller;if(cancelButton)cancelButton.classList.remove("hidden");
+        try{render(await global.PrintWattBgcode.parseFile(file,ratio=>{progress.value=Math.round(ratio*100);setStatus(`Reading locally… ${Math.round(ratio*100)}%`,"working");},{signal:controller.signal}));}
+        catch(error){if(error&&error.name==="AbortError")setStatus("G-code import cancelled.","working");else{console.error(error);setStatus(error.message||"The binary G-code file could not be parsed.","bad");}}
+        finally{if(activeController===controller){activeController=null;if(cancelButton)cancelButton.classList.add("hidden");}}
         return;
       }
       if (!/\.(gcode|gco|gc|txt)$/i.test(file.name)) {
@@ -540,6 +549,7 @@
           setValue("material", values.material.value); applied.push("material");
         } else skipped.push("unrecognized material");
       }
+      if(currentResult.materialsDetected&&currentResult.materialsDetected.length>1&&window.PrintWattApp&&window.PrintWattApp.setImportedMaterialPaths){window.PrintWattApp.setImportedMaterialPaths(currentResult.materialsDetected);applied.push("material paths");}
       if (selected.includes("printerName") && values.printerName) {
         if (choosePrinterByName(values.printerName.value)) applied.push("printer");
         else skipped.push("printer profile was not found in your library");
@@ -584,7 +594,7 @@
     reset();
   }
 
-  const api = { parseText, parseFile, normalizeMaterial, parseDuration, escapeHtml, FIELD_LABELS, limits: { MAX_FILE_BYTES } };
+  const api = { parseText, parseFile, normalizeMaterial, normalizeMaterialList, parseDuration, escapeHtml, FIELD_LABELS, limits: { MAX_FILE_BYTES } };
   global.PrintWattGcode = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof document !== "undefined") {

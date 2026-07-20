@@ -30,6 +30,8 @@
 
 Each material also carries an evidence record labelled `starter-heuristic`, with a review date and a methodology link. These family-level values are starting points, not filament certification; the exact manufacturer's current data sheet remains authoritative.
 
+Local custom materials add `custom: true` and `baseId`. They inherit functional suitability from the selected built-in family while allowing the user to record an exact name, nozzle/bed range, drying level and enclosure requirement. They are capped at 100 records and stored under `printwatt-material-profiles-v1`.
+
 ## Printer profile
 
 ```js
@@ -92,6 +94,7 @@ Important fields:
   jobName, part, x, y, z,
   heat, fine, strength, uv, flex, flame, chemical,
   material,
+  materialPaths: [{ id, material, grams, spools, dryerHours, storedDry, wet }],
   printer, printers,
   dryerHours, dryerPower, spools, chambers, storedDry, wet,
   nozzle, layer, walls, infill,
@@ -102,6 +105,8 @@ Important fields:
   price, currency
 }
 ```
+
+The primary path receives the unallocated remainder of total filament. Up to seven additional paths can be entered. Every selected path needs a positive allocation; path allocations cannot exceed the total. Print time remains shared while compatibility and drying demand are evaluated per path. Because slicer metadata does not reliably expose time per tool, allocated filament mass is disclosed and used only as a planning proxy when weighting material-specific printer power. Automatic material substitution is disabled and alternative printers must support every path.
 
 ## Plan
 
@@ -143,7 +148,7 @@ Recommendation keys are durable behavior identifiers. Changing a key affects dis
 
 ## Applied-plan history
 
-An applied entry stores a job name, audit identifier, date, selected plan/printer/material, baseline and applied estimates, and projected energy/time/material savings. The same plan cannot be added twice from one analysis. An optional `actual` record stores wall-meter printer energy, dryer energy, time, material and outcome. Projected savings are never relabelled as measured savings; the summary reports median absolute energy error for entries with actual results. Entries can be deleted individually. History remains local, is capped at 250 entries, and exports as versioned JSON.
+An applied entry stores a job name, audit identifier, date, selected plan/printer/material, baseline and applied estimates, and projected energy/time/material savings. The same plan cannot be added twice from one analysis. An optional `actual` record stores wall-meter printer energy, dryer energy, time, material and outcome. Projected savings are never relabelled as measured savings; the summary reports median absolute energy error and, after five results, the median measured-to-planned factor without silently changing any profile. Entries can be deleted individually. History remains local, is capped at 250 entries, and exports as versioned JSON or calibration CSV.
 
 ## Dryer profile
 

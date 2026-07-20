@@ -24,7 +24,8 @@ Inputs may be entered manually or imported from G-code/3MF:
 
 - part purpose and functional requirements;
 - dimensions;
-- selected material;
+- primary material and optional additional material paths;
+- user-defined local material profiles based on a known family;
 - owned and selected printers;
 - nozzle/layer/walls/infill/temperatures;
 - supports, raft, brim, adaptive layers;
@@ -43,9 +44,11 @@ Outputs:
 - ability to dismiss non-safety optimisations with a reason;
 - next-best recalculation;
 - report export and shareable configuration.
+- locally generated social result card;
 - explicit currency context;
 - local history of applied plans with projected savings kept separate from real meter/slicer results;
 - sourced dryer profiles with rated chamber capacity and editable power.
+- calibration evidence after at least five comparable measured results.
 
 ### Guide
 

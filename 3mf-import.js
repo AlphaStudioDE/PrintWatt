@@ -450,7 +450,7 @@
       if(entry.uncompressedSize<=60*1024*1024){try{mergeGcode(state,global.PrintWattGcode.parseText(await entry.text(),{name:embedded,size:entry.uncompressedSize}));}catch(e){state.warnings.push("The embedded G-code could not be analyzed.");}}
       else state.warnings.push("Embedded G-code is larger than 60 MB and was skipped to protect browser memory.");
     }
-    if(state.materialsDetected.length>1){delete state.values.material;state.warnings.push(`Multiple materials were detected (${state.materialsDetected.join(", ")}). Select the material manually and audit each material path separately.`);}
+    if(state.materialsDetected.length>1){delete state.values.material;state.warnings.push(`Multiple materials were detected (${state.materialsDetected.join(", ")}). Review the generated material paths and allocate filament before analysis.`);}
     if(!settings.length)state.warnings.push("This appears to be a geometry-only 3MF file. Slicer settings may not be present.");
     if(!state.values.printHours)state.warnings.push("No reliable print-time estimate was found. Slice the project or import its G-code for time and energy calculations.");
     if(!state.values.filamentUsed)state.warnings.push("No reliable filament weight was found. Slice the project or enter the value manually.");
@@ -502,6 +502,7 @@
       if(!current)return;const selected=[...fields.querySelectorAll("input[data-field]:checked")].map(i=>i.dataset.field),v=current.values,applied=[],skipped=[];
       const set=(id,value)=>{const el=document.getElementById(id);if(!el)return false;if(el.type==="checkbox")el.checked=Boolean(value);else{const previous=el.value;el.value=String(value);if(!el.checkValidity()){el.value=previous;return false;}}el.dispatchEvent(new Event("change",{bubbles:true}));return true;};
       if(selected.includes("material")&&v.material){const el=document.getElementById("material");if([...el.options].some(o=>o.value===v.material.value)){set("material",v.material.value);applied.push("material");}else skipped.push("unrecognized material");}
+      if(current.materialsDetected.length>1&&window.PrintWattApp&&window.PrintWattApp.setImportedMaterialPaths){window.PrintWattApp.setImportedMaterialPaths(current.materialsDetected);applied.push("material paths");}
       if(selected.includes("printerName")&&v.printerName){if(choosePrinter(v.printerName.value))applied.push("printer");else skipped.push("printer profile was not found in your local library");}
       const map={printHours:"printHours",filamentUsed:"filamentUsed",layerHeight:"layerHeight",nozzleTemp:"nozzleTemp",bedTemp:"bedTemp",sizeX:"sizeX",sizeY:"sizeY",sizeZ:"sizeZ",walls:"walls",infill:"infill",supports:"supports",raft:"raft",brim:"brim",adaptive:"adaptive"};
       for(const [field,id] of Object.entries(map))if(selected.includes(field)&&v[field]){if(set(id,v[field].value))applied.push(field);else skipped.push(`${field}: value outside the allowed range`);}

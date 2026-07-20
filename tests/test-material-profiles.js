@@ -1,0 +1,14 @@
+const assert=require("assert");
+const api=require("../material-profiles.js");
+const builtIns=[{id:"PLA",name:"PLA",nozzle:[190,230],bed:[0,65],dry:"low",enclosure:false,energy:1,ok:{prototype:1},evidence:{}}];
+const profile=api.normalize({name:"Maker PLA Red",baseId:"PLA",nozzleMin:205,nozzleMax:220,bedMin:50,bedMax:60,dry:"medium"},builtIns);
+assert(profile.custom);
+assert.equal(profile.baseId,"PLA");
+assert.deepEqual(profile.nozzle,[205,220]);
+assert.deepEqual(profile.bed,[50,60]);
+assert.equal(profile.ok.prototype,1,"custom profile must preserve base safety heuristics");
+assert(!api.normalize({name:"",baseId:"PLA"},builtIns),"blank names must be rejected");
+const stored=new Map();const storage={getItem:key=>stored.get(key)||null,setItem:(key,value)=>stored.set(key,value)};
+assert(api.save(storage,[profile]));
+assert.equal(api.load(storage,builtIns).length,1);
+console.log("custom material profiles: ok");
