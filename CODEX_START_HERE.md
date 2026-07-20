@@ -27,7 +27,7 @@ It has two complementary surfaces:
 
 ## State at handoff
 
-- Product version: **v0.9.1-beta.5**
+- Product version: **v0.9.1-beta.6**
 - Runtime: vanilla HTML/CSS/JavaScript
 - Backend: none
 - Build step: none

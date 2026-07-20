@@ -179,7 +179,7 @@ function renderProfiles(){
   else if([...selectedPrinter.options].some(o=>o.value==="kobra-3-max"))selectedPrinter.value="kobra-3-max";
   else if(selectedPrinter.options.length)selectedPrinter.selectedIndex=0;
   const onboarding=$("printerOnboarding");
-  if(onboarding){onboarding.textContent=ownedProfiles().length?tr("Only checked printers can be recommended for this job."):tr("Start by checking at least one printer you own, or add your own profile.");onboarding.classList.toggle("attention",!ownedProfiles().length);}
+  if(onboarding){const ownedCount=ownedProfiles().length;onboarding.textContent=ownedCount?tr("Owned printers available for this job: {count}. Use the open catalogue below to add or remove printers.",{count:ownedCount}):tr("Start by checking at least one printer you own, or add your own profile.");onboarding.classList.toggle("attention",!ownedCount);}
   const catalog=document.querySelector(".printer-catalog");if(catalog&&!ownedProfiles().length)catalog.open=true;
   syncPower();
 }
@@ -428,7 +428,7 @@ $("auditForm").addEventListener("submit",e=>{
   const s=getState();if(!s.printer){status.textContent=tr("Select at least one printer you own.");$("printerOnboarding").scrollIntoView({behavior:"smooth",block:"center"});return;}
   if(!Object.values(s).filter(v=>typeof v==="number").every(Number.isFinite)){status.textContent=tr("All numeric values must be finite numbers.");return;}
   const plans=buildPlans(s).map(p=>estimatePlan(s,p));const result=analyze(s,plans);
-  lastAudit={version:"0.9.1-beta.5",createdAt:new Date().toISOString(),state:s,plans,result};
+  lastAudit={version:"0.9.1-beta.6",createdAt:new Date().toISOString(),state:s,plans,result};
   renderPlans(plans,s);$("rules").innerHTML=result.rules.map(recHtml).join("");$("suggestions").innerHTML=result.ideas.map(recHtml).join("");
   $("keepList").innerHTML=`<ul>${result.keep.map(x=>`<li>${escHtml(tr(x))}</li>`).join("")}</ul>`;renderDismissedSummary();$("results").classList.remove("hidden");
   window.dispatchEvent(new CustomEvent("printwatt:audit",{detail:lastAudit}));

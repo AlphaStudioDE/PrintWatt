@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.1-beta.6 — 2026-07-20
+
+- Opened the owned-printer catalogue by default so the complete printer library is immediately discoverable.
+- Clarified that the planned-printer list contains only profiles marked as owned and shows the current owned count.
+- Added Polish and English copy plus browser regression coverage for the default-open catalogue.
+
 ## v0.9.1-beta.5 — 2026-07-19
 
 - Replaced the single-profile catalogue selector with compact cards for every matching printer.

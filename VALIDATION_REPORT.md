@@ -1,4 +1,4 @@
-# PrintWatt v0.9.1-beta.5 Validation Report
+# PrintWatt v0.9.1-beta.6 Validation Report
 
 ## Result
 

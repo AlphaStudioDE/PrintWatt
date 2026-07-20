@@ -179,8 +179,9 @@ test('market printer catalogue is searchable and Chitu E1 is recommended context
   await expect(page.locator('.dryer-recommendation')).toContainText('Recommended dryer');
   await expect(page.locator('.dryer-recommendation a')).toHaveAttribute('href','https://www.chitusystems.com/products/filament-dryer');
   const catalog=page.locator('.printer-catalog');
+  await expect(catalog).toHaveAttribute('open','');
   const search=page.locator('#printerSearch');
-  if(!await search.isVisible())await catalog.locator(':scope > summary').click();
+  await expect(search).toBeVisible();
   await search.fill('QIDI');
   await expect(page.locator('#printerGrid .printer')).toHaveCount(3);
   await expect(page.locator('#printerCount')).toContainText('3');

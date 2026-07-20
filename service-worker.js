@@ -1,7 +1,7 @@
-const CACHE="printwatt-v0.9.1-beta.5";
+const CACHE="printwatt-v0.9.1-beta.6";
 const CORE=[
-  "./","./index.html","./guide.html","./methodology.html","./validation.html","./offline.html","./styles.css?v=0.9.1-beta.5","./i18n.js?v=0.9.1-beta.5","./data.js?v=0.9.1-beta.5","./dryer-data.js?v=0.9.1-beta.5","./measurement-exchange.js?v=0.9.1-beta.5","./advisor-core.js?v=0.9.1-beta.5","./app.js?v=0.9.1-beta.5",
-  "./validation-scenarios.js?v=0.9.1-beta.5","./validation.js?v=0.9.1-beta.5","./gcode-import.js?v=0.9.1-beta.5","./3mf-import.js?v=0.9.1-beta.5","./guide-data.js?v=0.9.1-beta.5","./guide-i18n.js?v=0.9.1-beta.5","./guide.js?v=0.9.1-beta.5","./share-codec.js?v=0.9.1-beta.5","./share-export.js?v=0.9.1-beta.5","./pwa.js?v=0.9.1-beta.5",
+  "./","./index.html","./guide.html","./methodology.html","./validation.html","./offline.html","./styles.css?v=0.9.1-beta.6","./i18n.js?v=0.9.1-beta.6","./data.js?v=0.9.1-beta.6","./dryer-data.js?v=0.9.1-beta.6","./measurement-exchange.js?v=0.9.1-beta.6","./advisor-core.js?v=0.9.1-beta.6","./app.js?v=0.9.1-beta.6",
+  "./validation-scenarios.js?v=0.9.1-beta.6","./validation.js?v=0.9.1-beta.6","./gcode-import.js?v=0.9.1-beta.6","./3mf-import.js?v=0.9.1-beta.6","./guide-data.js?v=0.9.1-beta.6","./guide-i18n.js?v=0.9.1-beta.6","./guide.js?v=0.9.1-beta.6","./share-codec.js?v=0.9.1-beta.6","./share-export.js?v=0.9.1-beta.6","./pwa.js?v=0.9.1-beta.6",
   "./manifest.webmanifest","./icons/printwatt.svg","./icons/printwatt-192.png","./icons/printwatt-512.png","./icons/printwatt-180.png","./icons/printwatt-social.png"
 ];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE))));

@@ -1,6 +1,6 @@
 {
   "name": "printwatt",
-  "version": "0.9.1-beta.5",
+  "version": "0.9.1-beta.6",
   "private": true,
   "description": "Static, privacy-friendly 3D-printing energy advisor and guide.",
   "scripts": {
