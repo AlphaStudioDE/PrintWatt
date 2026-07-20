@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.9.1-beta.7 — 2026-07-20
+
+- Expanded the dryer catalogue from one manufacturer profile to 18 verified profiles across 8 manufacturers, plus the editable custom profile.
+- Grouped dryer choices by manufacturer while keeping Chitu Systems FilaPartner E1 as the single contextual recommendation.
+- Added official-source rated power, spool capacity, independent-chamber modelling and temperature ranges where published.
+- Added complete Polish evidence copy and catalogue-integrity tests that reject missing, duplicated or unsourced dryer records.
+
 ## v0.9.1-beta.6 — 2026-07-20
 
 - Opened the owned-printer catalogue by default so the complete printer library is immediately discoverable.

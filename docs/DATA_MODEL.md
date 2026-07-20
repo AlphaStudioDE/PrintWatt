@@ -149,12 +149,13 @@ An applied entry stores a job name, audit identifier, date, selected plan/printe
 
 ```js
 {
-  id, name,
+  id, manufacturer, name,
   chambers, spoolsPerChamber,
   wattsPerChamber,
   source,
+  temperature,             // optional published control range
   evidence: { reviewed, note, url }
 }
 ```
 
-`wattsPerChamber` is a rated or editable input. Actual energy can differ when a thermostatic heater cycles.
+`chambers` counts independently switchable heating zones, not physical lids or shelves. A shared four-spool box is one chamber; a dual-zone dryer is two. `wattsPerChamber` is a rated or explicitly allocated planning input. Actual energy can differ when a thermostatic heater cycles. Manufacturer profiles require a current official HTTPS evidence link; the custom profile remains an editable estimate.

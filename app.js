@@ -125,7 +125,14 @@ MATERIALS.forEach(m=>{
 });
 
 const dryerSelect=$("dryerProfile");
-DRYER_PROFILES.forEach(profile=>{const option=document.createElement("option");option.value=profile.id;option.textContent=profile.name;dryerSelect.appendChild(option);});
+const customDryer=DRYER_PROFILES.find(profile=>profile.id==="custom");
+if(customDryer){const option=document.createElement("option");option.value=customDryer.id;option.textContent=tr(customDryer.name);dryerSelect.appendChild(option);}
+const dryerManufacturers=[...new Set(DRYER_PROFILES.filter(profile=>profile.id!=="custom").map(profile=>profile.manufacturer))].sort((a,b)=>a.localeCompare(b));
+dryerManufacturers.forEach(manufacturer=>{
+  const group=document.createElement("optgroup");group.label=manufacturer;
+  DRYER_PROFILES.filter(profile=>profile.manufacturer===manufacturer).forEach(profile=>{const option=document.createElement("option");option.value=profile.id;option.textContent=profile.name;group.appendChild(option);});
+  dryerSelect.appendChild(group);
+});
 function selectedDryer(){return DRYER_PROFILES.find(profile=>profile.id===dryerSelect.value)||DRYER_PROFILES[0];}
 function syncDryerProfile(){
   const dryer=selectedDryer(),evidence=$("dryerEvidence");
@@ -428,7 +435,7 @@ $("auditForm").addEventListener("submit",e=>{
   const s=getState();if(!s.printer){status.textContent=tr("Select at least one printer you own.");$("printerOnboarding").scrollIntoView({behavior:"smooth",block:"center"});return;}
   if(!Object.values(s).filter(v=>typeof v==="number").every(Number.isFinite)){status.textContent=tr("All numeric values must be finite numbers.");return;}
   const plans=buildPlans(s).map(p=>estimatePlan(s,p));const result=analyze(s,plans);
-  lastAudit={version:"0.9.1-beta.6",createdAt:new Date().toISOString(),state:s,plans,result};
+  lastAudit={version:"0.9.1-beta.7",createdAt:new Date().toISOString(),state:s,plans,result};
   renderPlans(plans,s);$("rules").innerHTML=result.rules.map(recHtml).join("");$("suggestions").innerHTML=result.ideas.map(recHtml).join("");
   $("keepList").innerHTML=`<ul>${result.keep.map(x=>`<li>${escHtml(tr(x))}</li>`).join("")}</ul>`;renderDismissedSummary();$("results").classList.remove("hidden");
   window.dispatchEvent(new CustomEvent("printwatt:audit",{detail:lastAudit}));

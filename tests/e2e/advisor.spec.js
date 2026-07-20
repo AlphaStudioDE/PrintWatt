@@ -65,9 +65,16 @@ test('applied plan history records local impact',async({page})=>{
 });
 
 test('Chitu E1 profile and wall-meter helper use sourced measured values',async({page})=>{
+  await expect(page.locator('#dryerProfile optgroup')).toHaveCount(8);
+  await expect(page.locator('#dryerProfile option')).toHaveCount(19);
   await page.locator('#dryerProfile').selectOption('chitu-e1');
   await expect(page.locator('#dryerPower')).toHaveValue('120');
   await expect(page.locator('#dryerEvidence')).toContainText('two independent 120 W');
+  await page.locator('#spools').fill('4');
+  await page.locator('#dryerProfile').selectOption('creality-spacepi-x4');
+  await expect(page.locator('#dryerPower')).toHaveValue('180');
+  await expect(page.locator('#dryerChambers')).toHaveValue('2');
+  await expect(page.locator('#dryerEvidence')).toContainText('360 W total');
   await page.locator('#loadExample').click();
   await page.locator('.measurement-helper summary').click();
   await page.locator('#meterEnergy').fill('1.2');

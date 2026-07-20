@@ -27,7 +27,7 @@ It has two complementary surfaces:
 
 ## State at handoff
 
-- Product version: **v0.9.1-beta.6**
+- Product version: **v0.9.1-beta.7**
 - Runtime: vanilla HTML/CSS/JavaScript
 - Backend: none
 - Build step: none
@@ -35,6 +35,7 @@ It has two complementary surfaces:
 - Local file parsing: `.gcode` and `.3mf`
 - Languages: 15 interface languages, Arabic RTL included
 - Printer catalogue: 41 built-in profiles across 10 manufacturers, plus custom local profiles
+- Dryer catalogue: 18 verified manufacturer profiles across 8 manufacturers, plus a custom editable profile
 - Validation: 30 advisor scenarios plus 17 Playwright end-to-end flows
 - PWA/offline: implemented
 - Sharing/export: implemented

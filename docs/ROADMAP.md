@@ -19,6 +19,7 @@
 - Added v4 printer-profile migration, atomic PWA release assets, cooperative 3MF cancellation and multi-material detection.
 - Expanded the curated market catalogue to 41 sourced profiles with a compact selected-profile browser, manufacturer filters and v5 migration.
 - Added a restrained, contextual Chitu Systems FilaPartner E1 recommendation linked to the official product page.
+- Expanded dryer selection to 18 verified manufacturer profiles across 8 brands, grouped by manufacturer and backed by official power/capacity evidence.
 
 ## Current reliability work
 

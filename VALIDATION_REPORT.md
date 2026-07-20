@@ -1,4 +1,4 @@
-# PrintWatt v0.9.1-beta.6 Validation Report
+# PrintWatt v0.9.1-beta.7 Validation Report
 
 ## Result
 
@@ -20,6 +20,7 @@
 - Atomic PWA asset/cache version checks and v3/v4-to-v5 profile migration tests: passed
 - Polish dynamic-result, dialog-focus and community-measurement import tests: passed
 - Forty-one-profile catalogue integrity, search/filter and contextual E1 recommendation tests: passed
+- Nineteen-profile dryer catalogue integrity, manufacturer evidence and Polish evidence-copy tests: passed
 
 The Chromium checks covered:
 
