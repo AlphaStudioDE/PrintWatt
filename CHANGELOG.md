@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added optional Buy Me a Coffee and PayPal support information to the repository README and GitHub funding configuration; application behavior is unchanged.
+
 ## v0.9.2-beta.1 — 2026-07-20
 
 - Added explicit multi-material paths with per-path filament allocation, compatibility, wet-state and drying demand while preserving shared print time.
