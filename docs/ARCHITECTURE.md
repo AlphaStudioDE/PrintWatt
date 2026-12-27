@@ -49,7 +49,11 @@ DOM orchestration, local printer/material profiles, material paths, state collec
 
 ### `data.js`
 
-Built-in material and printer starter records. Values are not a certified database. Power values are placeholders or starter estimates unless explicitly measured.
+Built-in material and printer starter records. Values are not a certified database. The core's `profilePower` reads explicit per-material manufacturer averages where available; other factory values are starter estimates. Saved user records take priority. The Advisor, validation page and Node runner share this lookup.
+
+### `dryer-data.js`
+
+Standalone dryers are modelled by heating zone. Active feeders are separate job inputs with an explicit meter boundary. Only separate cycles add energy to drying; one whole-job meter replaces the printer average. See [hardware and evidence](HARDWARE.md).
 
 ### Imports
 

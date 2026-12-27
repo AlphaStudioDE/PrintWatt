@@ -31,6 +31,10 @@ assert.strictEqual(api.t('Estimated change: {from} → {to} {unit}',{from:'25',t
 for(const text of ['Dark mode','Live estimate','Compare by','Spiral vase','Wave lamp','Helical gear','Added to history','Transfer measurements or reset profiles','49 ways to print with less waste.']){
   assert.notStrictEqual(api.t(text),text,text+' should have a Polish label');
 }
+for(const dryer of require('../dryer-data.js').DRYER_PROFILES){
+  const note=dryer.evidence.note;
+  assert.notStrictEqual(api.t(note),note,"missing Polish dryer evidence: "+dryer.id);
+}
 const ar=load('ar');assert.strictEqual(ar.language,'ar');assert.strictEqual(ar.languages.ar.dir,'rtl');assert.notStrictEqual(ar.t('Advisor'),'Advisor');
 assert.strictEqual(ar.usesEnglishFallback,true);
 const zh=load('zh-CN');assert.notStrictEqual(zh.t('Energy-Saving Guide'),'Energy-Saving Guide');

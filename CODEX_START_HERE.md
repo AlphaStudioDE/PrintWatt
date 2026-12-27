@@ -1,4 +1,4 @@
-# Codex Start Here — PrintWatt v0.9.2 beta
+# Codex Start Here — PrintWatt v0.9.3 beta
 
 This folder is the complete handoff of PrintWatt from the original ChatGPT development thread to Codex.
 
@@ -27,16 +27,17 @@ It has two complementary surfaces:
 
 ## State at handoff
 
-- Product version: **v0.9.2-beta.3**
+- Product version: **v0.9.3-beta.1**
 - Runtime: vanilla HTML/CSS/JavaScript
 - Backend: none
 - Build step: none
 - Hosting target: GitHub Pages
 - Local file parsing: `.gcode`, Prusa `.bgcode` metadata and `.3mf`
 - Languages: 15 interface languages, Arabic RTL included
-- Printer catalogue: 41 built-in profiles across 10 manufacturers, plus custom local profiles
-- Dryer catalogue: 18 verified manufacturer profiles across 8 manufacturers, plus a custom editable profile
-- Validation: 30 advisor scenarios plus 37 Playwright end-to-end flows across Chromium, Firefox and WebKit
+- Printer catalogue: 67 built-in profiles across 10 manufacturers, plus custom local profiles
+- Dryer catalogue: 27 standalone profiles across 8 manufacturers (including electrical variants), plus a custom profile
+- Active feeders: 3 separate profiles. See `docs/HARDWARE.md` for sources, metering modes and limits.
+- Validation: 30 advisor scenarios plus 42 Playwright end-to-end flows across Chromium, Firefox and WebKit
 - Design: locally served Manrope, original WebP artwork, system theme with manual override, live estimates and a four-metric comparison. See `docs/ARCHITECTURE.md`.
 - PWA/offline: implemented
 - Sharing/export: implemented

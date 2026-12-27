@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.9.3-beta.1 — 2026-12-27
+
+- Expanded to 67 printers and 27 standalone dryer profiles, plus three active feeders. Updated legacy sources, distinguished S4 electrical revisions and corrected Kobra 2 Neo XYZ ordering. See [hardware and evidence](docs/HARDWARE.md).
+- Added eight manufacturer power defaults for Prusa MK3S+, MK4S, CORE One+ and CORE One L+. Retained saved jobs and local overrides. New model estimates name their reference profile. Dryer evidence labels distinguish ratings, maxima and per-zone allocations.
+- Modelled AMS 2 Pro, AMS HT and ACE 2 Pro as either fixed separate cycles or a single whole-print meter. Updated live previews, PL/EN instructions, reports, sharing, warnings, history and calibration grouping.
+- Replaced ambiguous substring-based printer matching in G-code and 3MF import with a shared unique model match. Added migration, arithmetic, input, provenance and browser tests and refreshed the offline cache.
+
 ## v0.9.2-beta.3 — 2026-12-27
 
 - Reworked the advisor, guide, methodology, validation and fallback pages. Added an original layered mark, three locally rendered 3D illustrations, themed icons, a new link preview and a matching downloadable result card.

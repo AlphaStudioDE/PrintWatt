@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="PrintWatt helps 3D-printing users reduce energy, print time and material waste.">
-  <title>PrintWatt Advisor v0.9.2 beta</title>
+  <title>PrintWatt Advisor v0.9.3 beta</title>
   <meta name="theme-color" content="#121615">
   <meta name="color-scheme" content="light dark">
   <meta property="og:type" content="website">
@@ -20,9 +20,9 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/emblem.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/printwatt-180.png">
-  <script src="interface.js?v=0.9.2-beta.3"></script>
+  <script src="interface.js?v=0.9.3-beta.1"></script>
 <link rel="preload" href="fonts/manrope-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=0.9.2-beta.3">
+<link rel="stylesheet" href="styles.css?v=0.9.3-beta.1">
 </head>
 <body class="index-page">
 <a class="skip-link" href="#mainContent">Skip to main content</a>
@@ -216,6 +216,27 @@
             <label><input id="storedDry" type="checkbox" checked> Stored in a sealed dry box or bag</label>
             <label><input id="actuallyWet" type="checkbox"> Clear signs that the filament is wet</label>
           </div>
+          <details class="advanced-settings" id="feederPanel">
+            <summary>Feeder with active drying<span id="feederSummary"></span></summary>
+            <label>Filament feeder<select id="feederProfile"><option value="">Drying off</option></select></label>
+            <div id="feederSettings" class="hidden">
+              <p class="profile-evidence" id="feederEvidence"></p>
+              <label>How is power measured?
+                <select id="feederMode">
+                  <option value="separate">Separate cycle</option>
+                  <option value="included">Shared meter</option>
+                </select>
+              </label>
+              <div class="two" id="feederInputs">
+                <label><span id="feederPowerLabel">Average drying power (W)</span>
+                  <input id="feederPower" type="number" min="1" max="5000" step="any" required disabled>
+                </label>
+                <label>Feeder drying time (h)<input id="feederHours" type="number" min="0.01" max="240" step="any" required disabled></label>
+              </div>
+              <p class="help" id="feederHint"></p>
+              <p class="help">Only enter independent dryer cycles above. Check feeder compatibility. All plans keep this printer and material.</p>
+            </div>
+          </details>
         </fieldset>
 
         <fieldset class="card wide" id="printerLibrary">
@@ -292,6 +313,7 @@
             <label>Print time (h)<input id="printHours" type="number" min="0.01" step="any" required value="9.7"></label>
             <label>Filament used (g)<input id="filamentUsed" type="number" min="0" step="any" required value="180"></label>
           </div>
+          <p class="help hidden" id="combinedPowerNote"></p>
           <details class="measurement-helper">
             <summary>Calculate average power from an energy meter</summary>
             <p class="help">Enter the energy used by this print and its measured duration. PrintWatt will calculate average wall power without uploading anything.</p>
@@ -343,6 +365,7 @@
               <div><dt>Cost</dt><dd id="liveCost">—</dd></div>
               <div><dt>Time</dt><dd id="liveTime">—</dd></div>
               <div><dt>Material</dt><dd id="liveMass">—</dd></div>
+              <div id="liveFeederRow" class="hidden"><dt>Feeder</dt><dd id="liveFeeder">—</dd></div>
             </dl>
             <p id="liveSource"></p>
           </div>
@@ -370,6 +393,7 @@
 
       <div id="reviewFirst" class="review-first hidden"></div>
       <div id="energyOverview" class="energy-overview"></div>
+      <p class="help hidden" id="hardwareSummary"></p>
       <div class="report-toolbar" aria-label="Report actions">
         <button class="button" type="button" id="copyReport">Copy report</button>
         <button class="button" type="button" id="downloadReport">Download report</button>
@@ -434,7 +458,7 @@
 </main>
 
 <footer>
-  <strong>PrintWatt v0.9.2 beta</strong>
+  <strong>PrintWatt v0.9.3 beta</strong>
   <span>Open 3D-printing energy advisor and guide.</span>
 </footer>
 
@@ -473,6 +497,7 @@
       <button class="icon-button close-actual-dialog" type="button" aria-label="Close">×</button>
     </div>
     <p id="actualPlanSummary" class="help"></p>
+    <p id="actualFeederHint" class="help hidden"></p>
     <div class="dialog-grid">
       <label>Printer energy (kWh)<input id="actualPrintEnergy" type="number" min="0" step="any" required></label>
       <label>Dryer energy (kWh)<input id="actualDryEnergy" type="number" min="0" step="any" required value="0"></label>
@@ -510,20 +535,20 @@
   </form>
 </dialog>
 
-<script src="i18n.js?v=0.9.2-beta.3"></script>
-<script src="data.js?v=0.9.2-beta.3"></script>
-<script src="dryer-data.js?v=0.9.2-beta.3"></script>
-<script src="material-profiles.js?v=0.9.2-beta.3"></script>
-<script src="material-paths.js?v=0.9.2-beta.3"></script>
-<script src="measurement-exchange.js?v=0.9.2-beta.3"></script>
-<script src="advisor-core.js?v=0.9.2-beta.3"></script>
-<script src="app.js?v=0.9.2-beta.3"></script>
-<script src="bgcode-import.js?v=0.9.2-beta.3"></script>
-<script src="gcode-import.js?v=0.9.2-beta.3"></script>
-<script src="3mf-import.js?v=0.9.2-beta.3"></script>
-<script src="share-codec.js?v=0.9.2-beta.3"></script>
-<script src="share-export.js?v=0.9.2-beta.3"></script>
-<script src="sculpture.js?v=0.9.2-beta.3"></script>
-<script src="pwa.js?v=0.9.2-beta.3"></script>
+<script src="i18n.js?v=0.9.3-beta.1"></script>
+<script src="data.js?v=0.9.3-beta.1"></script>
+<script src="dryer-data.js?v=0.9.3-beta.1"></script>
+<script src="material-profiles.js?v=0.9.3-beta.1"></script>
+<script src="material-paths.js?v=0.9.3-beta.1"></script>
+<script src="measurement-exchange.js?v=0.9.3-beta.1"></script>
+<script src="advisor-core.js?v=0.9.3-beta.1"></script>
+<script src="app.js?v=0.9.3-beta.1"></script>
+<script src="bgcode-import.js?v=0.9.3-beta.1"></script>
+<script src="gcode-import.js?v=0.9.3-beta.1"></script>
+<script src="3mf-import.js?v=0.9.3-beta.1"></script>
+<script src="share-codec.js?v=0.9.3-beta.1"></script>
+<script src="share-export.js?v=0.9.3-beta.1"></script>
+<script src="sculpture.js?v=0.9.3-beta.1"></script>
+<script src="pwa.js?v=0.9.3-beta.1"></script>
 </body>
 </html>

@@ -505,29 +505,6 @@
       }
     }
 
-    function choosePrinterByName(name) {
-      if (!name) return false;
-      const normalized = String(name).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-      const options = [...document.getElementById("selectedPrinter").options];
-      const scored = options.map(option => {
-        const text = option.textContent.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-        let score = 0;
-        if (text === normalized) score = 100;
-        else if (normalized.includes(text) || text.includes(normalized)) score = 70;
-        else {
-          const words = text.split(" ").filter(w => w.length > 2);
-          score = words.filter(w => normalized.includes(w)).length * 10;
-        }
-        return { option, score };
-      }).sort((a, b) => b.score - a.score);
-      if (scored[0] && scored[0].score >= 20) {
-        document.getElementById("selectedPrinter").value = scored[0].option.value;
-        document.getElementById("selectedPrinter").dispatchEvent(new Event("change", { bubbles: true }));
-        return true;
-      }
-      return false;
-    }
-
     function applySelected(runAudit) {
       if (!currentResult) return;
       const selected = [...fieldsHost.querySelectorAll("input[data-field]:checked")].map(input => input.dataset.field);
@@ -551,7 +528,7 @@
       }
       if(selected.includes("materialPaths")){window.PrintWattApp.setImportedMaterialPaths(currentResult.materialsDetected);applied.push("material paths");}
       if (selected.includes("printerName") && values.printerName) {
-        if (choosePrinterByName(values.printerName.value)) applied.push("printer");
+        if (window.PrintWattApp.chooseImportedPrinter(values.printerName.value)) applied.push("printer");
         else skipped.push("printer profile was not found in your library");
       }
 

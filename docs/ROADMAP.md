@@ -31,6 +31,12 @@
 - Expanded keyboard/labelling checks and configured Chromium, Firefox and WebKit coverage.
 - Completed Polish and English copy for the new workflows; other incomplete languages keep disclosed English fallback.
 
+## Completed in v0.9.3 beta
+
+- Added 26 printers and 9 dryer profiles, documented power evidence and checked retained hardware sources.
+- Separated feeder cycles and combined measurements, including history, report and calibration semantics.
+- Merged material-specific manufacturer defaults into untouched v5 profiles without replacing locally recorded jobs.
+
 ## Current reliability work
 
 - Test the deployed GitHub Pages update path after each release.

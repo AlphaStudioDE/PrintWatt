@@ -65,4 +65,27 @@ const replacement=core.buildPlans(swap,{materials:[s.material]})[3];
 assert.equal(replacement.material.id,'PLA','the original single path does not constrain the substitute');
 swap.printer.materials=['PETG'];
 assert.equal(core.buildPlans(swap,{materials:[s.material]})[3].material.id,'PETG','no unsupported substitutions');
-console.log('advisor v0.9.2 behavior: ok');
+for(const mode of ["separate","included"]){
+  const withFeeder={...multi,feeder:{id:"ams-ht",mode,watts:150,hours:mode==="included"?0:2,source:"measured"}};
+  const variants=core.buildPlans(withFeeder,{materials:[multi.material,petg]}).map(plan=>core.estimatePlan(withFeeder,plan));
+  assert.equal(variants.length,4);
+  for(const plan of variants){
+    assert.equal(plan.power,mode==="included"?150:180);
+    assert.equal(plan.feederEnergy,mode==="included"?0:.3);
+    assert.equal(plan.dryEnergy,plan.standaloneDryEnergy+plan.feederEnergy);
+    assert.equal(plan.printEnergy,plan.power/1000*plan.hours);
+    assert.equal(plan.savings,variants[0].total-plan.total);
+    assert.equal(plan.printer.id,multi.printer.id);
+    assert.equal(plan.material.id,multi.material.id);
+  }
+  assert.equal(variants[0].standaloneDryEnergy,multiPlans[0].dryEnergy);
+  const wet={...withFeeder,dryerHours:0,wet:true};
+  const warnings=core.analyze(wet,core.buildPlans(wet).map(p=>core.estimatePlan(wet,p)));
+  const warning=warnings.rules.find(rule=>rule.key==="wet-material");
+  assert(warning&&warning.text.includes("feeder energy")&&warning.confidence==="Hard rule");
+  const skippable={...withFeeder,materialPaths:[multi.materialPaths[0],{...multi.materialPaths[1],storedDry:true,wet:false}]};
+  const optimized=core.buildPlans(skippable,{materials:[multi.material,petg]}).map(plan=>core.estimatePlan(skippable,plan));
+  assert(optimized[0].extraDryEnergy>0&&optimized[3].extraDryEnergy===0);
+  assert.equal(optimized[3].savings,optimized[0].total-optimized[3].total);
+}
+console.log('advisor v0.9.3 behavior: ok');

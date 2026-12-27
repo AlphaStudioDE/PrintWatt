@@ -17,7 +17,7 @@ This runs:
 - JavaScript syntax checks;
 - static project integrity checks.
 
-Install and run the 37 browser integration tests across Chromium, Firefox and WebKit separately:
+Install and run the 42 browser integration tests across Chromium, Firefox and WebKit separately:
 
 ```bash
 pnpm install
@@ -64,6 +64,11 @@ Verify:
 22. Change the printer watts, time, dryer and electricity price. Compare the live preview with the baseline plan. Empty a required field, then confirm the estimate and previous report are unavailable.
 23. Switch the chart between energy, cost, time and mass. Confirm the warning panel remains visible and the audit timestamp does not change.
 24. With the network offline, switch between the three example models. Verify local fonts and all four main pages are available after installation.
+
+25. Open an existing v5 library. Refresh twice: owned profiles, local edits, measured aggregates and custom devices must survive; new profiles must not be checked.
+26. With independent dryer time zero, check 4 h × 125 W + 2 h × 150 W = 0.80 kWh. Switch to one 180 W combined meter: the feeder power clears first, then 4 h × 180 W = 0.72 kWh. Never store this in the printer's profile.
+27. Check 300 and 350 W S4 revisions, X4L and S4 Pro allocations. Verify the input and maximum on AMS 2 Pro and ACE 2 Pro never populate average power. Restore an older shared job with no feeder and check the section resets.
+28. Import a K2 Pro slicer profile with both K2 and K2 Pro owned. Check that the selected printer changes only after review. An unowned K2 Plus must not select K2.
 
 ## Test philosophy
 

@@ -57,7 +57,8 @@ Local custom materials add `custom: true` and `baseId`. They inherit functional 
     }
   },
   compatibilityEvidence: { reviewed, url, note },
-  powerEvidence: { quality: "starter", reviewed, note }
+  estimatePeer, // optional reference for the starter estimate
+  powerEvidence: { quality: "starter", reviewed, note, averages, url } // averages and url optional
 }
 ```
 
@@ -67,6 +68,8 @@ Sources currently rank:
 2. `manufacturer`
 3. `community`
 4. `starter`
+
+For a factory profile, `powerEvidence.averages[materialId]` supplies the exact material's published watts, if available. The automatic record has method `published-average`. A saved user value wins. Use `profilePower` to initialize missing values, not the printer's rated PSU wattage. See [hardware notes](HARDWARE.md).
 
 Wall-meter jobs are aggregated as `totalEnergyKwh / totalHours`; they are not averaged as independent watt values. Manual average-power entries start a new measurement series because their underlying energy and duration are unknown.
 
@@ -96,6 +99,7 @@ Important fields:
   material,
   materialPaths: [{ id, material, grams, spools, dryerHours, storedDry, wet }],
   printer, printers,
+  feeder, // null or { id, name, mode, watts, hours, source }
   dryerHours, dryerPower, spools, chambers, storedDry, wet,
   nozzle, layer, walls, infill,
   nozzleTemp, bedTemp,
@@ -122,7 +126,7 @@ A generated plan extends the current state with:
   confidence,
   hours, grams,
   power, powerSource,
-  printEnergy, dryEnergy,
+  printEnergy, dryEnergy, standaloneDryEnergy, extraDryEnergy, feederEnergy,
   total, cost, savings
 }
 ```
@@ -150,7 +154,7 @@ Recommendation keys are durable behavior identifiers. Changing a key affects dis
 
 An applied entry stores a job name, audit identifier, date, selected plan/printer/material, baseline and applied estimates, and projected energy/time/material savings. The same plan cannot be added twice from one analysis. An optional `actual` record stores wall-meter printer energy, dryer energy, time, material and outcome. Projected savings are never relabelled as measured savings; the summary reports median absolute energy error and, after five results, the median measured-to-planned factor without silently changing any profile. Entries can be deleted individually. History remains local, is capped at 250 entries, and exports as versioned JSON or calibration CSV.
 
-Calibration uses a separate series for each printer ID, ordered material IDs and active dryer ID. A missing dryer ID denotes no planned dryer or legacy data. Older entries without a path list fall back to their primary material ID. Readings with missing IDs, zero or non-finite planned or actual energy cannot establish a factor. Only a series with five usable results shows a median. A combined factor is not exported for mixed series. Check comparability of actual jobs before interpreting any series, particularly older entries.
+Calibration uses a separate series for each printer ID, ordered material IDs, active standalone dryer ID, feeder ID and metering mode. A missing dryer ID denotes no planned dryer or legacy data. Older entries without a path list fall back to their primary material ID. Readings with missing IDs, zero or non-finite planned or actual energy cannot establish a factor. Only a series with five usable results shows a median. A combined factor is not exported for mixed series. Check comparability of actual jobs before interpreting any series, particularly older entries.
 
 Failed prints stay in outcome counts and measurement evidence but do not add projected savings. The actual-result dialog starts without estimates copied into measured fields. Results are displayed in groups of twenty up to the 250-entry history limit.
 
@@ -161,10 +165,16 @@ Failed prints stay in outcome counts and measurement evidence but do not add pro
   id, manufacturer, name,
   chambers, spoolsPerChamber,
   wattsPerChamber,
-  source,
+  source, basis, // source of documentation vs rated, maximum, allocated or starter
   temperature,             // optional published control range
   evidence: { reviewed, note, url }
 }
 ```
 
 `chambers` counts independently switchable heating zones, not physical lids or shelves. A shared four-spool box is one chamber; a dual-zone dryer is two. `wattsPerChamber` is a rated or explicitly allocated planning input. Actual energy can differ when a thermostatic heater cycles. Manufacturer profiles require a current official HTTPS evidence link; the custom profile remains an editable estimate.
+
+## Active feeder
+
+`FEEDER_PROFILES` in `dryer-data.js` is separate from the standalone catalogue. Only an average can fill the separate-cycle power field. A job link contains at most one feeder with `id`, `mode`, `hours` and `watts`. Reject unknown IDs, power outside 1–5000 W, invalid modes, nonzero hours in `included` mode and hours outside 0.01–240 in `separate` mode. Reconstruct the name locally, set shared provenance to community and clear this selection for old links.
+
+`standaloneDryEnergy` includes the primary and additional dryer paths. In separate mode, `dryEnergy` also includes the feeder's fixed watt-hours divided by 1000. In included mode, the combined meter replaces printer power for all paths; `feederEnergy = 0` means no additional charge, not zero physical consumption. A history entry may store the feeder and `plannedFeederEnergy` for context. A real separate-cycle reading belongs under drying; a shared reading belongs under printing.

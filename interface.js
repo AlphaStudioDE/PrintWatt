@@ -96,6 +96,8 @@
       write("liveTotal",usable?format(current.total):"—");
       write("livePrint",usable?format(current.printEnergy)+" kWh":"—");
       write("liveDry",usable?format(current.dryEnergy)+" kWh":"—");
+      byId("liveFeederRow").classList.toggle("hidden",!s.feeder);
+      write("liveFeeder",!usable||!s.feeder?"—":s.feeder.mode==="included"?t("In printing"):t("{value} kWh in drying",{value:format(current.feederEnergy,3)}));
       write("liveCost",usable?format(current.cost)+(s.currency==="OTHER"?"":" "+s.currency):"—");
       write("liveTime",s.printHours>0?format(s.printHours)+" h":"—");
       write("liveMass",s.grams>0?format(s.grams,1)+" g":"—");

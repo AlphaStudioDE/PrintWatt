@@ -505,17 +505,12 @@
       }
       finally{if(activeController===controller){activeController=null;cancelButton?.classList.add("hidden");}}
     }
-    function choosePrinter(name){
-      if(!name)return false;const norm=String(name).toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-      const scored=[...document.getElementById("selectedPrinter").options].map(o=>{const t=o.textContent.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();let score=t===norm?100:(norm.includes(t)||t.includes(norm)?70:t.split(" ").filter(w=>w.length>2&&norm.includes(w)).length*10);return{o,score};}).sort((a,b)=>b.score-a.score);
-      if(scored[0]&&scored[0].score>=20){const el=document.getElementById("selectedPrinter");el.value=scored[0].o.value;el.dispatchEvent(new Event("change",{bubbles:true}));return true;}return false;
-    }
     function apply(runAudit){
       if(!current)return;const selected=[...fields.querySelectorAll("input[data-field]:checked")].map(i=>i.dataset.field),v=current.values,applied=[],skipped=[];
       const set=(id,value)=>{const el=document.getElementById(id);if(!el)return false;if(el.type==="checkbox")el.checked=Boolean(value);else{const previous=el.value;el.value=String(value);if(!el.checkValidity()){el.value=previous;return false;}}el.dispatchEvent(new Event("change",{bubbles:true}));return true;};
       if(selected.includes("material")&&v.material){const el=document.getElementById("material");if([...el.options].some(o=>o.value===v.material.value)){set("material",v.material.value);applied.push("material");}else skipped.push("unrecognized material");}
       if(selected.includes("materialPaths")){window.PrintWattApp.setImportedMaterialPaths(current.materialsDetected);applied.push("material paths");}
-      if(selected.includes("printerName")&&v.printerName){if(choosePrinter(v.printerName.value))applied.push("printer");else skipped.push("printer profile was not found in your local library");}
+      if(selected.includes("printerName")&&v.printerName){if(window.PrintWattApp.chooseImportedPrinter(v.printerName.value))applied.push("printer");else skipped.push("printer profile was not found in your local library");}
       const map={printHours:"printHours",filamentUsed:"filamentUsed",layerHeight:"layerHeight",nozzleTemp:"nozzleTemp",bedTemp:"bedTemp",sizeX:"sizeX",sizeY:"sizeY",sizeZ:"sizeZ",walls:"walls",infill:"infill",supports:"supports",raft:"raft",brim:"brim",adaptive:"adaptive"};
       for(const [field,id] of Object.entries(map))if(selected.includes(field)&&v[field]){if(set(id,v[field].value))applied.push(field);else skipped.push(`${field}: value outside the allowed range`);}
       if(selected.includes("nozzle")&&v.nozzle){const el=document.getElementById("nozzle"),option=[...el.options].find(o=>Math.abs(Number(o.value)-Number(v.nozzle.value))<.001&&!o.disabled);if(option){el.value=option.value;el.dispatchEvent(new Event("change",{bubbles:true}));applied.push("nozzle");}else skipped.push(`${v.nozzle.value} mm nozzle is unavailable in the selected profile`);}

@@ -210,6 +210,11 @@ details .checks{margin-top:.7rem}
 .material-paths-panel,.measurement-helper,.advanced-settings,.measurement-protocol,.assumptions,.more-tools{
   border-radius:11px;background:var(--soft);padding:.9rem 1rem
 }
+#feederSettings{display:grid;gap:.85rem;margin-top:.85rem}
+#hardwareSummary{white-space:pre-line;overflow-wrap:anywhere;line-height:1.75}
+#feederSummary{color:var(--accent);font-weight:550;overflow-wrap:anywhere}
+#feederInputs:has(:disabled){grid-template-columns:1fr}
+#liveFeederRow dd{white-space:normal;text-align:end}
 .measurement-helper .two,.material-path,.measurement-helper .help,.measurement-protocol ol{margin-block:.85rem}
 .material-path{border-top:1px solid var(--line);padding-top:.9rem}
 .material-path-head,.material-heading-row,.toolbar-row,.profile-card-actions,.custom-material-list article,.variant-top,.dialog-head,.dialog-actions,.catalog-shortcuts,.readout-head,.rec-head,.result-title,.scenario-head,.history-list article{

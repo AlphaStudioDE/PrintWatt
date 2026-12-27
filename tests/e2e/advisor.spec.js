@@ -82,7 +82,7 @@ test('dryer catalogue can be narrowed without losing the selected model',async({
   await page.locator('#dryerProfile').selectOption('chitu-e1');
   await expect(page.locator('#dryerPower')).toHaveValue('120');
   await page.locator('#dryerSearch').fill('Sunlu');
-  await expect(page.locator('#dryerProfile option')).toHaveCount(4);
+  await expect(page.locator('#dryerProfile option')).toHaveCount(8);
   await expect(page.locator('#dryerProfile')).toHaveValue('sunlu-s1-plus');
   await page.locator('#dryerSearch').fill('');
   await expect(page.locator('#dryerProfile')).toHaveValue('sunlu-s1-plus');
@@ -123,7 +123,7 @@ test('applied plan history records local impact',async({page})=>{
 
 test('Chitu E1 profile and wall-meter helper use sourced measured values',async({page})=>{
   await expect(page.locator('#dryerProfile optgroup')).toHaveCount(8);
-  await expect(page.locator('#dryerProfile option')).toHaveCount(19);
+  await expect(page.locator('#dryerProfile option')).toHaveCount(28);
   await page.locator('#dryerProfile').selectOption('chitu-e1');
   await expect(page.locator('#dryerPower')).toHaveValue('120');
   await expect(page.locator('#dryerEvidence')).toContainText('two independent 120 W');
@@ -201,7 +201,7 @@ test('v3 profile migration refreshes canonical safety data and preserves measure
   const migrated=migratedState.profile;
   expect(migrated.measurements.PLA.watts).toBe(111);
   expect(migrated.measurements.PLA.sampleCount).toBe(2);
-  expect(migratedState.count).toBe(41);
+  expect(migratedState.count).toBe(67);
 });
 
 test('Polish analysis results do not leak key English dynamic advice',async({page})=>{
@@ -247,8 +247,8 @@ test('market printer catalogue is searchable and Chitu E1 is recommended context
   const search=page.locator('#printerSearch');
   await expect(search).toBeVisible();
   await search.fill('QIDI');
-  await expect(page.locator('#printerGrid .printer')).toHaveCount(3);
-  await expect(page.locator('#printerCount')).toContainText('3');
+  await expect(page.locator('#printerGrid .printer')).toHaveCount(5);
+  await expect(page.locator('#printerCount')).toContainText('5');
   const plus4=page.locator('#printerGrid .printer[data-id="qidi-plus4"]');
   await expect(plus4.locator('.profile-card-body')).toBeHidden();
   await plus4.locator('.owned').check();
@@ -257,7 +257,7 @@ test('market printer catalogue is searchable and Chitu E1 is recommended context
   await expect(page.locator('#printerGrid .printer.active')).toHaveCount(1);
   await search.fill('');
   await page.locator('#printerManufacturer').selectOption({label:'Bambu Lab'});
-  await expect(page.locator('#printerGrid .printer')).toHaveCount(5);
+  await expect(page.locator('#printerGrid .printer')).toHaveCount(12);
 });
 
 test('mobile page and Arabic RTL do not overflow horizontally',async({page})=>{
@@ -288,7 +288,7 @@ test('cached advisor remains available offline',async({page,context,browserName}
   }
   await context.setOffline(true);
   await page.reload();
-  await expect(page).toHaveTitle(/PrintWatt Advisor v0\.9\.2 beta/);
+  await expect(page).toHaveTitle(/PrintWatt Advisor v0\.9\.3 beta/);
   await expect(page.locator('#connectionStatus')).toContainText(/Offline|Pamięć offline/);
   await context.setOffline(false);
 });

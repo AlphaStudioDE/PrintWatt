@@ -1,8 +1,7 @@
 (() => {
   "use strict";
   const $=id=>document.getElementById(id);const tr=(s,v={})=>window.PrintWattI18n?window.PrintWattI18n.t(s,v):s;const core=PrintWattAdvisorCore;const scenarios=PRINTWATT_VALIDATION_SCENARIOS;
-  const FACTOR=core.FACTOR;
-  function profiles(){return DEFAULT_PRINTERS.map(p=>({...JSON.parse(JSON.stringify(p)),builtIn:true,owned:true,measurements:Object.fromEntries(p.materials.map(id=>[id,{watts:Math.round(p.defaultPower*(FACTOR[id]||1)),source:"starter"}]))}));}
+  function profiles(){return DEFAULT_PRINTERS.map(p=>({...JSON.parse(JSON.stringify(p)),builtIn:true,owned:true,measurements:Object.fromEntries(p.materials.map(id=>[id,core.profilePower(p,id)]))}));}
   function makeState(config={}){
     const ps=profiles(),matId=config.material||"PLA",printerId=config.printer||"a1-mini",material=MATERIALS.find(m=>m.id===matId),printer=ps.find(p=>p.id===printerId);
     const c={part:"prototype",x:70,y:60,z:80,heat:"low",fine:false,strength:false,uv:false,flex:false,flame:false,chemical:false,material:matId,printer:printerId,

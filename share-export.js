@@ -16,13 +16,15 @@
   function reportText(a){
     if(!a)return "";
     const estimate=(p,value,unit,digits=2)=>{if(p.key==="current")return `${value.toFixed(digits)} ${unit}`;const margin=p.key==="maximum"?.2:.15;return `${(value*(1-margin)).toFixed(digits)}–${(value*(1+margin)).toFixed(digits)} ${unit}`;};
-    const lines=[tr("PrintWatt v0.9.2 beta — 3D Printing Energy Audit"),`${tr("Created:")} ${a.createdAt}`,""];
+    const lines=[tr("PrintWatt v0.9.3 beta — 3D Printing Energy Audit"),`${tr("Created:")} ${a.createdAt}`,""];
+    const hardware=app.hardwareSummary(a.state,a.plans[0]);
+    if(hardware)lines.push(hardware,"");
     a.plans.forEach(p=>{
       lines.push(`${tr(p.label)}: ${p.material.name} · ${p.printer.name}`);
       lines.push(`  ${tr("Energy")}: ${estimate(p,p.total,"kWh")}`);
       lines.push(`  ${tr("Time")}: ${estimate(p,p.hours,"h")}`);
       lines.push(`  ${tr("Material")}: ${estimate(p,p.grams,"g",0)}`);
-      lines.push(`  ${tr("Power")}: ${Math.round(p.power)} W (${tr(p.powerSource)})`);
+      lines.push(`  ${tr("Power")}: ${Math.round(p.power)} W (${app.sourceLabel(p.powerSource)})`);
       lines.push(`  ${tr("Nozzle / layer")}: ${p.nozzle} / ${p.layer.toFixed(2)} mm`);
       lines.push(`  ${tr("Infill")}: ${p.infill}%`);
       lines.push(`  ${tr("Walls")}: ${p.walls}`);
@@ -79,7 +81,7 @@
     draw(note,70,521,1060,20,600,check?"#ffcd94":grey);
     draw("alphastudiode.github.io/PrintWatt",70,572,870,20,700,lime);
     ctx.textAlign="right";
-    draw("v0.9.2 beta",1130,572,160,17,600,grey);
+    draw("v0.9.3 beta",1130,572,160,17,600,grey);
     return canvas;
   }
   async function downloadResultCard(){

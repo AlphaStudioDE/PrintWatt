@@ -1,4 +1,4 @@
-# PrintWatt v0.9.2 beta
+# PrintWatt v0.9.3 beta
 
 PrintWatt is a static, privacy-friendly, multilingual 3D-printing energy advisor and searchable energy-saving guide. It runs on GitHub Pages without a backend, user account, tracker, or upload service.
 
@@ -42,13 +42,13 @@ pnpm test:e2e
 - non-dismissible safety, fit, and compatibility warnings;
 - dismissible optional optimisations with next-best recalculation;
 - editable local printer profiles;
-- searchable catalogue with 41 sourced profiles across 10 manufacturers, expandable owned-printer cards and an owned-only filter;
+- searchable catalogue with 67 sourced profiles across 10 manufacturers, expandable owned-printer cards and an owned-only filter;
 - material-specific power measurements and source labels;
 - versioned local measurement import/export with protected provenance;
 - wall-meter energy-to-average-power calculation with local measurement provenance;
-- searchable sourced dryer catalogue and a contextual Chitu Systems FilaPartner E1 recommendation;
+- 27 standalone dryer profiles across 8 brands (including electrical variants) and a contextual Chitu Systems FilaPartner E1 recommendation;
 - local custom material profiles and explicit multi-material paths;
-- contextual Chitu Systems E1 dryer recommendation;
+- separate or combined metering for AMS 2 Pro, AMS HT and ACE 2 Pro (see [hardware and evidence](docs/HARDWARE.md));
 - projected-versus-measured plan history with print outcomes and median energy error;
 - local text G-code and Prusa BGcode metadata import;
 - local 3MF import;
@@ -57,7 +57,7 @@ pnpm test:e2e
 - 15 interface languages and Arabic RTL;
 - PWA/offline cache;
 - TXT/JSON/print report export plus a local 1200×630 result card;
-- calibration by printer, materials and dryer after five comparable meter readings, plus CSV export;
+- calibration by printer, materials, dryer and feeder metering mode after five comparable meter readings, plus CSV export;
 - configuration links for standard materials, with local reports for private filament profiles;
 - live and automated 30-scenario validation;
 - local applied-plan history and cumulative savings export;

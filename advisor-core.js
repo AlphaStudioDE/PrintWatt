@@ -6,9 +6,14 @@
   const sourceConfidence={measured:4,manufacturer:3,community:2,starter:1};
   const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");
   const isBlocked=(options,key)=>typeof options.blocked==="function"?options.blocked(key):!!(options.blocked&&options.blocked.has(key));
+  function profilePower(profile,materialId){
+    const watts=!profile.userModified&&profile.powerEvidence?.averages?.[materialId];
+    if(Number.isFinite(watts)&&watts>0)return {watts,source:"manufacturer",method:"published-average"};
+    return {watts:Math.round((Number(profile.defaultPower)||150)*(FACTOR[materialId]||1)),source:"starter"};
+  }
   function measurementFor(profile,materialId){
     if(profile.measurements&&profile.measurements[materialId])return profile.measurements[materialId];
-    return {watts:Math.round((Number(profile.defaultPower)||150)*(FACTOR[materialId]||1)),source:"starter"};
+    return profilePower(profile,materialId);
   }
   function supported(profile,materialId){return !!profile&&Array.isArray(profile.materials)&&profile.materials.includes(materialId);}
   function fits(profile,s){
@@ -30,6 +35,8 @@
     return paths.slice(1).every(path=>path.material&&printerCompatible(p,path.material,s));
   }
   function bestMaterial(s,materials){
+    // No claim that a different filament will feed through this accessory.
+    if(s.feeder)return s.material;
     if(Array.isArray(s.materialPaths)&&s.materialPaths.length>1)return s.material;
     if(s.strength||s.flame||s.chemical||s.part==="electrical")return s.material;
     return materials.filter(m=>materialAllowed(m,s)).sort((a,b)=>a.energy-b.energy)[0]||s.material;
@@ -44,12 +51,15 @@
     return measurementFor(printer,material.id);
   }
   function projectPowerData(printer,material,s){
+    // A single whole-job reading includes ALL paths and replaces their weighted average.
+    if(s.feeder?.mode==="included")return {watts:s.feeder.watts,source:s.feeder.source==="community"?"community":"combined"};
     const paths=Array.isArray(s.materialPaths)?s.materialPaths.filter(path=>path.material&&(Number(path.grams)||0)>0):[];
     if(paths.length<=1)return powerData(printer,material,s);const total=paths.reduce((sum,path)=>sum+Number(path.grams),0);
     const records=paths.map(path=>({grams:Number(path.grams),data:powerData(printer,path.material,s)}));
     return {watts:records.reduce((sum,record)=>sum+record.data.watts*record.grams/total,0),source:records.map(record=>record.data.source).sort((a,b)=>(sourceConfidence[a]||0)-(sourceConfidence[b]||0))[0]||"starter"};
   }
   function bestPrinter(s,material){
+    if(s.feeder)return s.printer;
     const candidates=s.printers.filter(p=>printerCompatibleWithPaths(p,material,s)&&p.nozzles.includes(s.nozzle));
     return candidates.sort((a,b)=>{const pa=projectPowerData(a,material,s).watts,pb=projectPowerData(b,material,s).watts;return (pa+(a.size||1)*4)-(pb+(b.size||1)*4);})[0]||s.printer;
   }
@@ -102,9 +112,14 @@
     const hours=s.printHours*timeFactor,grams=s.grams*gramFactor,pd=projectPowerData(p.printer,p.material,s);
     const drying=plan=>s.dryerPower/1000*plan.dryerHours*plan.chambers;
     const extraDryEnergy=pathsApi.extraDryEnergy(s,p);
-    const printEnergy=pd.watts/1000*hours,dryEnergy=drying(p)+extraDryEnergy,total=printEnergy+dryEnergy;
-    const baseline=projectPowerData(s.printer,s.material,s).watts/1000*s.printHours+(drying(basePlan(s))+pathsApi.extraDryEnergy(s));
-    return {...p,hours,grams,power:pd.watts,powerSource:pd.source,printEnergy,dryEnergy,extraDryEnergy,total,cost:total*s.price,savings:baseline-total};
+    // Separately timed pre-drying is a fixed load for all four alternatives.
+    // The combined meter mode already includes the feeder in printEnergy.
+    const feederEnergy=s.feeder?.mode==="separate"?s.feeder.watts*s.feeder.hours/1000:0;
+    const standaloneDryEnergy=drying(p)+extraDryEnergy;
+    const printEnergy=pd.watts/1000*hours,dryEnergy=standaloneDryEnergy+feederEnergy,total=printEnergy+dryEnergy;
+    const baselineDry=drying(basePlan(s))+pathsApi.extraDryEnergy(s)+feederEnergy;
+    const baseline=projectPowerData(s.printer,s.material,s).watts/1000*s.printHours+baselineDry;
+    return {...p,hours,grams,power:pd.watts,powerSource:pd.source,printEnergy,dryEnergy,standaloneDryEnergy,extraDryEnergy,feederEnergy,total,cost:total*s.price,savings:baseline-total};
   }
   function diffList(current,p){
     const d=[];if(p.material.id!==current.material.id)d.push({key:"material",text:`${current.material.name} → ${p.material.name}`});
@@ -146,7 +161,7 @@
     };
     if(!fits(s.printer,s))R(rules,"fit","The model does not fit the selected printer","Change orientation or choose a printer with a sufficient build volume.","Hard rule",["fit","required"],{why:`The entered model envelope is ${s.x} × ${s.y} × ${s.z} mm, while ${s.printer.name} is ${s.printer.volume.join(" × ")} mm.`});
     if(!s.printer.nozzles.includes(s.nozzle))R(rules,"nozzle-support","Check nozzle availability","The selected nozzle is missing from this printer profile. Verify the setup before comparing plans.","Hard rule",["compatibility"]);
-    if(s.wet&&(!s.dryerHours||!s.spools||!s.chambers))R(rules,"wet-material","Check moisture before printing","The primary filament is marked as wet, but no active drying cycle is planned.","Hard rule",["dryer"]);
+    if(s.wet&&(!s.dryerHours||!s.spools||!s.chambers))R(rules,"wet-material","Check moisture before printing",s.feeder?"The feeder energy entry does not confirm that wet filament is dry. Check the spool, temperature and time before printing.":"The primary filament is marked as wet, but no active drying cycle is planned.","Hard rule",["dryer"]);
     if(!supported(s.printer,s.material.id)&&!(s.material.baseId&&supported(s.printer,s.material.baseId)))R(rules,"material-support","Material is not listed for the selected printer",`${s.material.name} is not enabled in the local ${s.printer.name} profile. Confirm hot-end, bed, enclosure and manufacturer limits.`,"Hard rule",["compatibility"]);
     if(s.material.enclosure&&!s.printer.enclosure)R(rules,"enclosure","Use a suitable enclosure or another printer",`${s.material.name} commonly benefits from an enclosure. Failure prevention matters more than a small heater saving.`,"Hard rule",["failure prevention"],{risk:"Printing a warp-prone material without suitable thermal control can cause delamination, warping or a complete failure."});
     if(!materialAllowed(s.material,s))R(rules,"material-suitability","Review material suitability",`${s.material.name} conflicts with at least one selected functional requirement. Energy optimisation should not continue until the material choice is validated.`,"Hard rule",["safety","function"]);
@@ -170,7 +185,7 @@
         if(!supported(s.printer,path.material.id)&&!(path.material.baseId&&supported(s.printer,path.material.baseId)))R(rules,`${key}-support`,"A material path is not listed for the selected printer",`${label} is not enabled in the local ${s.printer.name} profile. Confirm the exact hot-end, nozzle and thermal limits.`,"Hard rule",["multi-material","compatibility"]);
         if(path.material.enclosure&&!s.printer.enclosure)R(rules,`${key}-enclosure`,"A material path needs suitable thermal control",`${label} commonly benefits from an enclosure. Validate the complete multi-material job before printing.`,"Hard rule",["multi-material","failure prevention"]);
         if(!materialAllowed(path.material,s))R(rules,`${key}-suitability`,"Review every material path",`${label} conflicts with at least one selected functional requirement.`,"Hard rule",["multi-material","safety"]);
-        if(path.wet&&path.dryerHours<=0)R(rules,`${key}-drying`,"Do not skip drying a wet material path",`${label} is marked as wet but has no drying time.`,"Hard rule",["multi-material","dryer"]);
+        if(path.wet&&path.dryerHours<=0)R(rules,`${key}-drying`,"Do not skip drying a wet material path",s.feeder?"The feeder energy entry does not confirm that wet filament is dry. Check the spool, temperature and time before printing.":`${label} is marked as wet but has no drying time.`,"Hard rule",["multi-material","dryer"]);
       });
       keep.push("Multi-material paths share one print time; compatibility and drying demand are checked for every entered path. Allocated filament mass is used only as a planning proxy for each path's share of machine time.");
     }
@@ -207,6 +222,6 @@
     if(!keep.length)keep.push("Material functionality, printer fit and declared requirements remain hard constraints in every alternative plan.");
     return {rules,ideas,keep};
   }
-  const api={FACTOR,sourceConfidence,measurementFor,supported,fits,materialAllowed,printerCompatible,bestMaterial,bestPrinter,buildPlans,estimatePlan,diffList,analyze,risks};
+  const api={FACTOR,sourceConfidence,profilePower,measurementFor,supported,fits,materialAllowed,printerCompatible,bestMaterial,bestPrinter,buildPlans,estimatePlan,diffList,analyze,risks};
   global.PrintWattAdvisorCore=api;if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

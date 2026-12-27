@@ -35,7 +35,7 @@ test('catalogue filters preserve manually entered printer and dryer power',async
   await expect(page.locator('#printerGrid .printer')).toHaveCount(1);
   await page.locator('#printerSearch').fill('unknown');
   await page.locator('#clearPrinterFilters').click();
-  await expect(page.locator('#printerGrid .printer')).toHaveCount(41);
+  await expect(page.locator('#printerGrid .printer')).toHaveCount(67);
   await expect(page.locator('#avgPower')).toHaveValue('114');
   await page.locator('#dryerPower').fill('87');
   await page.locator('#dryerChambers').selectOption('2');

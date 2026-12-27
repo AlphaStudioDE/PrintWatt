@@ -1,10 +1,10 @@
-const CACHE="printwatt-v0.9.2-beta.3";
+const CACHE="printwatt-v0.9.3-beta.1";
 const CORE=[
-  "./interface.js?v=0.9.2-beta.3","./sculpture.js?v=0.9.2-beta.3",
+  "./interface.js?v=0.9.3-beta.1","./sculpture.js?v=0.9.3-beta.1",
   "./fonts/manrope-latin-500-normal.woff2","./fonts/manrope-latin-700-normal.woff2","./fonts/manrope-latin-800-normal.woff2","./fonts/manrope-latin-ext-500-normal.woff2","./fonts/manrope-latin-ext-700-normal.woff2","./fonts/manrope-latin-ext-800-normal.woff2",
   "./icons/spiral.webp","./icons/gear.webp","./icons/wave.webp",
-  "./","./index.html","./guide.html","./methodology.html","./validation.html","./offline.html","./styles.css?v=0.9.2-beta.3","./i18n.js?v=0.9.2-beta.3","./data.js?v=0.9.2-beta.3","./dryer-data.js?v=0.9.2-beta.3","./material-profiles.js?v=0.9.2-beta.3","./material-paths.js?v=0.9.2-beta.3","./measurement-exchange.js?v=0.9.2-beta.3","./advisor-core.js?v=0.9.2-beta.3","./app.js?v=0.9.2-beta.3",
-  "./validation-scenarios.js?v=0.9.2-beta.3","./validation.js?v=0.9.2-beta.3","./bgcode-import.js?v=0.9.2-beta.3","./gcode-import.js?v=0.9.2-beta.3","./3mf-import.js?v=0.9.2-beta.3","./guide-data.js?v=0.9.2-beta.3","./guide-i18n.js?v=0.9.2-beta.3","./guide.js?v=0.9.2-beta.3","./share-codec.js?v=0.9.2-beta.3","./share-export.js?v=0.9.2-beta.3","./pwa.js?v=0.9.2-beta.3",
+  "./","./index.html","./guide.html","./methodology.html","./validation.html","./offline.html","./styles.css?v=0.9.3-beta.1","./i18n.js?v=0.9.3-beta.1","./data.js?v=0.9.3-beta.1","./dryer-data.js?v=0.9.3-beta.1","./material-profiles.js?v=0.9.3-beta.1","./material-paths.js?v=0.9.3-beta.1","./measurement-exchange.js?v=0.9.3-beta.1","./advisor-core.js?v=0.9.3-beta.1","./app.js?v=0.9.3-beta.1",
+  "./validation-scenarios.js?v=0.9.3-beta.1","./validation.js?v=0.9.3-beta.1","./bgcode-import.js?v=0.9.3-beta.1","./gcode-import.js?v=0.9.3-beta.1","./3mf-import.js?v=0.9.3-beta.1","./guide-data.js?v=0.9.3-beta.1","./guide-i18n.js?v=0.9.3-beta.1","./guide.js?v=0.9.3-beta.1","./share-codec.js?v=0.9.3-beta.1","./share-export.js?v=0.9.3-beta.1","./pwa.js?v=0.9.3-beta.1",
   "./manifest.webmanifest","./icons/emblem.svg","./icons/mark.svg","./icons/printwatt-192.png","./icons/printwatt-512.png","./icons/printwatt-180.png","./icons/printwatt-social.png"
 ];
 const scope=self.registration.scope;

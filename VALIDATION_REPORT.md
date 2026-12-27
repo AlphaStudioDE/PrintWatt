@@ -1,4 +1,4 @@
-# PrintWatt v0.9.2-beta.3 Validation Report
+# PrintWatt v0.9.3-beta.1 Validation Report
 
 ## Result
 
@@ -14,27 +14,31 @@
 - Service-worker cache resource checks: passed
 - Chromium interaction smoke tests: passed
 - Complete Polish guide and dynamic interface translation checks: passed
-- Playwright end-to-end tests: **111/111 passed** (37 flows in Chromium, Firefox and WebKit).
-- Responsive follow-up: **432/432** document width checks within a 1 CSS pixel tolerance. Advisor with the example report, Guide, Methodology and Validation were checked at 320, 360, 390, 500, 700, 768, 820, 850, 1024, 1060, 1255 and 1440 CSS pixels in Polish, English and Arabic in all three engines.
-- Local axe-core 4.14.1 checks in Chromium: no automated violations detected on the Polish Advisor with example results, Guide, Methodology, Validation, Offline and 404 pages in both themes (WCAG 2.0/2.1 A/AA tags and best practices). This is not a manual screen reader review or certification.
+- Playwright end-to-end tests: **126/126 passed** (42 flows in Chromium, Firefox and WebKit).
+- Responsive follow-up: **432/432** document width checks within a 1 CSS pixel tolerance. Advisor with an active ACE 2 Pro cycle and example report, Guide, Methodology and Validation were checked at 320, 360, 390, 500, 700, 768, 820, 850, 1024, 1060, 1255 and 1440 CSS pixels in Polish, English and Arabic in all three engines.
+- Local axe-core 4.14.1 checks in Chromium: no automated violations detected on the Polish Advisor with AMS HT and example results, Guide, Methodology, Validation, Offline and 404 pages in both themes (WCAG 2.0/2.1 A/AA tags and best practices). This is not a manual screen reader review or certification.
 - Keyboard checks: theme persistence across all main pages, phone navigation focus and Escape, optional profile controls, chart navigation and form dialogs. Preview estimates include drying and clear on invalid input.
 - Offline coverage: local fonts, brand and illustrations in Cache Storage on all engines. Chromium and Firefox also reloaded and analyzed an example with the network disabled. WebKit exercised the cached file list rather than offline navigation.
 - Regression tests for weighted power, secondary drying preferences, printer/nozzle compatibility and custom temperature persistence: passed
 - Synthetic DEFLATE-compressed BGcode with CRC and multiple materials: passed
 - Session-only operation, print-history isolation, calibration grouping, stale reports, import review and shared-link consent: passed
-- Local Chromium update rehearsal at `/PrintWatt/`: the active version remained unchanged until acceptance. Advisor, Guide, Methodology and all 30 validation scenarios worked offline after activation. This simulated two asset versions with the current worker; it is not a live GitHub Pages deployment test.
+- Local Chromium update rehearsal at `/PrintWatt/`: the active version remained unchanged until acceptance. Advisor, Guide, Methodology and all 30 validation scenarios worked offline after activation. The initial assets were served from 0.9.2-beta.3 (Git 66a5f5e), the updated assets from the working tree. A saved 113 W ABS reading and dark mode survived, while an untouched MK3S+ PLA estimate became the published 80 W. No public deployment was involved.
 - 3MF and G-code resource-limit, cancellation and import-metadata escaping tests: passed
 - Shared-link measurement overwrite and markup-injection regression tests: passed
 - Currency persistence, measurement aggregation and edited-profile provenance tests: passed
 - Atomic PWA asset/cache version checks and v3/v4-to-v5 profile migration tests: passed
 - Polish dynamic-result, dialog-focus and community-measurement import tests: passed
-- Forty-one-profile catalogue integrity, search/filter and contextual E1 recommendation tests: passed
-- Nineteen-profile dryer catalogue integrity, manufacturer evidence and Polish evidence-copy tests: passed
+- 67-profile printer catalogue integrity, search/filter and contextual E1 recommendation tests: passed
+- 27 standalone dryers plus custom, 3 active feeders, catalogue integrity, manufacturer evidence and Polish evidence-copy tests: passed
 - Custom-material normalization/storage and multi-material-path allocation tests: passed
 - BGcode metadata, local result-card, dryer-filter and keyboard/labelling browser tests: passed
 
 The three-browser checks covered:
 
+- separate/combined feeder accounting, missing averages, source labels, disabled controls and the baseline meter;
+- legacy v5 migration, repeated reloads, custom printer dimensions and material-specific provenance;
+- feeder links with unknown variants, mismatched modes and invalid wattage; independent calibration groups;
+- model selection after review, including K2 versus K2 Pro and an unknown variant;
 - generating a complete audit;
 - opening the “Why?” and risk sections;
 - dismissing a material recommendation;
@@ -85,4 +89,4 @@ The three-browser checks covered:
 
 These tests verify the behaviour of PrintWatt’s rule engine. They do not certify the mechanical strength, fire behaviour, electrical suitability, chemical resistance or safety of a real printed part. Manufacturer documentation and physical testing remain authoritative.
 
-No new physical wall-meter measurements were supplied. The energy comparison and calibration tests verify arithmetic with fixtures, not real-world savings. The compressed BGcode regression uses a generated file. More exports from different slicer releases would improve coverage.
+[Catalogue evidence and exceptions](docs/HARDWARE.md) are based on documentation and editable assumptions. No new physical wall-meter measurements were supplied. The energy comparison and calibration tests verify arithmetic with fixtures, not real-world savings. The compressed BGcode regression uses a generated file. More exports from different slicer releases would improve coverage.
