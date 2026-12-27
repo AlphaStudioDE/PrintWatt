@@ -6,6 +6,12 @@ function load(language){
 const expected=['en','pl','de','es','fr','pt-BR','it','tr','ru','ar','hi','id','zh-CN','ja','ko'];
 const api=load('pl');assert.deepStrictEqual(Object.keys(api.languages),expected);assert.strictEqual(api.t('Advisor'),'Doradca');assert.strictEqual(api.t('Before you press Print'),'Zanim naciśniesz Drukuj');
 assert.strictEqual(api.usesEnglishFallback,false);assert.strictEqual(api.isFullGuide,true);
+assert.strictEqual(api.t('Close'),'Zamknij');
+assert.strictEqual(api.t('The model does not fit the selected printer'),'Model nie mieści się na wybranej drukarce');
+assert.strictEqual(api.t('The entered model envelope is 220 × 190 × 190 mm, while Bambu Lab A1 mini is 180 × 180 × 180 mm.'),'Wymiary modelu: 220 × 190 × 190 mm. Obszar roboczy drukarki Bambu Lab A1 mini: 180 × 180 × 180 mm.');
+assert(api.t('A material name such as ABS-FR does not by itself prove a fire rating, electrical suitability or compliance in the final printed geometry.').includes('zastosowań elektrycznych'));
+assert(api.t("A generic material family is not enough to confirm chemical resistance. Check the filament maker's data for the exact chemical, concentration, temperature and exposure time.").includes('odporności chemicznej'));
+assert.strictEqual(api.t('About {percent}% less energy',{percent:24}),'Około 24% mniej energii');
 assert.strictEqual(api.t('Use PLA instead of ABS'),'Użyj PLA zamiast ABS');
 assert.strictEqual(api.t('Increase layer height to 0.18 mm'),'Zwiększ wysokość warstwy do 0.18 mm');
 assert.strictEqual(api.t('Detected {count} usable fields. Review them before applying.',{count:7}),'Wykryto 7 użytecznych pól. Sprawdź je przed zastosowaniem.');
@@ -20,6 +26,11 @@ assert.strictEqual(api.t('ABS is not enabled in the local Test profile. Confirm 
 assert.strictEqual(api.t('The entered 270°C is above the 190–250°C starter range. Check the exact filament data sheet.'),'Podane 270°C przekracza startowy zakres 190–250°C. Sprawdź kartę techniczną konkretnego filamentu.');
 assert.strictEqual(api.t('Multiple materials were detected (PLA, PETG). Select the material manually and audit each material path separately.'),'Wykryto wiele materiałów (PLA, PETG). Wybierz materiał ręcznie i przeanalizuj osobno każdą ścieżkę materiałową.');
 assert.strictEqual(api.t('Multiple materials were detected (PLA, PETG). Review the generated material paths and allocate filament before analysis.'),'Wykryto wiele materiałów (PLA, PETG). Przed analizą sprawdź utworzone ścieżki materiałowe i przydziel filament.');
+assert.strictEqual(api.t('About {percent}% lower cost',{percent:33}),'Koszt niższy o około 33%');
+assert.strictEqual(api.t('Estimated change: {from} → {to} {unit}',{from:'25',to:'15',unit:'g'}),'Szacowana zmiana: 25 → 15 g');
+for(const text of ['Dark mode','Live estimate','Compare by','Spiral vase','Wave lamp','Helical gear','Added to history','Transfer measurements or reset profiles','49 ways to print with less waste.']){
+  assert.notStrictEqual(api.t(text),text,text+' should have a Polish label');
+}
 const ar=load('ar');assert.strictEqual(ar.language,'ar');assert.strictEqual(ar.languages.ar.dir,'rtl');assert.notStrictEqual(ar.t('Advisor'),'Advisor');
 assert.strictEqual(ar.usesEnglishFallback,true);
 const zh=load('zh-CN');assert.notStrictEqual(zh.t('Energy-Saving Guide'),'Energy-Saving Guide');

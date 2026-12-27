@@ -41,6 +41,12 @@ Treat this file as the most important behavioral contract. UI-specific behavior 
 
 DOM orchestration, local printer/material profiles, material paths, state collection, rendering, calibration history, dismissal storage, and report integration.
 
+`estimateAudit` is the shared calculation path for preview and analysis. Preview does not set `lastAudit`. Changing the chart metric only reformats the existing four plans. Accepted imports use `finishImport` to take the user to the required material allocation or submit the reviewed form.
+
+### `interface.js`, `sculpture.js` and assets
+
+`interface.js` applies the stored `printwatt-theme-v1` choice, falling back to the system preference. It handles navigation and debounces the current-plan preview. `sculpture.js` rotates three pre-rendered illustrations on request; these are examples, never imported geometry. CSS and the worker reference local Manrope faces (see `fonts/LICENSE`). `scripts/render-brand.js` is a design-time generator for the WebP specimens, PNG icons and link preview. Production needs no rendering toolchain or third-party requests.
+
 ### `data.js`
 
 Built-in material and printer starter records. Values are not a certified database. Power values are placeholders or starter estimates unless explicitly measured.
@@ -80,6 +86,8 @@ Import flow:
 - `icons/`
 
 All URLs must remain relative for GitHub project pages.
+
+The service worker installs a complete release into a cache keyed by version and project path. Until the user accepts the update, navigations and versioned assets use the active shell. Query strings are ignored for page navigation only. The worker does not cache arbitrary requests. A network-only HEAD request to the manifest checks reachability. Cleanup only applies to older PrintWatt caches containing this scope's index.
 
 ### Validation
 

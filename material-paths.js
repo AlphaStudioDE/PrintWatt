@@ -12,7 +12,7 @@
     const paths=Array.isArray(state.materialPaths)?state.materialPaths.slice(1):[];
     return paths.reduce((total,path)=>{
       if(path.spools<=0||path.dryerHours<=0)return total;
-      if(plan&&plan.key==="maximum"&&path.storedDry&&!path.wet)return total;
+      if(plan?.skipDryPaths&&path.storedDry&&!path.wet)return total;
       const chambers=Math.min(Number(state.dryerMaxChambers)||1,Math.max(1,Math.ceil(path.spools/(Number(state.dryerSpoolsPerChamber)||1))));
       return total+(Number(state.dryerPower)||0)/1000*path.dryerHours*chambers;
     },0);

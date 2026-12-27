@@ -442,7 +442,7 @@
       fieldsHost.innerHTML = "";
       warningsHost.innerHTML = "";
       progress.value = 0;
-      setStatus("No file selected.");
+      setStatus("");
     }
 
     function render(result) {
@@ -460,42 +460,42 @@
       }).join("");
       warningsHost.innerHTML = result.warnings.length ? `<h4>${escapeHtml(tr("Check manually"))}</h4><ul>${result.warnings.map(w => `<li>${escapeHtml(tr(w))}</li>`).join("")}</ul>` : "";
       resultHost.classList.remove("hidden");
-      setStatus(tr("Detected {count} usable fields. Review them before applying.",{count:Object.keys(result.values).length}), "ok");
+      const count=Object.keys(result.values).length+window.PrintWattApp.reviewMaterialPaths(fieldsHost,result.materialsDetected);
+      setStatus(tr("Detected {count} usable fields. Review them before applying.",{count}), "ok");
     }
 
     async function handleFile(file) {
       if (!file) return;
       const lower = file.name.toLowerCase();
-      if (lower.endsWith(".bgcode")) {
-        if(!global.PrintWattBgcode){setStatus("Binary G-code metadata parser is unavailable.","bad");return;}
-        resultHost.classList.add("hidden");setStatus("Reading the binary G-code metadata locally…","working");progress.value=0;if(activeController)activeController.abort();const controller=new AbortController();activeController=controller;if(cancelButton)cancelButton.classList.remove("hidden");
-        try{render(await global.PrintWattBgcode.parseFile(file,ratio=>{progress.value=Math.round(ratio*100);setStatus(`Reading locally… ${Math.round(ratio*100)}%`,"working");},{signal:controller.signal}));}
-        catch(error){if(error&&error.name==="AbortError")setStatus("G-code import cancelled.","working");else{console.error(error);setStatus(error.message||"The binary G-code file could not be parsed.","bad");}}
-        finally{if(activeController===controller){activeController=null;if(cancelButton)cancelButton.classList.add("hidden");}}
-        return;
-      }
-      if (!/\.(gcode|gco|gc|txt)$/i.test(file.name)) {
-        setStatus("Choose a text G-code file (.gcode, .gco or .gc).", "bad");
-        return;
-      }
+      const binary=lower.endsWith(".bgcode");
+      if(activeController)activeController.abort();
+      activeController=null;currentResult=null;
       resultHost.classList.add("hidden");
-      setStatus("Reading the file locally…", "working");
+      cancelButton?.classList.add("hidden");
+      if (!/\.(gcode|bgcode|gco|gc|txt)$/i.test(file.name)) {
+        setStatus("Choose a G-code or BGcode file.", "bad");
+        return;
+      }
+      const read=binary?global.PrintWattBgcode?.parseFile:parseFile;
+      if(!read){setStatus("Binary G-code metadata parser is unavailable.","bad");return;}
+      setStatus(binary?"Reading the binary G-code metadata locally…":"Reading the file locally…", "working");
       progress.value = 0;
-      if (activeController) activeController.abort();
       const controller = new AbortController();
       activeController = controller;
       if (cancelButton) cancelButton.classList.remove("hidden");
       try {
-        const result = await parseFile(file, ratio => {
+        const result = await read(file, ratio => {
+          if(activeController!==controller)return;
           progress.value = Math.round(ratio * 100);
           setStatus(`Reading locally… ${Math.round(ratio * 100)}%`, "working");
         }, { signal: controller.signal });
-        render(result);
+        if(activeController===controller&&!controller.signal.aborted)render(result);
       } catch (error) {
+        if(activeController!==controller)return;
         if (error && error.name === "AbortError") setStatus("G-code import cancelled.", "working");
         else {
           console.error(error);
-          setStatus(error && /safety limit/.test(error.message) ? error.message : "The file could not be parsed. It may be binary, damaged or too unusual for this parser.", "bad");
+          setStatus(error && /safety limit/.test(error.message) ? error.message : binary?"The binary G-code file could not be parsed.":"The file could not be parsed. It may be binary, damaged or too unusual for this parser.", "bad");
         }
       } finally {
         if (activeController === controller) {
@@ -549,7 +549,7 @@
           setValue("material", values.material.value); applied.push("material");
         } else skipped.push("unrecognized material");
       }
-      if(currentResult.materialsDetected&&currentResult.materialsDetected.length>1&&window.PrintWattApp&&window.PrintWattApp.setImportedMaterialPaths){window.PrintWattApp.setImportedMaterialPaths(currentResult.materialsDetected);applied.push("material paths");}
+      if(selected.includes("materialPaths")){window.PrintWattApp.setImportedMaterialPaths(currentResult.materialsDetected);applied.push("material paths");}
       if (selected.includes("printerName") && values.printerName) {
         if (choosePrinterByName(values.printerName.value)) applied.push("printer");
         else skipped.push("printer profile was not found in your library");
@@ -575,8 +575,7 @@
       }
 
       setStatus(skipped.length?tr("Applied {count} fields. Some values need manual review: {details}",{count:applied.length,details:skipped.join("; ")}):tr("Applied {count} fields.",{count:applied.length}), skipped.length ? "working" : "ok");
-      document.getElementById("auditForm").scrollIntoView({ behavior: "smooth", block: "start" });
-      if (runAudit) setTimeout(() => document.getElementById("auditForm").requestSubmit(), 350);
+      window.PrintWattApp.finishImport(runAudit,selected.includes("materialPaths"));
     }
 
     input.addEventListener("change", () => handleFile(input.files[0]));

@@ -150,6 +150,10 @@ Recommendation keys are durable behavior identifiers. Changing a key affects dis
 
 An applied entry stores a job name, audit identifier, date, selected plan/printer/material, baseline and applied estimates, and projected energy/time/material savings. The same plan cannot be added twice from one analysis. An optional `actual` record stores wall-meter printer energy, dryer energy, time, material and outcome. Projected savings are never relabelled as measured savings; the summary reports median absolute energy error and, after five results, the median measured-to-planned factor without silently changing any profile. Entries can be deleted individually. History remains local, is capped at 250 entries, and exports as versioned JSON or calibration CSV.
 
+Calibration uses a separate series for each printer ID, ordered material IDs and active dryer ID. A missing dryer ID denotes no planned dryer or legacy data. Older entries without a path list fall back to their primary material ID. Readings with missing IDs, zero or non-finite planned or actual energy cannot establish a factor. Only a series with five usable results shows a median. A combined factor is not exported for mixed series. Check comparability of actual jobs before interpreting any series, particularly older entries.
+
+Failed prints stay in outcome counts and measurement evidence but do not add projected savings. The actual-result dialog starts without estimates copied into measured fields. Results are displayed in groups of twenty up to the 250-entry history limit.
+
 ## Dryer profile
 
 ```js

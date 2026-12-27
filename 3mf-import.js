@@ -477,20 +477,32 @@
     let current=null,activeController=null;
     function setStatus(message,kind){status.textContent=tr(message);status.className=`gcode-status ${kind||""}`;}
     function displaySource(source){const value=String(source||"");return value.startsWith("Metadata/")?`${tr("3MF project metadata")} · ${value.split("/").pop()}`:tr(value);}
-    function reset(){if(activeController)activeController.abort();activeController=null;cancelButton?.classList.add("hidden");current=null;input.value="";progress.value=0;detected.classList.add("hidden");fields.innerHTML="";warnings.innerHTML="";setStatus("No 3MF project selected.");}
+    function reset(){if(activeController)activeController.abort();activeController=null;cancelButton?.classList.add("hidden");current=null;input.value="";progress.value=0;detected.classList.add("hidden");fields.innerHTML="";warnings.innerHTML="";setStatus("");}
     function render(result){
       current=result;summary.innerHTML=`<strong>${escapeHtml(result.fileName)}</strong><span>${escapeHtml(result.slicer)} · ${(result.fileSize/1024/1024).toFixed(1)} MB · ${result.archiveEntries} ${escapeHtml(tr("package files"))}</span>`;
       const order=["printerName","material","printHours","filamentUsed","sizeX","sizeY","sizeZ","nozzle","layerHeight","walls","infill","nozzleTemp","bedTemp","supports","raft","brim","adaptive"];
       fields.innerHTML=order.filter(k=>result.values[k]).map(k=>{const item=result.values[k];return `<label class="gcode-field"><input type="checkbox" data-field="${k}" ${item.confidence==="low"?"":"checked"}><span><strong>${escapeHtml(tr(FIELD_LABELS[k]))}</strong><b>${escapeHtml(formatValue(k,item,tr))}</b><small>${escapeHtml(displaySource(item.source))}${item.note?` · ${escapeHtml(tr(item.note))}`:""}</small></span><em class="pill ${confidenceClass(item.confidence)}">${escapeHtml(tr(item.confidence))}</em></label>`;}).join("");
       warnings.innerHTML=result.warnings.length?`<h4>${escapeHtml(tr("Check manually"))}</h4><ul>${result.warnings.map(w=>`<li>${escapeHtml(tr(w))}</li>`).join("")}</ul>`:"";
-      detected.classList.remove("hidden");setStatus(tr("Detected {count} usable fields. Review every value before applying.",{count:Object.keys(result.values).length}),"ok");
+      const count=Object.keys(result.values).length+window.PrintWattApp.reviewMaterialPaths(fields,result.materialsDetected);
+      detected.classList.remove("hidden");setStatus(tr("Detected {count} usable fields. Review every value before applying.",{count}),"ok");
     }
     async function handle(file){
-      if(!file)return;if(!/\.3mf$/i.test(file.name)){setStatus("Choose a .3mf project file.","bad");return;}
+      if(!file)return;
+      if(!/\.3mf$/i.test(file.name)){reset();setStatus("Choose a .3mf project file.","bad");return;}
+      current=null;
       if(activeController)activeController.abort();const controller=new AbortController();activeController=controller;cancelButton?.classList.remove("hidden");
       detected.classList.add("hidden");progress.value=0;setStatus("Reading the 3MF project locally…","working");
-      try{render(await parseFile(file,(ratio,msg)=>{progress.value=Math.round(ratio*100);setStatus(`${msg} ${Math.round(ratio*100)}%`,"working");},{signal:controller.signal}));}
-      catch(error){if(error&&error.name==="AbortError")setStatus("3MF import cancelled.","working");else{console.error(error);setStatus(`The 3MF project could not be read: ${error.message}`,"bad");}}
+      try{
+        const result=await parseFile(file,(ratio,msg)=>{
+          if(activeController!==controller)return;
+          progress.value=Math.round(ratio*100);setStatus(`${msg} ${Math.round(ratio*100)}%`,"working");
+        },{signal:controller.signal});
+        if(activeController===controller&&!controller.signal.aborted)render(result);
+      }catch(error){
+        if(activeController!==controller)return;
+        if(error?.name==="AbortError")setStatus("3MF import cancelled.","working");
+        else{console.error(error);setStatus(`The 3MF project could not be read: ${error.message}`,"bad");}
+      }
       finally{if(activeController===controller){activeController=null;cancelButton?.classList.add("hidden");}}
     }
     function choosePrinter(name){
@@ -502,12 +514,13 @@
       if(!current)return;const selected=[...fields.querySelectorAll("input[data-field]:checked")].map(i=>i.dataset.field),v=current.values,applied=[],skipped=[];
       const set=(id,value)=>{const el=document.getElementById(id);if(!el)return false;if(el.type==="checkbox")el.checked=Boolean(value);else{const previous=el.value;el.value=String(value);if(!el.checkValidity()){el.value=previous;return false;}}el.dispatchEvent(new Event("change",{bubbles:true}));return true;};
       if(selected.includes("material")&&v.material){const el=document.getElementById("material");if([...el.options].some(o=>o.value===v.material.value)){set("material",v.material.value);applied.push("material");}else skipped.push("unrecognized material");}
-      if(current.materialsDetected.length>1&&window.PrintWattApp&&window.PrintWattApp.setImportedMaterialPaths){window.PrintWattApp.setImportedMaterialPaths(current.materialsDetected);applied.push("material paths");}
+      if(selected.includes("materialPaths")){window.PrintWattApp.setImportedMaterialPaths(current.materialsDetected);applied.push("material paths");}
       if(selected.includes("printerName")&&v.printerName){if(choosePrinter(v.printerName.value))applied.push("printer");else skipped.push("printer profile was not found in your local library");}
       const map={printHours:"printHours",filamentUsed:"filamentUsed",layerHeight:"layerHeight",nozzleTemp:"nozzleTemp",bedTemp:"bedTemp",sizeX:"sizeX",sizeY:"sizeY",sizeZ:"sizeZ",walls:"walls",infill:"infill",supports:"supports",raft:"raft",brim:"brim",adaptive:"adaptive"};
       for(const [field,id] of Object.entries(map))if(selected.includes(field)&&v[field]){if(set(id,v[field].value))applied.push(field);else skipped.push(`${field}: value outside the allowed range`);}
       if(selected.includes("nozzle")&&v.nozzle){const el=document.getElementById("nozzle"),option=[...el.options].find(o=>Math.abs(Number(o.value)-Number(v.nozzle.value))<.001&&!o.disabled);if(option){el.value=option.value;el.dispatchEvent(new Event("change",{bubbles:true}));applied.push("nozzle");}else skipped.push(`${v.nozzle.value} mm nozzle is unavailable in the selected profile`);}
-      setStatus(skipped.length?tr("Applied {count} fields. Some values need manual review: {details}",{count:applied.length,details:skipped.join("; ")}):tr("Applied {count} fields.",{count:applied.length}),skipped.length?"working":"ok");document.getElementById("auditForm").scrollIntoView({behavior:"smooth",block:"start"});if(runAudit)setTimeout(()=>document.getElementById("auditForm").requestSubmit(),350);
+      setStatus(skipped.length?tr("Applied {count} fields. Some values need manual review: {details}",{count:applied.length,details:skipped.join("; ")}):tr("Applied {count} fields.",{count:applied.length}),skipped.length?"working":"ok");
+      window.PrintWattApp.finishImport(runAudit,selected.includes("materialPaths"));
     }
     input.addEventListener("change",()=>handle(input.files[0]));zone.addEventListener("dragover",e=>{e.preventDefault();zone.classList.add("dragging");});zone.addEventListener("dragleave",()=>zone.classList.remove("dragging"));zone.addEventListener("drop",e=>{e.preventDefault();zone.classList.remove("dragging");handle(e.dataTransfer.files[0]);});
     document.getElementById("applyThreeMf").addEventListener("click",()=>apply(false));document.getElementById("applyAnalyzeThreeMf").addEventListener("click",()=>apply(true));document.getElementById("clearThreeMf").addEventListener("click",reset);cancelButton?.addEventListener("click",()=>activeController?.abort());reset();

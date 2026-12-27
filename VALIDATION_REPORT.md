@@ -1,4 +1,4 @@
-# PrintWatt v0.9.2-beta.1 Validation Report
+# PrintWatt v0.9.2-beta.3 Validation Report
 
 ## Result
 
@@ -14,7 +14,15 @@
 - Service-worker cache resource checks: passed
 - Chromium interaction smoke tests: passed
 - Complete Polish guide and dynamic interface translation checks: passed
-- Playwright end-to-end tests: **66/66 passed** (22 flows in Chromium, Firefox and WebKit)
+- Playwright end-to-end tests: **111/111 passed** (37 flows in Chromium, Firefox and WebKit).
+- Responsive follow-up: **432/432** document width checks within a 1 CSS pixel tolerance. Advisor with the example report, Guide, Methodology and Validation were checked at 320, 360, 390, 500, 700, 768, 820, 850, 1024, 1060, 1255 and 1440 CSS pixels in Polish, English and Arabic in all three engines.
+- Local axe-core 4.14.1 checks in Chromium: no automated violations detected on the Polish Advisor with example results, Guide, Methodology, Validation, Offline and 404 pages in both themes (WCAG 2.0/2.1 A/AA tags and best practices). This is not a manual screen reader review or certification.
+- Keyboard checks: theme persistence across all main pages, phone navigation focus and Escape, optional profile controls, chart navigation and form dialogs. Preview estimates include drying and clear on invalid input.
+- Offline coverage: local fonts, brand and illustrations in Cache Storage on all engines. Chromium and Firefox also reloaded and analyzed an example with the network disabled. WebKit exercised the cached file list rather than offline navigation.
+- Regression tests for weighted power, secondary drying preferences, printer/nozzle compatibility and custom temperature persistence: passed
+- Synthetic DEFLATE-compressed BGcode with CRC and multiple materials: passed
+- Session-only operation, print-history isolation, calibration grouping, stale reports, import review and shared-link consent: passed
+- Local Chromium update rehearsal at `/PrintWatt/`: the active version remained unchanged until acceptance. Advisor, Guide, Methodology and all 30 validation scenarios worked offline after activation. This simulated two asset versions with the current worker; it is not a live GitHub Pages deployment test.
 - 3MF and G-code resource-limit, cancellation and import-metadata escaping tests: passed
 - Shared-link measurement overwrite and markup-injection regression tests: passed
 - Currency persistence, measurement aggregation and edited-profile provenance tests: passed
@@ -34,7 +42,7 @@ The three-browser checks covered:
 - continuing with the next-best printer recommendation;
 - preventing dismissal of a hard material-suitability rule;
 - rendering all 30 validation cases with no failures;
-- checking the mobile layout for horizontal overflow.
+- checking the mobile layout for horizontal overflow;
 - importing Prusa BGcode metadata into explicit material paths;
 - persisting custom materials and filtering the dryer catalogue;
 - rendering the result card locally at 1200×630;
@@ -76,3 +84,5 @@ The three-browser checks covered:
 ## Important limitation
 
 These tests verify the behaviour of PrintWatt’s rule engine. They do not certify the mechanical strength, fire behaviour, electrical suitability, chemical resistance or safety of a real printed part. Manufacturer documentation and physical testing remain authoritative.
+
+No new physical wall-meter measurements were supplied. The energy comparison and calibration tests verify arithmetic with fixtures, not real-world savings. The compressed BGcode regression uses a generated file. More exports from different slicer releases would improve coverage.

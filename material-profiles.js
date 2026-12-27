@@ -10,8 +10,12 @@
     const base=(builtIns||[]).find(material=>material.id===input.baseId)||(builtIns||[]).find(material=>material.id==="PLA");
     if(!base)return null;
     const name=clean(input.name);if(!name)return null;
-    const nozzle=[clamp(numberOr(input.nozzleMin,base.nozzle[0]),120,450),clamp(numberOr(input.nozzleMax,base.nozzle[1]),120,450)].sort((a,b)=>a-b);
-    const bed=[clamp(numberOr(input.bedMin,base.bed[0]),0,200),clamp(numberOr(input.bedMax,base.bed[1]),0,200)].sort((a,b)=>a-b);
+    // The form sends individual bounds, while saved v1 records contain arrays.
+    const range=(key,min,max)=>["Min","Max"].map((suffix,index)=>{
+      const saved=Array.isArray(input[key])?input[key][index]:undefined;
+      return clamp(numberOr(input[key+suffix]??saved,base[key][index]),min,max);
+    }).sort((a,b)=>a-b);
+    const nozzle=range("nozzle",120,450),bed=range("bed",0,200);
     const id=clean(input.id,100)||`custom-material-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`;
     return {...JSON.parse(JSON.stringify(base)),id,name,baseId:base.id,nozzle,bed,enclosure:input.enclosure===true,dry:["low","medium","high"].includes(input.dry)?input.dry:base.dry,
       custom:true,energy:clamp(numberOr(input.energy,base.energy),.5,2),evidence:{quality:"user",reviewed:new Date().toISOString().slice(0,10),note:"User-defined local filament profile. Verify the exact manufacturer data sheet.",url:"methodology.html#material-data"}};

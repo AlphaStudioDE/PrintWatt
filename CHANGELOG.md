@@ -1,8 +1,25 @@
 # Changelog
 
-## Unreleased
+## v0.9.2-beta.3 — 2026-12-27
 
+- Reworked the advisor, guide, methodology, validation and fallback pages. Added an original layered mark, three locally rendered 3D illustrations, themed icons, a new link preview and a matching downloadable result card.
+- Added light and dark themes with a saved preference, local Manrope fonts, compact keyboard navigation, reduced-motion support and a mobile comparison bar.
+- Added a live preview of printing, drying, cost, duration and mass using the same advisor as the full report. Invalid estimates are cleared, warnings remain visible, and the preview never saves an audit.
+- Added energy, cost, time and filament switches to the four-plan chart. Each bar links to its plan. Applied plans now show immediate feedback and empty history actions stay hidden.
+- Kept the printer library open, moved profile transfer and reset into an optional section and focused the required allocation field after accepted multi-material imports.
+- Updated English and Polish copy and added readable scenario labels while retaining the engine keys in the details. Extended offline integrity checks and end-to-end coverage. No change to power profiles or recommendation rules in this design pass.
 - Added optional Buy Me a Coffee and PayPal support information to the repository README and GitHub funding configuration; application behavior is unchanged.
+
+## v0.9.2-beta.2 — local candidate
+
+- Added a one-click example, audit shortcuts, an owned-only printer filter, early compatibility warnings and an energy overview linking to the four plans. Updated Polish and English labels, mobile layout and dark-theme contrast.
+- Corrected multi-material baseline savings and measurement provenance. Printer alternatives must support the selected nozzle and all necessary materials. Dismissing a drying change now covers additional material paths too.
+- Preserved custom filament temperatures on reload and custom dryer settings when switching models. Catalogue searches no longer reset manually entered printer power.
+- Added review controls for imported paths and blocked incomplete or over-allocated material budgets before analysis. Included BGcode in file selection and covered compressed, checksummed metadata with a synthetic fixture.
+- Invalidated obsolete reports after edits, excluded local history from printed reports and preserved local measurements when opening shared configurations.
+- Grouped calibration by equipment and materials, withheld factors until five readings, excluded failed prints from projected savings, and made older history entries accessible.
+- Isolated the offline cache by project path, pinned the active shell to one version until update acceptance and improved feedback when local storage is unavailable.
+- Expanded browser regression coverage, guide search and the validation page's failure filter.
 
 ## v0.9.2-beta.1 — 2026-07-20
 

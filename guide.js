@@ -17,16 +17,23 @@ function evidenceFor(t){
   if(t.category==="Before you press Print")return {source:"Failure-prevention checklist",confidence:"High",cls:"community"};
   return {source:"General FDM practice",confidence:"Likely",cls:"community"};
 }
-function searchableText(original,localized){
-  return [original.title,original.summary,original.how,...original.tags,localized.title,localized.summary,localized.how,gi.category(original.category)].join(" ").toLowerCase();
+function searchKey(value){
+  return value.toLocaleLowerCase(ui.language).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replaceAll("ł","l");
 }
+function searchableText(original,localized){
+  return searchKey([original.title,original.summary,original.how,...original.tags,...original.tags.map(tag=>gi.tag(tag)),localized.title,localized.summary,localized.how,gi.category(original.category)].join(" "));
+}
+const guideIndex=GUIDE_TIPS.map(original=>{
+  const view=localizedTip(original);
+  return {original,view,search:searchableText(original,view)};
+});
 function build(filter=""){
-  const q=filter.trim().toLowerCase();
+  const terms=searchKey(filter).trim().split(/\s+/);
   let shown=0;
   host.innerHTML="";
   toc.innerHTML="";
   groups.forEach(group=>{
-    const tips=GUIDE_TIPS.map(t=>({original:t,view:localizedTip(t)})).filter(x=>x.original.category===group && (!q || searchableText(x.original,x.view).includes(q)));
+    const tips=guideIndex.filter(x=>x.original.category===group&&terms.every(term=>x.search.includes(term)));
     if(!tips.length)return;
     shown+=tips.length;
     const sid=sectionId(group);
@@ -47,4 +54,4 @@ function build(filter=""){
 const notice=gi.notice();
 if(noticeHost&&notice){noticeHost.textContent=notice;noticeHost.classList.remove("hidden");}
 document.getElementById("guideSearch").addEventListener("input",e=>build(e.target.value));
-build();
+build(document.getElementById("guideSearch").value);

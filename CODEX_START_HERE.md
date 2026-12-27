@@ -27,7 +27,7 @@ It has two complementary surfaces:
 
 ## State at handoff
 
-- Product version: **v0.9.2-beta.1**
+- Product version: **v0.9.2-beta.3**
 - Runtime: vanilla HTML/CSS/JavaScript
 - Backend: none
 - Build step: none
@@ -36,7 +36,8 @@ It has two complementary surfaces:
 - Languages: 15 interface languages, Arabic RTL included
 - Printer catalogue: 41 built-in profiles across 10 manufacturers, plus custom local profiles
 - Dryer catalogue: 18 verified manufacturer profiles across 8 manufacturers, plus a custom editable profile
-- Validation: 30 advisor scenarios plus 22 Playwright end-to-end flows across Chromium, Firefox and WebKit
+- Validation: 30 advisor scenarios plus 37 Playwright end-to-end flows across Chromium, Firefox and WebKit
+- Design: locally served Manrope, original WebP artwork, system theme with manual override, live estimates and a four-metric comparison. See `docs/ARCHITECTURE.md`.
 - PWA/offline: implemented
 - Sharing/export: implemented
 - Public deployment: **active at https://alphastudiode.github.io/PrintWatt/**

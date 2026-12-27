@@ -2,6 +2,10 @@
 
 PrintWatt is a static, privacy-friendly, multilingual 3D-printing energy advisor and searchable energy-saving guide. It runs on GitHub Pages without a backend, user account, tracker, or upload service.
 
+Choose a printer or try the example, enter slicer values and watch the local energy and cost estimate update. Compare four plans by energy, cost, duration or filament. Review compatibility warnings before making changes. Save a plan locally to compare it with a real reading later.
+
+The interface follows your system theme until you choose a light or dark theme. Illustrations and [Manrope fonts](fonts/LICENSE) are served locally. The design assets are already included; running the optional `node scripts/render-brand.js` tool requires Playwright Chromium and is only needed when the artwork changes.
+
 ## Codex handoff
 
 Start with:
@@ -38,7 +42,7 @@ pnpm test:e2e
 - non-dismissible safety, fit, and compatibility warnings;
 - dismissible optional optimisations with next-best recalculation;
 - editable local printer profiles;
-- compact, searchable market catalogue with 41 sourced profiles across 10 manufacturers and one selected detail panel;
+- searchable catalogue with 41 sourced profiles across 10 manufacturers, expandable owned-printer cards and an owned-only filter;
 - material-specific power measurements and source labels;
 - versioned local measurement import/export with protected provenance;
 - wall-meter energy-to-average-power calculation with local measurement provenance;
@@ -53,8 +57,8 @@ pnpm test:e2e
 - 15 interface languages and Arabic RTL;
 - PWA/offline cache;
 - TXT/JSON/print report export plus a local 1200×630 result card;
-- real-world result calibration summary and CSV export;
-- private shareable configuration links;
+- calibration by printer, materials and dryer after five comparable meter readings, plus CSV export;
+- configuration links for standard materials, with local reports for private filament profiles;
 - live and automated 30-scenario validation;
 - local applied-plan history and cumulative savings export;
 - automated end-to-end coverage for the complete import-to-analysis path.

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="PrintWatt helps 3D-printing users reduce energy, print time and material waste.">
   <title>PrintWatt Advisor v0.9.2 beta</title>
-  <meta name="theme-color" content="#087e58">
+  <meta name="theme-color" content="#121615">
   <meta name="color-scheme" content="light dark">
   <meta property="og:type" content="website">
   <meta property="og:title" content="PrintWatt — 3D Printing Energy Advisor">
@@ -18,70 +18,79 @@
   <link rel="canonical" href="https://alphastudiode.github.io/PrintWatt/">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/printwatt.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/emblem.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/printwatt-180.png">
-  <link rel="stylesheet" href="styles.css?v=0.9.2-beta.1">
+  <script src="interface.js?v=0.9.2-beta.3"></script>
+<link rel="preload" href="fonts/manrope-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=0.9.2-beta.3">
 </head>
-<body>
+<body class="index-page">
 <a class="skip-link" href="#mainContent">Skip to main content</a>
 <div id="appStatus" class="app-status" role="status" aria-live="polite"></div>
 <header class="topbar">
-  <a class="brand" href="index.html">⚡ <span>PrintWatt</span></a>
+  <a class="brand" href="index.html"><img src="icons/mark.svg" alt="" width="36" height="36"><span>PrintWatt</span></a>
   <div class="header-actions">
-  <nav aria-label="Primary navigation">
-    <a class="active" href="index.html">Advisor</a>
-    <a href="guide.html">Energy-Saving Guide</a>
-    <a href="methodology.html">Methodology</a>
-    <a href="validation.html">Validation</a>
-    <a href="#about">About</a>
-  </nav>
-  <button id="installApp" class="mini-button install-button hidden" type="button">Install app</button>
-  <button id="updateApp" class="mini-button hidden" type="button">Update app</button>
-  <span id="connectionStatus" class="connection-status" role="status">Online</span>
-  <label class="language-picker" title="Language"><span aria-hidden="true">🌐</span><select id="languageSelect" aria-label="Language"></select></label>
+    <nav id="siteNav" aria-label="Primary navigation">
+      <a href="index.html" class="active" aria-current="page">Advisor</a>
+      <a href="guide.html">Guide</a>
+      <a href="methodology.html">Methodology</a>
+      <a href="validation.html">Validation</a>
+      <a href="#savingsHistory">My results</a>
+    </nav>
+    <div class="utilities">
+      <span id="connectionStatus" class="connection-status" role="status">Online</span>
+      <button id="installApp" class="mini-button install-button hidden" type="button">Install app</button>
+      <button id="updateApp" class="mini-button hidden" type="button">Update app</button>
+      <label class="language-picker" title="Language"><span data-icon="globe"></span><select id="languageSelect" aria-label="Language"></select></label>
+      <button id="themeSwitch" class="utility" type="button" aria-label="Dark mode" aria-pressed="false"><span data-icon="moon"></span></button>
+      <button id="menuSwitch" class="utility" type="button" aria-label="Menu" aria-expanded="false" aria-controls="siteNav"><span data-icon="menu"></span></button>
+    </div>
   </div>
 </header>
 
 <main id="mainContent">
-  <section class="hero">
-    <div>
-      <p class="eyebrow">VERSION 0.9.2 BETA · MEASURED RESULTS · EXPLAINABLE · USER-CONTROLLED</p>
-      <h1>Show us your print. We’ll look for a better plan.</h1>
-      <p class="lead">Describe the part, material, printers and slicer settings. PrintWatt checks hard suitability rules, builds alternative print plans and ranks additional ways to save energy, time and filament.</p>
+  <p class="warning hidden" role="status" id="storageWarning"></p>
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="signal" aria-hidden="true"></span>3D printing energy advisor</p>
+      <h1 id="heroTitle"><span>Print smarter.</span> <em>Use less.</em></h1>
+      <p class="lead">Compare four print plans. See what each one costs in energy, time and filament before you start.</p>
       <div class="actions">
-        <a class="button primary" href="#advisor">Start the audit</a>
-        <a class="button" href="guide.html">Read all energy-saving tips</a>
+        <a class="button primary" href="#advisor">Plan a print<span data-icon="diagonal"></span></a>
+        <button type="button" class="button" id="tryExample"><span data-icon="play"></span>See an example</button>
       </div>
+      <p class="privacy-line"><span data-icon="shield"></span>Free. No account. Files stay on this device.</p>
     </div>
-    <aside class="how">
-      <div><b>1</b><span><strong>Import 3MF, G-code or enter data</strong><small>Read project data without uploading the file</small></span></div>
-      <div><b>2</b><span><strong>Hard rules first</strong><small>Unsafe or unsuitable changes are rejected</small></span></div>
-      <div><b>3</b><span><strong>Compare complete plans</strong><small>Current, safe, same-material and maximum-saving variants</small></span></div>
-    </aside>
+    <figure class="specimen" aria-label="Illustrative 3D models">
+      <div class="build-stage">
+        <img id="modelArt" src="icons/spiral.webp" width="1770" height="1380" alt="" fetchpriority="high">
+        <span class="plot-axis" aria-hidden="true">Z</span>
+        <span id="modelCode" aria-hidden="true">PW / 01</span>
+      </div>
+      <figcaption class="model-controls">
+        <button type="button" class="utility" id="prevModel" aria-label="Previous model"><span data-icon="left"></span></button>
+        <span id="modelName" aria-live="polite"></span>
+        <button type="button" class="utility" id="nextModel" aria-label="Next model"><span data-icon="right"></span></button>
+      </figcaption>
+    </figure>
   </section>
 
   <section class="section" id="advisor">
-    <div class="section-head">
-      <p class="eyebrow">INTERACTIVE AUDIT</p>
+    <div class="workspace-title">
       <h2>Plan your print</h2>
-      <p>Import a 3MF project or G-code file for a fast start, or enter the job manually. Measured wattmeter values are preferred; starter estimates remain clearly labelled.</p>
+      <nav class="audit-jumps" aria-label="Audit shortcuts">
+        <a href="#auditForm"><span data-icon="edit"></span>Enter manually</a>
+        <a href="#printerLibrary"><span data-icon="printer"></span>My printers</a>
+        <a href="#printSettings"><span data-icon="sliders"></span>Slicer settings</a>
+      </nav>
     </div>
-
     <div class="import-grid" aria-label="Project import options">
-    <section class="gcode-import import-primary card" aria-labelledby="threeMfImportTitle">
-      <div class="gcode-import-head">
-        <div>
-          <p class="eyebrow">RECOMMENDED PROJECT IMPORT</p>
-          <h3 id="threeMfImportTitle">Import a 3MF project</h3>
-          <p>PrintWatt opens the ZIP-based 3MF package locally, reads model geometry and searches PrusaSlicer, Orca/Bambu and Cura project settings. Nothing is uploaded.</p>
-        </div>
-        <span class="privacy-badge">🔒 Local only</span>
-      </div>
+    <section class="gcode-import import-primary card">
+
 
       <label id="threeMfDropZone" class="gcode-drop" for="threeMfFile">
         <input id="threeMfFile" type="file" accept=".3mf,model/3mf,application/vnd.ms-package.3dmanufacturing-3dmodel+xml">
-        <strong>Drop a 3MF project here or choose a file</strong>
-        <span>Geometry, material, printer and slicer settings when stored in the project · every detected value is reviewed before use</span>
+        <span class="drop-icon" data-icon="cube"></span><span><strong>3MF project</strong><small>Geometry and slicer settings</small></span><span data-icon="upload"></span>
       </label>
       <div class="import-progress-row"><progress id="threeMfProgress" class="gcode-progress" max="100" value="0" aria-label="3MF import progress">0%</progress><button id="cancelThreeMf" class="mini-button hidden" type="button">Cancel import</button></div>
       <p id="threeMfStatus" class="gcode-status" role="status"></p>
@@ -99,20 +108,12 @@
       </div>
     </section>
 
-    <section class="gcode-import import-secondary card" aria-labelledby="gcodeImportTitle">
-      <div class="gcode-import-head">
-        <div>
-          <p class="eyebrow">OPTIONAL FAST START</p>
-          <h3 id="gcodeImportTitle">Or import a text G-code file</h3>
-          <p>PrintWatt reads the file locally and can fill time, filament, temperatures, layer settings and dimensions. Nothing is uploaded.</p>
-        </div>
-        <span class="privacy-badge">🔒 Local only</span>
-      </div>
+    <section class="gcode-import import-secondary card">
+
 
       <label id="gcodeDropZone" class="gcode-drop" for="gcodeFile">
-        <input id="gcodeFile" type="file" accept=".gcode,.gco,.gc,.txt,text/plain">
-        <strong>Drop G-code here or choose a file</strong>
-        <span>PrusaSlicer, OrcaSlicer, Bambu Studio, Cura and other text G-code · Prusa BGcode metadata supported</span>
+        <input id="gcodeFile" type="file" accept=".gcode,.bgcode,.gco,.gc,.txt,text/plain">
+        <span class="drop-icon" data-icon="code"></span><span><strong>G-code / BGcode</strong><small>Print time and filament data</small></span><span data-icon="upload"></span>
       </label>
       <div class="import-progress-row"><progress id="gcodeProgress" class="gcode-progress" max="100" value="0" aria-label="G-code import progress">0%</progress><button id="cancelGcode" class="mini-button hidden" type="button">Cancel import</button></div>
       <p id="gcodeStatus" class="gcode-status" role="status"></p>
@@ -131,10 +132,11 @@
     </section>
     </div>
 
+    <p class="import-hint"><span data-icon="shield"></span>Drop a file or select it above. You review every change before it is applied.</p>
     <form id="auditForm" class="audit-form">
       <div class="grid">
-        <fieldset class="card">
-          <legend>1. The part</legend>
+        <fieldset id="jobDetails" class="card">
+          <legend><span class="index-tag">01</span>The part</legend>
           <label>Part type
             <select id="partType">
               <option value="decorative">Decorative figure or model</option>
@@ -174,8 +176,8 @@
           </div>
         </fieldset>
 
-        <fieldset class="card">
-          <legend>2. Material and drying</legend>
+        <fieldset class="card" id="materialFields">
+          <legend><span class="index-tag">02</span>Material and drying</legend>
           <div class="material-heading-row">
             <label>Primary planned material<select id="material"></select></label>
             <button class="button" type="button" id="manageMaterials">My materials</button>
@@ -185,6 +187,7 @@
             <summary>Multiple material paths</summary>
             <p class="help">Add every additional filament path. Print time is shared, while material allocation, compatibility and drying are checked separately.</p>
             <div id="materialPaths" class="material-path-list"></div>
+            <p class="form-status" role="alert" id="pathStatus"></p>
             <button class="mini-button" type="button" id="addMaterialPath">Add material path</button>
           </details>
           <div class="dryer-catalog-tools">
@@ -215,17 +218,22 @@
           </div>
         </fieldset>
 
-        <fieldset class="card wide">
-          <legend>3. Your printer library</legend>
+        <fieldset class="card wide" id="printerLibrary">
+          <legend><span class="index-tag">03</span>Your printer library</legend>
           <div class="toolbar-row">
             <p class="help">Profiles and measurements are stored only in this browser. Power fields below automatically follow the selected material.</p>
             <div class="actions compact-actions">
               <button class="button" type="button" id="addPrinter">Add printer</button>
+            </div>
+          </div>
+          <details class="library-tools">
+            <summary>Transfer measurements or reset profiles</summary>
+            <div class="actions compact-actions">
               <button class="button" type="button" id="exportMeasurements">Export measurements</button>
               <label class="button file-button">Import measurements<input id="importMeasurements" class="visually-hidden" type="file" accept="application/json,.json"></label>
               <button class="button danger-text" type="button" id="resetProfiles">Reset profiles</button>
             </div>
-          </div>
+          </details>
           <p id="measurementExchangeStatus" class="help" role="status" aria-live="polite"></p>
           <div id="printerOnboarding" class="onboarding-note" role="status"></div>
           <details class="printer-catalog" open>
@@ -234,6 +242,11 @@
               <label>Search printer<input id="printerSearch" type="search" placeholder="Model or manufacturer" autocomplete="off"></label>
               <label>Manufacturer<select id="printerManufacturer"><option value="">All manufacturers</option></select></label>
               <p id="printerCount" class="help" role="status" aria-live="polite"></p>
+            </div>
+            <div class="catalog-shortcuts">
+              <label><input id="ownedOnly" type="checkbox"> Only my printers</label>
+              <button type="button" class="mini-button" id="clearPrinterFilters">Clear filters</button>
+              <a href="#selectedPrinter">Go to planned printer ↓</a>
             </div>
             <p class="printer-catalog-hint">Check a printer you own to expand its settings.</p>
             <div id="printerGrid" class="printer-grid"></div>
@@ -246,8 +259,8 @@
           </div>
         </fieldset>
 
-        <fieldset class="card">
-          <legend>4. Slicer settings</legend>
+        <fieldset class="card" id="printSettings">
+          <legend><span class="index-tag">04</span>Slicer settings</legend>
           <div class="two">
             <label>Nozzle (mm)
               <select id="nozzle"><option>0.25</option><option selected>0.4</option><option>0.6</option><option>0.8</option></select>
@@ -273,8 +286,8 @@
           </details>
         </fieldset>
 
-        <fieldset class="card">
-          <legend>5. Current measured or estimated result</legend>
+        <fieldset class="card" id="powerFields">
+          <legend><span class="index-tag">05</span>Time, energy and cost</legend>
           <div class="two">
             <label>Print time (h)<input id="printHours" type="number" min="0.01" step="any" required value="9.7"></label>
             <label>Filament used (g)<input id="filamentUsed" type="number" min="0" step="any" required value="180"></label>
@@ -308,23 +321,55 @@
             <button class="button save-measurement" type="button" id="saveMeasurement">Save power for this printer + material</button>
           </div>
           <p id="measurementNote" class="help"></p>
-          <p id="formStatus" class="form-status" role="alert"></p>
+
         </fieldset>
       </div>
 
-      <div class="actions audit-actions">
-        <button class="button primary" type="submit">Analyze and compare plans</button>
-        <button class="button" type="button" id="loadExample">Load example</button>
+      <aside class="estimate-rail" aria-label="Live estimate">
+        <div class="readout">
+          <div class="readout-head"><span class="eyebrow">Live estimate</span><span data-icon="pulse"></span></div>
+          <div id="liveOutput" role="status" aria-atomic="true">
+            <div class="meter">
+              <svg aria-hidden="true" viewBox="0 0 220 220">
+                <circle class="meter-track" cx="110" cy="110" r="95"/>
+                <circle class="meter-dry" id="dryerRing" cx="110" cy="110" r="95" pathLength="100" stroke-dasharray="0 100"/>
+                <circle class="meter-print" id="printRing" cx="110" cy="110" r="95" pathLength="100" stroke-dasharray="0 100"/>
+              </svg>
+              <span><strong id="liveTotal">—</strong><small>kWh</small></span>
+            </div>
+            <dl class="meter-details">
+              <div><dt><i class="swatch"></i>Printing</dt><dd id="livePrint">—</dd></div>
+              <div><dt><i class="swatch dry"></i>Drying</dt><dd id="liveDry">—</dd></div>
+              <div><dt>Cost</dt><dd id="liveCost">—</dd></div>
+              <div><dt>Time</dt><dd id="liveTime">—</dd></div>
+              <div><dt>Material</dt><dd id="liveMass">—</dd></div>
+            </dl>
+            <p id="liveSource"></p>
+          </div>
+          <p id="liveWarning" class="hidden"></p>
+          <a id="liveJump" class="live-jump" href="#printerLibrary">Choose a printer</a>
+          <div class="actions audit-actions">
+            <button class="button primary" type="submit">Analyze and compare plans<span data-icon="right"></span></button>
+            <button class="button" type="button" id="loadExample">Load example</button>
+          </div>
+          <p id="formStatus" class="form-status" role="alert"></p>
+        </div>
+      </aside>
+      <div class="compact-meter">
+        <a href="#liveOutput"><span data-icon="pulse"></span><span id="compactTotal">Live estimate</span></a>
+        <button type="button" id="compactAnalyze" class="button primary">Compare plans<span data-icon="right"></span></button>
       </div>
     </form>
 
-    <section id="results" class="results hidden">
+    <section id="results" class="results hidden" tabindex="-1" aria-labelledby="resultsHeading">
       <div class="section-head compact">
         <p class="eyebrow">YOUR AUDIT</p>
-        <h2>Four complete print plans</h2>
+        <h2 id="resultsHeading">Four complete print plans</h2>
         <p>Only the current plan uses your entered slicer estimate directly. Alternative times and material use are transparent approximations until imported from a slicer.</p>
       </div>
 
+      <div id="reviewFirst" class="review-first hidden"></div>
+      <div id="energyOverview" class="energy-overview"></div>
       <div class="report-toolbar" aria-label="Report actions">
         <button class="button" type="button" id="copyReport">Copy report</button>
         <button class="button" type="button" id="downloadReport">Download report</button>
@@ -338,11 +383,11 @@
       <p id="advisorPreferenceStatus" class="help" role="status" aria-live="polite"></p>
 
       <div id="variantCards" class="variant-cards"></div>
-      <div class="table-scroll"><table class="comparison-table" id="variantTable"><caption>Comparison of the current and alternative print plans</caption></table></div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Comparison of the current and alternative print plans"><table class="comparison-table" id="variantTable"><caption>Comparison of the current and alternative print plans</caption></table></div>
 
       <div class="result-grid recommendations-block">
         <section>
-          <div class="result-title"><h3>Recommended now</h3><span class="pill safe">Hard and high-confidence rules</span></div>
+          <div class="result-title" id="recommendations"><h3>Recommended now</h3><span class="pill safe">Hard and high-confidence rules</span></div>
           <div id="rules" class="recs"></div>
         </section>
         <section>
@@ -371,6 +416,7 @@
       <details class="measurement-protocol"><summary>Real-world calibration protocol</summary><ol><li>Use a wall meter that records total kWh.</li><li>Record printer and dryer energy separately when possible.</li><li>Keep failed prints — they are essential evidence, not savings.</li><li>Collect at least five comparable jobs before interpreting the median factor.</li></ol></details>
       <div class="history-actions"><button id="exportHistory" class="button" type="button">Export history</button><button id="exportCalibrationCsv" class="button" type="button">Export calibration CSV</button><button id="clearHistory" class="button danger-text" type="button">Clear history</button></div>
       <div id="historyList" class="history-list"></div>
+      <button class="button hidden" type="button" id="showMoreHistory">Show older results</button>
       <p id="historyStatus" class="help" role="status" aria-live="polite"></p>
     </section>
   </section>
@@ -464,19 +510,20 @@
   </form>
 </dialog>
 
-<script src="i18n.js?v=0.9.2-beta.1"></script>
-<script src="data.js?v=0.9.2-beta.1"></script>
-<script src="dryer-data.js?v=0.9.2-beta.1"></script>
-<script src="material-profiles.js?v=0.9.2-beta.1"></script>
-<script src="material-paths.js?v=0.9.2-beta.1"></script>
-<script src="measurement-exchange.js?v=0.9.2-beta.1"></script>
-<script src="advisor-core.js?v=0.9.2-beta.1"></script>
-<script src="app.js?v=0.9.2-beta.1"></script>
-<script src="bgcode-import.js?v=0.9.2-beta.1"></script>
-<script src="gcode-import.js?v=0.9.2-beta.1"></script>
-<script src="3mf-import.js?v=0.9.2-beta.1"></script>
-<script src="share-codec.js?v=0.9.2-beta.1"></script>
-<script src="share-export.js?v=0.9.2-beta.1"></script>
-<script src="pwa.js?v=0.9.2-beta.1"></script>
+<script src="i18n.js?v=0.9.2-beta.3"></script>
+<script src="data.js?v=0.9.2-beta.3"></script>
+<script src="dryer-data.js?v=0.9.2-beta.3"></script>
+<script src="material-profiles.js?v=0.9.2-beta.3"></script>
+<script src="material-paths.js?v=0.9.2-beta.3"></script>
+<script src="measurement-exchange.js?v=0.9.2-beta.3"></script>
+<script src="advisor-core.js?v=0.9.2-beta.3"></script>
+<script src="app.js?v=0.9.2-beta.3"></script>
+<script src="bgcode-import.js?v=0.9.2-beta.3"></script>
+<script src="gcode-import.js?v=0.9.2-beta.3"></script>
+<script src="3mf-import.js?v=0.9.2-beta.3"></script>
+<script src="share-codec.js?v=0.9.2-beta.3"></script>
+<script src="share-export.js?v=0.9.2-beta.3"></script>
+<script src="sculpture.js?v=0.9.2-beta.3"></script>
+<script src="pwa.js?v=0.9.2-beta.3"></script>
 </body>
 </html>

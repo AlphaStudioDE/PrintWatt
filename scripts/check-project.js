@@ -41,6 +41,7 @@ try {
   errors.push(`Invalid manifest.webmanifest: ${error.message}`);
 }
 
+const shellAssets = new Set();
 const swPath = path.join(root, "service-worker.js");
 if (fs.existsSync(swPath)) {
   const sw = fs.readFileSync(swPath, "utf8");
@@ -49,6 +50,7 @@ if (fs.existsSync(swPath)) {
     errors.push("service-worker.js: CORE cache list not found");
   } else {
     for (const match of coreMatch[1].matchAll(/"([^"]+)"/g)) {
+      shellAssets.add(match[1].replace(/^\.\//, ""));
       const rel = match[1].replace(/^\.\//, "").split("?")[0];
       if (rel && rel !== "." && !fs.existsSync(path.join(root, rel))) {
         errors.push(`Service-worker cached file missing: ${rel}`);
@@ -60,6 +62,9 @@ if (fs.existsSync(swPath)) {
 const versionedAssetRefs=[];
 for(const name of fs.readdirSync(root).filter(x=>x.endsWith(".html"))){
   const html=fs.readFileSync(path.join(root,name),"utf8");
+  for(const [,ref] of html.matchAll(/(?:src|href)="([^":]+\.(?:js|css|svg|png|woff2|webp|webmanifest)(?:\?[^"]*)?)"/g)){
+    if(!shellAssets.has(ref.replace(/^\.\//,"")))errors.push(`${name}: missing offline asset ${ref}`);
+  }
   for(const match of html.matchAll(/(?:src|href)="([^"]+\.(?:js|css)\?v=([^"]+))"/g))versionedAssetRefs.push({file:name,asset:match[1],version:match[2]});
 }
 const assetVersions=new Set(versionedAssetRefs.map(item=>item.version));
@@ -69,6 +74,7 @@ for(const page of ["index.html","guide.html","methodology.html","validation.html
 }
 if(fs.existsSync(swPath)&&assetVersions.size===1){
   const version=[...assetVersions][0];
+  if(require("../package.json").version!==version)errors.push("package.json and HTML versions differ");
   const sw=fs.readFileSync(swPath,"utf8");
   const swVersions=new Set([...sw.matchAll(/\.\w+\?v=([^"']+)/g)].map(match=>match[1]));
   if(swVersions.size!==1||!swVersions.has(version))errors.push(`Service-worker asset version does not match HTML version ${version}`);
@@ -78,6 +84,9 @@ if(fs.existsSync(swPath)&&assetVersions.size===1){
 const stylesPath = path.join(root, "styles.css");
 if (fs.existsSync(stylesPath)) {
   const styles = fs.readFileSync(stylesPath, "utf8");
+  for (const [,ref] of styles.matchAll(/url\(["']?([^)"']+\.(?:woff2|webp|svg))["']?\)/g)) {
+    if (!shellAssets.has(ref)) errors.push(`styles.css: missing offline asset ${ref}`);
+  }
   if (!styles.includes("prefers-reduced-motion:reduce")) errors.push("styles.css: reduced-motion override missing");
   if (styles.includes("@keyframes pw-") && !styles.includes("prefers-reduced-motion:no-preference")) errors.push("styles.css: motion animations must be opt-in for users without reduced-motion preference");
 }

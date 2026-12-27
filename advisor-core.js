@@ -1,6 +1,7 @@
 (function(global){
   "use strict";
   const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
+  const pathsApi=typeof module!=="undefined"&&module.exports?require("./material-paths.js"):global.PrintWattMaterialPaths;
   const FACTOR={PLA:.72,PVB:.75,PETG:.84,TPU:.82,ABS:1,ASA:1.03,"ABS-GF":1.05,"ABS-FR":1.07,"PC-ABS":1.1,PA:1.08,"PA-CF":1.12,"PET-CF":1.08};
   const sourceConfidence={measured:4,manufacturer:3,community:2,starter:1};
   const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");
@@ -25,7 +26,8 @@
   function printerCompatible(p,m,s){return fits(p,s)&&(supported(p,m.id)||(m.baseId&&supported(p,m.baseId)))&&(!m.enclosure||p.enclosure);}
   function printerCompatibleWithPaths(p,m,s){
     if(!printerCompatible(p,m,s))return false;const paths=Array.isArray(s.materialPaths)?s.materialPaths:[];
-    return paths.every(path=>!path.material||((supported(p,path.material.id)||(path.material.baseId&&supported(p,path.material.baseId)))&&(!path.material.enclosure||p.enclosure)));
+    // The candidate material replaces the first path, never the secondary ones.
+    return paths.slice(1).every(path=>path.material&&printerCompatible(p,path.material,s));
   }
   function bestMaterial(s,materials){
     if(Array.isArray(s.materialPaths)&&s.materialPaths.length>1)return s.material;
@@ -48,7 +50,7 @@
     return {watts:records.reduce((sum,record)=>sum+record.data.watts*record.grams/total,0),source:records.map(record=>record.data.source).sort((a,b)=>(sourceConfidence[a]||0)-(sourceConfidence[b]||0))[0]||"starter"};
   }
   function bestPrinter(s,material){
-    const candidates=s.printers.filter(p=>printerCompatibleWithPaths(p,material,s));
+    const candidates=s.printers.filter(p=>printerCompatibleWithPaths(p,material,s)&&p.nozzles.includes(s.nozzle));
     return candidates.sort((a,b)=>{const pa=projectPowerData(a,material,s).watts,pb=projectPowerData(b,material,s).watts;return (pa+(a.size||1)*4)-(pb+(b.size||1)*4);})[0]||s.printer;
   }
   function normalizedChambers(s){if(s.spools<=0||s.dryerHours<=0)return 0;return clamp(Number(s.chambers)||0,0,Number(s.dryerMaxChambers)||2);}
@@ -67,21 +69,24 @@
     const chooseExperimentalPrinter=material=>isBlocked(options,"printer")?s.printer:bestPrinter(s,material);
     const chooseMeasuredPrinter=material=>{
       const target=chooseExperimentalPrinter(material);if(target.id===s.printer.id)return target;
-      const currentPower=powerData(s.printer,s.material,s),targetPower=powerData(target,material,s);
-      return currentPower.source==="measured"&&targetPower.source==="measured"?target:s.printer;
+      const currentPower=projectPowerData(s.printer,s.material,s),targetPower=projectPowerData(target,material,s);
+      return currentPower.source==="measured"&&targetPower.source==="measured"&&targetPower.watts<currentPower.watts?target:s.printer;
     };
     const safe={...current,key:"safe",label:"Safe optimisation",description:"Only high-confidence changes",material:safeM,printer:chooseMeasuredPrinter(safeM),
       layer:isBlocked(options,"layer")?s.layer:Math.max(s.layer,conservativeLayer(s)),walls:isBlocked(options,"walls")?s.walls:safeWalls(s),infill:isBlocked(options,"infill")?s.infill:safeInfill(s),
       chambers:isBlocked(options,"dryer-chambers")?normalizedChambers(s):suggestedChambers(s),confidence:"high"};
     const same={...safe,key:"same",label:"Keep current material",description:`Keep current material: ${s.material.name}`,material:s.material,printer:chooseMeasuredPrinter(s.material),confidence:"high"};
+    if(bestM.id!==s.material.id&&!printerCompatible(chooseExperimentalPrinter(bestM),bestM,s))bestM=s.material;
     const maxPrinter=chooseExperimentalPrinter(bestM);let maxNozzle=s.nozzle;
     if(!isBlocked(options,"nozzle")&&!s.fine&&s.nozzle<.6&&maxPrinter.nozzles.includes(.6))maxNozzle=.6;
     const maximum={...current,key:"maximum",label:"Maximum potential",description:"Includes testable Smart Suggestions",material:bestM,printer:maxPrinter,nozzle:maxNozzle,
       layer:isBlocked(options,"layer")?s.layer:Math.max(s.layer,maximumLayer(s,maxNozzle)),infill:isBlocked(options,"infill")?s.infill:maxInfill(s),
       walls:isBlocked(options,"walls")?s.walls:maxWalls(s),brim:isBlocked(options,"brim")?s.brim:false,
       adaptive:isBlocked(options,"adaptive")?s.adaptive:(s.fine?true:s.adaptive),supportFraction:isBlocked(options,"supports")?(s.supports?1:0):(s.supports?.65:0),
-      raft:isBlocked(options,"raft")?s.raft:false,dryerHours:isBlocked(options,"drying")?s.dryerHours:(s.storedDry&&!s.wet?0:s.dryerHours),
+      raft:isBlocked(options,"raft")?s.raft:false,skipDryPaths:!isBlocked(options,"drying"),
+      dryerHours:!isBlocked(options,"drying")&&s.storedDry&&!s.wet?0:current.dryerHours,
       chambers:isBlocked(options,"dryer-chambers")?normalizedChambers(s):suggestedChambers(s),confidence:"experimental"};
+    if(!maximum.dryerHours)maximum.chambers=0;
     return [current,safe,same,maximum];
   }
   function estimatePlan(s,p){
@@ -95,14 +100,11 @@
       gramFactor*=clamp(.65+.35*((p.infill+5)/(s.infill+5)),.65,1.15);gramFactor*=clamp(.78+.22*(p.walls/(Number(s.walls)||3)),.78,1.12);if(s.brim&&!p.brim)gramFactor*=.98;if(s.supports)gramFactor*=1-.1*(1-p.supportFraction);if(s.raft&&!p.raft)gramFactor*=.93;
     }
     const hours=s.printHours*timeFactor,grams=s.grams*gramFactor,pd=projectPowerData(p.printer,p.material,s);
-    const extraDryEnergy=(Array.isArray(s.materialPaths)?s.materialPaths.slice(1):[]).reduce((total,path)=>{
-      if(path.spools<=0||path.dryerHours<=0||(p.key==="maximum"&&path.storedDry&&!path.wet))return total;
-      const chambers=Math.min(Number(s.dryerMaxChambers)||1,Math.max(1,Math.ceil(path.spools/(Number(s.dryerSpoolsPerChamber)||1))));
-      return total+(Number(s.dryerPower)||0)/1000*path.dryerHours*chambers;
-    },0);
-    const printEnergy=pd.watts/1000*hours,dryEnergy=s.dryerPower/1000*p.dryerHours*p.chambers+extraDryEnergy,total=printEnergy+dryEnergy;
-    const baselineExtra=(Array.isArray(s.materialPaths)?s.materialPaths.slice(1):[]).reduce((sum,path)=>{if(path.spools<=0||path.dryerHours<=0)return sum;const chambers=Math.min(Number(s.dryerMaxChambers)||1,Math.max(1,Math.ceil(path.spools/(Number(s.dryerSpoolsPerChamber)||1))));return sum+s.dryerPower/1000*path.dryerHours*chambers;},0);
-    return {...p,hours,grams,power:pd.watts,powerSource:pd.source,printEnergy,dryEnergy,total,cost:total*s.price,savings:(s.avgPower/1000*s.printHours+s.dryerPower/1000*s.dryerHours*s.chambers+baselineExtra)-total};
+    const drying=plan=>s.dryerPower/1000*plan.dryerHours*plan.chambers;
+    const extraDryEnergy=pathsApi.extraDryEnergy(s,p);
+    const printEnergy=pd.watts/1000*hours,dryEnergy=drying(p)+extraDryEnergy,total=printEnergy+dryEnergy;
+    const baseline=projectPowerData(s.printer,s.material,s).watts/1000*s.printHours+(drying(basePlan(s))+pathsApi.extraDryEnergy(s));
+    return {...p,hours,grams,power:pd.watts,powerSource:pd.source,printEnergy,dryEnergy,extraDryEnergy,total,cost:total*s.price,savings:baseline-total};
   }
   function diffList(current,p){
     const d=[];if(p.material.id!==current.material.id)d.push({key:"material",text:`${current.material.name} → ${p.material.name}`});
@@ -116,6 +118,7 @@
     if(p.supportFraction<current.supportFraction)d.push({key:"supports",text:"review and reduce supports"});
     if(current.raft&&!p.raft)d.push({key:"raft",text:"remove raft after adhesion test"});
     if(p.dryerHours!==current.dryerHours)d.push({key:"drying",text:`drying ${current.dryerHours} h → ${p.dryerHours} h`});
+    else if(p.extraDryEnergy<current.extraDryEnergy)d.push({key:"drying",text:"Review drying for additional material paths"});
     if(p.chambers!==current.chambers)d.push({key:"dryer-chambers",text:`${current.chambers} → ${p.chambers} dryer chamber`});return d;
   }
   const risks={
@@ -142,6 +145,8 @@
       const hard=confidence==="Hard rule"||meta.dismissible===false;const rec=make(title,text,confidence,tags,meta.evidence||null,{key,id:key||slug(title),dismissible:!hard,why:meta.why||text,risk:meta.risk||risks[key]||risks.default});bucket.push(rec);
     };
     if(!fits(s.printer,s))R(rules,"fit","The model does not fit the selected printer","Change orientation or choose a printer with a sufficient build volume.","Hard rule",["fit","required"],{why:`The entered model envelope is ${s.x} × ${s.y} × ${s.z} mm, while ${s.printer.name} is ${s.printer.volume.join(" × ")} mm.`});
+    if(!s.printer.nozzles.includes(s.nozzle))R(rules,"nozzle-support","Check nozzle availability","The selected nozzle is missing from this printer profile. Verify the setup before comparing plans.","Hard rule",["compatibility"]);
+    if(s.wet&&(!s.dryerHours||!s.spools||!s.chambers))R(rules,"wet-material","Check moisture before printing","The primary filament is marked as wet, but no active drying cycle is planned.","Hard rule",["dryer"]);
     if(!supported(s.printer,s.material.id)&&!(s.material.baseId&&supported(s.printer,s.material.baseId)))R(rules,"material-support","Material is not listed for the selected printer",`${s.material.name} is not enabled in the local ${s.printer.name} profile. Confirm hot-end, bed, enclosure and manufacturer limits.`,"Hard rule",["compatibility"]);
     if(s.material.enclosure&&!s.printer.enclosure)R(rules,"enclosure","Use a suitable enclosure or another printer",`${s.material.name} commonly benefits from an enclosure. Failure prevention matters more than a small heater saving.`,"Hard rule",["failure prevention"],{risk:"Printing a warp-prone material without suitable thermal control can cause delamination, warping or a complete failure."});
     if(!materialAllowed(s.material,s))R(rules,"material-suitability","Review material suitability",`${s.material.name} conflicts with at least one selected functional requirement. Energy optimisation should not continue until the material choice is validated.`,"Hard rule",["safety","function"]);
@@ -160,7 +165,8 @@
       if(allocated>Number(s.grams)+.01)R(rules,"material-path-allocation","Review material-path allocation",`The material paths allocate ${allocated.toFixed(1)} g, more than the entered ${Number(s.grams).toFixed(1)} g total.`,"Hard rule",["multi-material","input"]);
       paths.forEach((path,index)=>{
         const label=path.material&&path.material.name||`path ${index+1}`,key=`material-path-${index+1}`;
-        if(!path.material)return;
+        if(!index||!path.material)return; // Primary material was checked above.
+        if(path.dryerHours>0&&(!path.spools||path.spools>(s.dryerMaxChambers||2)*(s.dryerSpoolsPerChamber||1)))R(rules,`${key}-capacity`,"Verify dryer capacity","Check the spool count for each additional drying cycle against the dryer capacity.","Hard rule",["multi-material","dryer"]);
         if(!supported(s.printer,path.material.id)&&!(path.material.baseId&&supported(s.printer,path.material.baseId)))R(rules,`${key}-support`,"A material path is not listed for the selected printer",`${label} is not enabled in the local ${s.printer.name} profile. Confirm the exact hot-end, nozzle and thermal limits.`,"Hard rule",["multi-material","compatibility"]);
         if(path.material.enclosure&&!s.printer.enclosure)R(rules,`${key}-enclosure`,"A material path needs suitable thermal control",`${label} commonly benefits from an enclosure. Validate the complete multi-material job before printing.`,"Hard rule",["multi-material","failure prevention"]);
         if(!materialAllowed(path.material,s))R(rules,`${key}-suitability`,"Review every material path",`${label} conflicts with at least one selected functional requirement.`,"Hard rule",["multi-material","safety"]);
@@ -176,7 +182,7 @@
     if(safe.infill<current.infill)R(rules,"infill",`Reduce infill to about ${safe.infill}%`,"The selected part is not structural. Keep enough support under top surfaces and verify the slicer preview.","High confidence",["material","time"],{why:`The part is marked ${s.part}, structural strength is off, and the entered infill is ${current.infill}%.`});
     if(safe.walls<current.walls)R(rules,"walls","Reduce wall count","The selected part is not structural. Verify top surfaces, threads, impact loads and sealing before applying the change.","High confidence",["material","time"]);
     if(safe.chambers<current.chambers)R(rules,"dryer-chambers","Use one dryer chamber","The selected number of spools does not require both independently controlled chambers.","High confidence",["dryer","free"],{why:`You entered ${s.spools} spool(s) and ${s.chambers} active chambers.`});
-    if(!safeDiff.length)R(rules,"no-forced-change","No automatic high-confidence change found","The current plan passes the present hard-rule set. The experimental advisor may still find opportunities below.","High confidence",["no forced change"],{dismissible:false,risk:"No change is being requested."});
+    if(!safeDiff.length&&!rules.some(rule=>!rule.dismissible))R(rules,"no-forced-change","No automatic high-confidence change found","The current plan passes the present hard-rule set. The experimental advisor may still find opportunities below.","High confidence",["no forced change"],{dismissible:false,risk:"No change is being requested."});
 
     const safeKeys=new Set(safeDiff.map(x=>x.key));
     diffList(current,maximum).filter(x=>!safeKeys.has(x.key)).forEach(change=>{

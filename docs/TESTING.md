@@ -17,7 +17,7 @@ This runs:
 - JavaScript syntax checks;
 - static project integrity checks.
 
-Install and run the 22 browser integration tests across Chromium, Firefox and WebKit separately:
+Install and run the 37 browser integration tests across Chromium, Firefox and WebKit separately:
 
 ```bash
 pnpm install
@@ -56,6 +56,14 @@ Verify:
 14. BGcode metadata import creates reviewable material paths.
 15. Custom materials persist and the dryer catalogue filters correctly.
 16. The 1200×630 result card renders without a remote dependency.
+17. Check a multi-material import both with and without replacing paths. Incomplete allocations must focus the relevant field and prevent analysis.
+18. Changing a setting invalidates the report. Print preview includes the current report only, without the private job history.
+19. Verify pre-update and post-update asset versions under a /PrintWatt/ prefix. After accepting the update, test all four main pages offline.
+20. Verify five comparable jobs are needed for calibration. Failed prints remain visible without increasing projected savings.
+21. Check system theme, manual override and keyboard navigation. At phone widths, open the menu with Enter, dismiss with Escape and confirm focus returns to the menu button.
+22. Change the printer watts, time, dryer and electricity price. Compare the live preview with the baseline plan. Empty a required field, then confirm the estimate and previous report are unavailable.
+23. Switch the chart between energy, cost, time and mass. Confirm the warning panel remains visible and the audit timestamp does not change.
+24. With the network offline, switch between the three example models. Verify local fonts and all four main pages are available after installation.
 
 ## Test philosophy
 

@@ -9,7 +9,7 @@
   function announce(message){if(!toast)return;toast.textContent=message;toast.classList.add("show");clearTimeout(announce.timer);announce.timer=setTimeout(()=>toast.classList.remove("show"),2500);}
   async function updateConnection(){
     if(!connection)return;let reachable=false;
-    if(navigator.onLine){try{const response=await fetch(`./__printwatt_health__?t=${Date.now()}`,{cache:"no-store"});reachable=response.status<500;}catch(e){}}
+    if(navigator.onLine){try{const response=await fetch("./manifest.webmanifest",{method:"HEAD",cache:"no-store"});reachable=response.ok;}catch(e){}}
     connection.textContent=tr(reachable?"App online":"Offline cache");connection.classList.toggle("offline",!reachable);
     if(!reachable)announce(tr("PrintWatt is using its local offline cache."));
   }
@@ -23,7 +23,7 @@
       if(reg.waiting)showUpdate();
       reg.addEventListener("updatefound",()=>{const worker=reg.installing;worker?.addEventListener("statechange",()=>{if(worker.state==="installed"&&navigator.serviceWorker.controller)showUpdate();});});
       updateButton?.addEventListener("click",()=>{updateRequested=true;if(reg.waiting)reg.waiting.postMessage({type:"SKIP_WAITING"});else location.reload();});
-      reg.update();
+      reg.update().catch(()=>{});
     }).catch(err=>console.warn("Service worker registration failed",err)));
     let reloading=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(updateRequested&&!reloading){reloading=true;location.reload();}});
   }

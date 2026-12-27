@@ -10,5 +10,10 @@ assert.equal(profile.ok.prototype,1,"custom profile must preserve base safety he
 assert(!api.normalize({name:"",baseId:"PLA"},builtIns),"blank names must be rejected");
 const stored=new Map();const storage={getItem:key=>stored.get(key)||null,setItem:(key,value)=>stored.set(key,value)};
 assert(api.save(storage,[profile]));
-assert.equal(api.load(storage,builtIns).length,1);
+const restored=api.load(storage,builtIns);
+assert.equal(restored.length,1);
+assert.deepStrictEqual(restored[0].nozzle,[205,220]);
+assert.deepStrictEqual(restored[0].bed,[50,60]);
+assert.deepStrictEqual(restored[0].ok,builtIns[0].ok);
+assert.deepStrictEqual(api.normalize({...profile,bed:[0,50]},builtIns).bed,[0,50]);
 console.log("custom material profiles: ok");

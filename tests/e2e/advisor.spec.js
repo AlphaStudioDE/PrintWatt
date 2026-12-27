@@ -53,7 +53,8 @@ test('Prusa BGcode metadata creates material paths and can be analyzed',async({p
   await expect(page.locator('#gcodeWarnings')).toContainText('allocate filament');
   await page.locator('#applyGcode').click();
   await expect(page.locator('#materialPaths .material-path')).toHaveCount(1);
-  await page.locator('.material-paths-panel summary').click();
+  await expect(page.locator('.material-paths-panel')).toHaveAttribute('open','');
+  await expect(page.locator('.path-grams')).toBeFocused();
   await page.locator('.path-grams').fill('20');
   await page.locator('#auditForm button[type=submit]').click();
   await expect(page.locator('.variant-card')).toHaveCount(4);
